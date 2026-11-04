@@ -1,10 +1,10 @@
-
 import { useState, type FormEvent } from 'react'
 import {
-  Alert,
   Box,
   Button,
   CircularProgress,
+  Dialog,
+  DialogContent,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -21,6 +21,8 @@ import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
+import CloseIcon from '@mui/icons-material/Close'
 
 import { Link, useNavigate } from 'react-router-dom'
 import axios from 'axios'
@@ -28,47 +30,36 @@ import axios from 'axios'
 import { useRegister } from '../hooks/useRegister'
 import type { AccountType, RegisterRequest } from '../types/auth.types'
 
-// OWJIFY Custom Logo
-// OWJIFY Custom Logo - Professional & Minimal
-// OWJIFY Custom Logo - Abstract & Premium
 function OwjifyLogo() {
   return (
     <svg
       width="44"
       height="44"
-      viewBox="0 0 48 48"
+      viewBox="0 0 48 56"
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       aria-label="OWJIFY logo"
       role="img"
       style={{
         filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        marginTop: '-6px',
       }}
     >
-      {/* 
-        کانسپت: یک الماس انتزاعی (Abstract Diamond) 
-        که نشان‌دهنده ارزش، برش دقیق و اتصال است.
-      */}
+      <g transform="translate(0, 6)">
+        <path
+          d="M24 4L44 20L24 44L4 20L24 4Z"
+          fill="url(#owjify-gradient)"
+        />
+        <path
+          d="M24 10L36 20L24 36L12 20L24 10Z"
+          fill="#10140E"
+        />
+        <path
+          d="M24 16L29 20L24 28L19 20L24 16Z"
+          fill="#A3E635"
+        />
+      </g>
       
-      {/* بدنه اصلی الماس با گرادیانت */}
-      <path
-        d="M24 4L44 20L24 44L4 20L24 4Z"
-        fill="url(#owjify-gradient)"
-      />
-      
-      {/* برش داخلی (Negative Space) برای ایجاد عمق */}
-      <path
-        d="M24 10L36 20L24 36L12 20L24 10Z"
-        fill="#10140E"
-      />
-      
-      {/* هسته مرکزی درخشان */}
-      <path
-        d="M24 16L29 20L24 28L19 20L24 16Z"
-        fill="#A3E635"
-      />
-
-      {/* تعریف گرادیانت سبز */}
       <defs>
         <linearGradient
           id="owjify-gradient"
@@ -88,6 +79,10 @@ function OwjifyLogo() {
 
 function getErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
+    if (error.response?.status && error.response.status >= 500) {
+      return 'Our servers are having a moment. Please try again later.'
+    }
+
     const data = error.response?.data as {
       message?: string
       title?: string
@@ -102,8 +97,7 @@ function getErrorMessage(error: unknown) {
       validationMessage ||
       data?.message ||
       data?.title ||
-      error.message ||
-      'Registration failed. Please try again.'
+      'Something went wrong. Please check your details and try again.'
     )
   }
 
@@ -128,6 +122,7 @@ export function RegisterPage() {
   })
 
   const [formError, setFormError] = useState('')
+  const [openErrorModal, setOpenErrorModal] = useState(false)
 
   const update = <K extends keyof RegisterRequest>(
     field: K,
@@ -147,11 +142,13 @@ export function RegisterPage() {
 
     if (form.password !== form.confirmPassword) {
       setFormError('Passwords do not match.')
+      setOpenErrorModal(true)
       return
     }
 
     if (form.password.length < 8) {
       setFormError('Password must contain at least 8 characters.')
+      setOpenErrorModal(true)
       return
     }
 
@@ -161,8 +158,17 @@ export function RegisterPage() {
           state: { email: form.email },
         })
       },
+      onError: () => {
+        setOpenErrorModal(true)
+      }
     })
   }
+
+  const handleCloseModal = () => {
+    setOpenErrorModal(false)
+  }
+
+  const currentErrorMessage = formError || (registerMutation.isError ? getErrorMessage(registerMutation.error) : '')
 
   return (
     <main className="auth-shell">
@@ -178,7 +184,7 @@ export function RegisterPage() {
           <OwjifyLogo />
 
           <span>
-            OWJIFY<span className="brand-dot">.</span>
+            OWJIFY
           </span>
         </Link>
 
@@ -223,8 +229,8 @@ export function RegisterPage() {
           <span>© OWJIFY 2026</span>
         </div>
 
+        {/* فقط دایره پایینی (brand-orb-one) رو نگه داشتیم. دایره بالایی (two) حذف شد */}
         <div className="brand-orb brand-orb-one" />
-        <div className="brand-orb brand-orb-two" />
 
       </section>
 
@@ -236,7 +242,7 @@ export function RegisterPage() {
           <OwjifyLogo />
 
           <strong>
-            OWJIFY<span className="brand-dot">.</span>
+            OWJIFY
           </strong>
 
         </div>
@@ -258,12 +264,6 @@ export function RegisterPage() {
             </Typography>
 
           </div>
-
-          {(formError || registerMutation.isError) && (
-            <Alert severity="error" className="form-alert">
-              {formError || getErrorMessage(registerMutation.error)}
-            </Alert>
-          )}
 
           <Box
             component="form"
@@ -430,6 +430,82 @@ export function RegisterPage() {
         </div>
 
       </section>
+
+      {/* 🌟 پاپ‌آپ نمایش خطا (Modal) */}
+      <Dialog
+        open={openErrorModal}
+        onClose={handleCloseModal}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            backgroundColor: '#131612',
+            backgroundImage: 'none',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
+            borderRadius: '16px',
+            color: '#fff',
+            padding: '8px',
+          }
+        }}
+      >
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pt: 4, pb: 4 }}>
+          
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseModal}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: 'rgba(255, 255, 255, 0.5)',
+              '&:hover': { color: '#fff' }
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              mb: 2,
+            }}
+          >
+            <ErrorOutlineIcon sx={{ fontSize: 32, color: '#ef4444' }} />
+          </Box>
+
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '1.2rem' }}>
+            Registration Failed
+          </Typography>
+
+          <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
+            {currentErrorMessage}
+          </Typography>
+
+          <Button
+            onClick={handleCloseModal}
+            variant="contained"
+            fullWidth
+            sx={{
+              backgroundColor: '#A3E635',
+              color: '#10140E',
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: '8px',
+              '&:hover': {
+                backgroundColor: '#8bcc2b',
+              }
+            }}
+          >
+            Try Again
+          </Button>
+        </DialogContent>
+      </Dialog>
 
     </main>
   )

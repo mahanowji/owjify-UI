@@ -8,8 +8,8 @@ import type {
 // These are the only two API requests used by this frontend.
 export const authApi = {
   register: (request: RegisterRequest) =>
-    apiClient.post<ApiMessageResponse>('/v1/Auth/register', request),
+    apiClient.post<ApiMessageResponse>('/account/create', request),
 
   confirmEmail: (request: ConfirmEmailRequest) =>
-    apiClient.post<ApiMessageResponse>('/v1/Auth/confirm-email', request),
+    apiClient.post<ApiMessageResponse>('/account/confirm-email', request),
 }

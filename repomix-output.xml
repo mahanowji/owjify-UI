@@ -1,0 +1,1648 @@
+This file is a merged representation of the entire codebase, combined into a single document by Repomix.
+
+<file_summary>
+This section contains a summary of this file.
+
+<purpose>
+This file contains a packed representation of the entire repository's contents.
+It is designed to be easily consumable by AI systems for analysis, code review,
+or other automated processes.
+</purpose>
+
+<file_format>
+The content is organized as follows:
+1. This summary section
+2. Repository information
+3. Directory structure
+4. Repository files (if enabled)
+5. Multiple file entries, each consisting of:
+  - File path as an attribute
+  - Full contents of the file
+</file_format>
+
+<usage_guidelines>
+- This file should be treated as read-only. Any changes should be made to the
+  original repository files, not this packed version.
+- When processing this file, use the file path to distinguish
+  between different files in the repository.
+- Be aware that this file may contain sensitive information. Handle it with
+  the same level of security as you would the original repository.
+</usage_guidelines>
+
+<notes>
+- Some files may have been excluded based on .gitignore rules and Repomix's configuration
+- Binary files are not included in this packed representation. Please refer to the Repository Structure section for a complete list of file paths, including binary files
+- Files matching patterns in .gitignore are excluded
+- Files matching default ignore patterns are excluded
+- Files are sorted by Git change count (files with more changes are at the bottom)
+</notes>
+
+</file_summary>
+
+<directory_structure>
+src/
+  app/
+    providers/
+      AppProviders.tsx
+    router/
+      AppRouter.tsx
+    App.tsx
+  assets/
+    .gitkeep
+  components/
+    common/
+      .gitkeep
+    ui/
+      .gitkeep
+  features/
+    advertisements/
+      api/
+        .gitkeep
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+      pages/
+        .gitkeep
+      types/
+        .gitkeep
+    auth/
+      api/
+        authApi.ts
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+        useConfirmEmail.ts
+        useRegister.ts
+      pages/
+        .gitkeep
+        RegisterPage.tsx
+        VerifyEmailPage.tsx
+      types/
+        auth.types.ts
+    favorites/
+      api/
+        .gitkeep
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+      pages/
+        .gitkeep
+      types/
+        .gitkeep
+    home/
+      pages/
+        HomePage.tsx
+        NotFoundPage.tsx
+    profile/
+      api/
+        .gitkeep
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+      pages/
+        .gitkeep
+      types/
+        .gitkeep
+    reviews/
+      api/
+        .gitkeep
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+      pages/
+        .gitkeep
+      types/
+        .gitkeep
+    services/
+      api/
+        .gitkeep
+      components/
+        .gitkeep
+      hooks/
+        .gitkeep
+      pages/
+        .gitkeep
+      types/
+        .gitkeep
+  layouts/
+    MainLayout.tsx
+  lib/
+    axios.ts
+    queryClient.ts
+  styles/
+    global.scss
+  theme/
+    theme.ts
+  types/
+    common.ts
+  main.tsx
+  vite-env.d.ts
+.env.example
+.gitignore
+eslint.config.js
+index.html
+package.json
+README.md
+tsconfig.app.json
+tsconfig.json
+tsconfig.node.json
+vite.config.ts
+</directory_structure>
+
+<files>
+This section contains the contents of the repository's files.
+
+<file path="src/app/providers/AppProviders.tsx">
+import type { PropsWithChildren } from 'react'
+import { CssBaseline, ThemeProvider } from '@mui/material'
+import { QueryClientProvider } from '@tanstack/react-query'
+import { queryClient } from '../../lib/queryClient'
+import { theme } from '../../theme/theme'
+
+export function AppProviders({ children }: PropsWithChildren) {
+  return (
+    <ThemeProvider theme={theme}>
+      <CssBaseline />
+      <QueryClientProvider client={queryClient}>
+        {children}
+      </QueryClientProvider>
+    </ThemeProvider>
+  )
+}
+</file>
+
+<file path="src/app/router/AppRouter.tsx">
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom'
+import { RegisterPage } from '../../features/auth/pages/RegisterPage'
+import { VerifyEmailPage } from '../../features/auth/pages/VerifyEmailPage'
+import { NotFoundPage } from '../../features/home/pages/NotFoundPage'
+
+export function AppRouter() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route path="/" element={<Navigate to="/register" replace />} />
+        <Route path="/register" element={<RegisterPage />} />
+        <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="*" element={<NotFoundPage />} />
+      </Routes>
+    </BrowserRouter>
+  )
+}
+</file>
+
+<file path="src/app/App.tsx">
+import { AppProviders } from './providers/AppProviders'
+import { AppRouter } from './router/AppRouter'
+
+export default function App() {
+  return (
+    <AppProviders>
+      <AppRouter />
+    </AppProviders>
+  )
+}
+</file>
+
+<file path="src/assets/.gitkeep">
+
+</file>
+
+<file path="src/components/common/.gitkeep">
+
+</file>
+
+<file path="src/components/ui/.gitkeep">
+
+</file>
+
+<file path="src/features/advertisements/api/.gitkeep">
+
+</file>
+
+<file path="src/features/advertisements/components/.gitkeep">
+
+</file>
+
+<file path="src/features/advertisements/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/advertisements/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/advertisements/types/.gitkeep">
+
+</file>
+
+<file path="src/features/auth/api/authApi.ts">
+import { apiClient } from '../../../lib/axios'
+import type {
+  ApiMessageResponse,
+  ConfirmEmailRequest,
+  RegisterRequest,
+} from '../types/auth.types'
+
+// These are the only two API requests used by this frontend.
+export const authApi = {
+  register: (request: RegisterRequest) =>
+    apiClient.post<ApiMessageResponse>('/v1/Auth/register', request),
+
+  confirmEmail: (request: ConfirmEmailRequest) =>
+    apiClient.post<ApiMessageResponse>('/v1/Auth/confirm-email', request),
+}
+</file>
+
+<file path="src/features/auth/components/.gitkeep">
+
+</file>
+
+<file path="src/features/auth/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/auth/hooks/useConfirmEmail.ts">
+import { useMutation } from '@tanstack/react-query'
+import { authApi } from '../api/authApi'
+import type { ConfirmEmailRequest } from '../types/auth.types'
+
+export function useConfirmEmail() {
+  return useMutation({
+    mutationFn: (request: ConfirmEmailRequest) => authApi.confirmEmail(request),
+  })
+}
+</file>
+
+<file path="src/features/auth/hooks/useRegister.ts">
+import { useMutation } from '@tanstack/react-query'
+import { authApi } from '../api/authApi'
+import type { RegisterRequest } from '../types/auth.types'
+
+export function useRegister() {
+  return useMutation({
+    mutationFn: (request: RegisterRequest) => authApi.register(request),
+  })
+}
+</file>
+
+<file path="src/features/auth/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/auth/pages/RegisterPage.tsx">
+import { useState, type FormEvent } from 'react'
+import {
+  Box,
+  Button,
+  CircularProgress,
+  Dialog,
+  DialogContent,
+  FormControl,
+  FormControlLabel,
+  FormLabel,
+  IconButton,
+  InputAdornment,
+  Radio,
+  RadioGroup,
+  TextField,
+  Typography,
+} from '@mui/material'
+
+import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import VisibilityIcon from '@mui/icons-material/Visibility'
+import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
+import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
+import CloseIcon from '@mui/icons-material/Close'
+
+import { Link, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+
+import { useRegister } from '../hooks/useRegister'
+import type { AccountType, RegisterRequest } from '../types/auth.types'
+
+function OwjifyLogo() {
+  return (
+    <svg
+      width="44"
+      height="44"
+      viewBox="0 0 48 56"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="OWJIFY logo"
+      role="img"
+      style={{
+        filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        marginTop: '-6px',
+      }}
+    >
+      <g transform="translate(0, 6)">
+        <path
+          d="M24 4L44 20L24 44L4 20L24 4Z"
+          fill="url(#owjify-gradient)"
+        />
+        <path
+          d="M24 10L36 20L24 36L12 20L24 10Z"
+          fill="#10140E"
+        />
+        <path
+          d="M24 16L29 20L24 28L19 20L24 16Z"
+          fill="#A3E635"
+        />
+      </g>
+      
+      <defs>
+        <linearGradient
+          id="owjify-gradient"
+          x1="4"
+          y1="4"
+          x2="44"
+          y2="44"
+          gradientUnits="userSpaceOnUse"
+        >
+          <stop stopColor="#A3E635" />
+          <stop offset="1" stopColor="#4D7C0F" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
+function getErrorMessage(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    if (error.response?.status && error.response.status >= 500) {
+      return 'Our servers are having a moment. Please try again later.'
+    }
+
+    const data = error.response?.data as {
+      message?: string
+      title?: string
+      errors?: Record<string, string[]>
+    } | undefined
+
+    const validationMessage = data?.errors
+      ? Object.values(data.errors).flat()[0]
+      : undefined
+
+    return (
+      validationMessage ||
+      data?.message ||
+      data?.title ||
+      'Something went wrong. Please check your details and try again.'
+    )
+  }
+
+  return error instanceof Error
+    ? error.message
+    : 'Registration failed. Please try again.'
+}
+
+export function RegisterPage() {
+  const navigate = useNavigate()
+  const registerMutation = useRegister()
+
+  const [showPassword, setShowPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+
+  const [form, setForm] = useState<RegisterRequest>({
+    fullName: '',
+    email: '',
+    password: '',
+    confirmPassword: '',
+    accountType: 'Customer',
+  })
+
+  const [formError, setFormError] = useState('')
+  const [openErrorModal, setOpenErrorModal] = useState(false)
+
+  const update = <K extends keyof RegisterRequest>(
+    field: K,
+    value: RegisterRequest[K],
+  ) => {
+    setForm(current => ({
+      ...current,
+      [field]: value,
+    }))
+
+    setFormError('')
+    registerMutation.reset()
+  }
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+
+    if (form.password !== form.confirmPassword) {
+      setFormError('Passwords do not match.')
+      setOpenErrorModal(true)
+      return
+    }
+
+    if (form.password.length < 8) {
+      setFormError('Password must contain at least 8 characters.')
+      setOpenErrorModal(true)
+      return
+    }
+
+    registerMutation.mutate(form, {
+      onSuccess: () => {
+        navigate('/verify-email', {
+          state: { email: form.email },
+        })
+      },
+      onError: () => {
+        setOpenErrorModal(true)
+      }
+    })
+  }
+
+  const handleCloseModal = () => {
+    setOpenErrorModal(false)
+  }
+
+  const currentErrorMessage = formError || (registerMutation.isError ? getErrorMessage(registerMutation.error) : '')
+
+  return (
+    <main className="auth-shell">
+
+      {/* Left Brand Panel */}
+      <section className="brand-panel">
+
+        <Link
+          to="/register"
+          className="brand-mark"
+          aria-label="OWJIFY home"
+        >
+          <OwjifyLogo />
+
+          <span>
+            OWJIFY
+          </span>
+        </Link>
+
+        <div className="brand-copy">
+
+          <span className="eyebrow">
+            <AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />
+            YOUR NEXT CHAPTER STARTS HERE
+          </span>
+
+          <Typography component="h1" className="brand-title">
+            Good work begins
+            <br />
+            with the <em>right people.</em>
+          </Typography>
+
+          <Typography className="brand-description">
+            A place where trusted professionals and people with real needs
+            find each other.
+          </Typography>
+
+          <div className="brand-feature">
+
+            <span className="feature-icon">
+              <VerifiedUserOutlinedIcon sx={{ fontSize: 20 }} />
+            </span>
+
+            <div>
+              <strong>Built around trust</strong>
+
+              <small>
+                Start with a verified email and a real account.
+              </small>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div className="brand-footer">
+          <span>CONNECT. COLLABORATE. GROW.</span>
+          <span>© OWJIFY 2026</span>
+        </div>
+
+        {/* فقط دایره پایینی (brand-orb-one) رو نگه داشتیم. دایره بالایی (two) حذف شد */}
+        <div className="brand-orb brand-orb-one" />
+
+      </section>
+
+      {/* Right Form Panel */}
+      <section className="form-panel">
+
+        <div className="mobile-brand">
+
+          <OwjifyLogo />
+
+          <strong>
+            OWJIFY
+          </strong>
+
+        </div>
+
+        <div className="form-wrap">
+
+          <div className="form-heading">
+
+            <span className="step-label">
+              01 <span /> CREATE YOUR ACCOUNT
+            </span>
+
+            <Typography component="h2">
+              Create your account
+            </Typography>
+
+            <Typography component="p">
+              Join OWJIFY and make your next connection count.
+            </Typography>
+
+          </div>
+
+          <Box
+            component="form"
+            onSubmit={handleSubmit}
+            className="auth-form"
+          >
+
+            <TextField
+              label="Full name"
+              placeholder="Enter your full name"
+              autoComplete="name"
+              fullWidth
+              required
+              inputProps={{ minLength: 2 }}
+              value={form.fullName}
+              onChange={e => update('fullName', e.target.value)}
+            />
+
+            <TextField
+              label="Email address"
+              placeholder="you@example.com"
+              type="email"
+              autoComplete="email"
+              fullWidth
+              required
+              value={form.email}
+              onChange={e => update('email', e.target.value)}
+            />
+
+            <div className="field-grid">
+
+              <TextField
+                label="Password"
+                type={showPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                fullWidth
+                required
+                value={form.password}
+                onChange={e => update('password', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label="Toggle password visibility"
+                        onClick={() => setShowPassword(v => !v)}
+                        edge="end"
+                      >
+                        {showPassword
+                          ? <VisibilityOffIcon fontSize="small" />
+                          : <VisibilityIcon fontSize="small" />
+                        }
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+              <TextField
+                label="Confirm password"
+                type={showConfirmPassword ? 'text' : 'password'}
+                autoComplete="new-password"
+                fullWidth
+                required
+                value={form.confirmPassword}
+                onChange={e => update('confirmPassword', e.target.value)}
+                InputProps={{
+                  endAdornment: (
+                    <InputAdornment position="end">
+                      <IconButton
+                        aria-label="Toggle confirm password visibility"
+                        onClick={() => setShowConfirmPassword(v => !v)}
+                        edge="end"
+                      >
+                        {showConfirmPassword
+                          ? <VisibilityOffIcon fontSize="small" />
+                          : <VisibilityIcon fontSize="small" />
+                        }
+                      </IconButton>
+                    </InputAdornment>
+                  ),
+                }}
+              />
+
+            </div>
+
+            <FormControl className="account-type-control">
+
+              <FormLabel>
+                How will you use OWJIFY?
+              </FormLabel>
+
+              <RadioGroup
+                row
+                value={form.accountType}
+                onChange={e =>
+                  update('accountType', e.target.value as AccountType)
+                }
+              >
+
+                <FormControlLabel
+                  value="Customer"
+                  control={<Radio />}
+                  label={
+                    <span className="role-option">
+                      <strong>Customer</strong>
+                      <small>I'm looking for a service</small>
+                    </span>
+                  }
+                />
+
+                <FormControlLabel
+                  value="Professional"
+                  control={<Radio />}
+                  label={
+                    <span className="role-option">
+                      <strong>Professional</strong>
+                      <small>I offer my expertise</small>
+                    </span>
+                  }
+                />
+
+              </RadioGroup>
+
+            </FormControl>
+
+            <Button
+              type="submit"
+              variant="contained"
+              fullWidth
+              disabled={registerMutation.isPending}
+              className="submit-button"
+              endIcon={
+                !registerMutation.isPending && (
+                  <ArrowForwardIcon fontSize="small" />
+                )
+              }
+            >
+
+              {registerMutation.isPending ? (
+                <>
+                  <CircularProgress size={19} color="inherit" />
+                  Creating account...
+                </>
+              ) : (
+                'Create account'
+              )}
+
+            </Button>
+
+            <Typography className="form-terms">
+              By creating an account, you agree to use OWJIFY responsibly.
+            </Typography>
+
+          </Box>
+
+          <div className="form-bottom">
+            Already have an account? <Link to="/login">Sign in</Link>
+          </div>
+
+        </div>
+
+        <div className="form-corner-note">
+          A BETTER WAY TO FIND YOUR PEOPLE.
+        </div>
+
+      </section>
+
+      {/* 🌟 پاپ‌آپ نمایش خطا (Modal) */}
+      <Dialog
+        open={openErrorModal}
+        onClose={handleCloseModal}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            backgroundColor: '#131612',
+            backgroundImage: 'none',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
+            borderRadius: '16px',
+            color: '#fff',
+            padding: '8px',
+          }
+        }}
+      >
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pt: 4, pb: 4 }}>
+          
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseModal}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: 'rgba(255, 255, 255, 0.5)',
+              '&:hover': { color: '#fff' }
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              mb: 2,
+            }}
+          >
+            <ErrorOutlineIcon sx={{ fontSize: 32, color: '#ef4444' }} />
+          </Box>
+
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '1.2rem' }}>
+            Registration Failed
+          </Typography>
+
+          <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
+            {currentErrorMessage}
+          </Typography>
+
+          <Button
+            onClick={handleCloseModal}
+            variant="contained"
+            fullWidth
+            sx={{
+              backgroundColor: '#A3E635',
+              color: '#10140E',
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: '8px',
+              '&:hover': {
+                backgroundColor: '#8bcc2b',
+              }
+            }}
+          >
+            Try Again
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+    </main>
+  )
+}
+</file>
+
+<file path="src/features/auth/pages/VerifyEmailPage.tsx">
+import { useState, type FormEvent } from 'react'
+import { 
+  Box,
+  Button, 
+  CircularProgress, 
+  Dialog,
+  DialogContent,
+  IconButton,
+  TextField, 
+  Typography 
+} from '@mui/material'
+import ArrowBackIcon from '@mui/icons-material/ArrowBack'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import MarkEmailReadOutlinedIcon from '@mui/icons-material/MarkEmailReadOutlined'
+import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
+import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
+import CloseIcon from '@mui/icons-material/Close'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import axios from 'axios'
+import { useConfirmEmail } from '../hooks/useConfirmEmail'
+
+function getErrorMessage(error: unknown) {
+  if (axios.isAxiosError(error)) {
+    // مدیریت خطای 500 برای نمایش پیام زیباتر
+    if (error.response?.status && error.response.status >= 500) {
+      return 'Our servers are having a moment. Please try again later.'
+    }
+    const data = error.response?.data as { message?: string; title?: string } | undefined
+    return data?.message || data?.title || error.message || 'Verification failed. Please try again.'
+  }
+  return error instanceof Error ? error.message : 'Verification failed. Please try again.'
+}
+
+export function VerifyEmailPage() {
+  const location = useLocation()
+  const navigate = useNavigate()
+  const emailFromRegister = (location.state as { email?: string } | null)?.email || ''
+  const [email, setEmail] = useState(emailFromRegister)
+  const [code, setCode] = useState('')
+  const [success, setSuccess] = useState(false)
+  
+  // استیت برای کنترل پاپ‌آپ خطا
+  const [openErrorModal, setOpenErrorModal] = useState(false)
+  
+  const confirmMutation = useConfirmEmail()
+
+  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
+    event.preventDefault()
+    confirmMutation.mutate({ email: email.trim(), code }, {
+      onSuccess: () => setSuccess(true),
+      onError: () => setOpenErrorModal(true), // باز کردن پاپ‌آپ در صورت خطا
+    })
+  }
+
+  const handleCloseModal = () => {
+    setOpenErrorModal(false)
+  }
+
+  return (
+    <main className="verify-shell">
+      <div className="verify-topbar">
+        <Link to="/register" className="brand-mark">
+          <span className="brand-symbol">O</span>
+          <span>OWJIFY<span className="brand-dot">.</span></span>
+        </Link>
+        <span className="secure-label">
+          <VerifiedUserOutlinedIcon sx={{ fontSize: 17 }} /> SECURE EMAIL VERIFICATION
+        </span>
+      </div>
+
+      <section className="verify-card">
+        <div className="verify-icon">
+          <MarkEmailReadOutlinedIcon sx={{ fontSize: 34 }} />
+        </div>
+        
+        {success ? (
+          <>
+            <span className="step-label centered">02 <span /> EMAIL VERIFIED</span>
+            <Typography component="h1">You're all set.</Typography>
+            <Typography className="verify-description">Your email address has been verified successfully.</Typography>
+            <div className="success-state">
+              <CheckCircleOutlineIcon sx={{ fontSize: 21 }} /> Email verification complete
+            </div>
+            <Button variant="contained" fullWidth className="submit-button" onClick={() => navigate('/register')}>
+              Back to registration
+            </Button>
+          </>
+        ) : (
+          <>
+            <span className="step-label centered">02 <span /> VERIFY YOUR EMAIL</span>
+            <Typography component="h1">Check your inbox.</Typography>
+            <Typography className="verify-description">Enter the 6-digit verification code sent to your email address.</Typography>
+            
+            {/* Alert قبلی حذف شد */}
+            
+            <form onSubmit={handleSubmit} className="verify-form">
+              <TextField 
+                label="Email address" 
+                type="email" 
+                fullWidth 
+                required 
+                value={email} 
+                onChange={e => { setEmail(e.target.value); confirmMutation.reset() }} 
+              />
+              <TextField 
+                label="6-digit verification code" 
+                placeholder="000000" 
+                fullWidth 
+                required 
+                value={code} 
+                onChange={e => { 
+                  setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); 
+                  confirmMutation.reset() 
+                }} 
+                inputProps={{ 
+                  inputMode: 'numeric', 
+                  maxLength: 6, 
+                  dir: 'ltr', 
+                  style: { letterSpacing: '0.45em', textAlign: 'center', fontSize: '1.25rem', fontWeight: 700 } 
+                }} 
+              />
+              <Button 
+                type="submit" 
+                variant="contained" 
+                fullWidth 
+                disabled={confirmMutation.isPending || code.length !== 6 || !email.trim()} 
+                className="submit-button"
+              >
+                {confirmMutation.isPending ? <><CircularProgress size={19} color="inherit" /> Verifying...</> : 'Verify email'}
+              </Button>
+            </form>
+            <Link to="/register" className="back-link">
+              <ArrowBackIcon sx={{ fontSize: 17 }} /> Back to registration
+            </Link>
+          </>
+        )}
+      </section>
+
+      <div className="verify-footer">
+        YOUR ACCOUNT. YOUR NEXT CHAPTER. <span>© OWJIFY 2026</span>
+      </div>
+
+      {/* 🌟 پاپ‌آپ نمایش خطا (Modal) - دقیقاً هماهنگ با تم سایت */}
+      <Dialog
+        open={openErrorModal}
+        onClose={handleCloseModal}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            backgroundColor: '#131612',
+            backgroundImage: 'none',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
+            borderRadius: '16px',
+            color: '#fff',
+            padding: '8px',
+          }
+        }}
+      >
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pt: 4, pb: 4 }}>
+          
+          <IconButton
+            aria-label="close"
+            onClick={handleCloseModal}
+            sx={{
+              position: 'absolute',
+              right: 8,
+              top: 8,
+              color: 'rgba(255, 255, 255, 0.5)',
+              '&:hover': { color: '#fff' }
+            }}
+          >
+            <CloseIcon fontSize="small" />
+          </IconButton>
+
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: 56,
+              height: 56,
+              borderRadius: '50%',
+              backgroundColor: 'rgba(239, 68, 68, 0.1)',
+              mb: 2,
+            }}
+          >
+            <ErrorOutlineIcon sx={{ fontSize: 32, color: '#ef4444' }} />
+          </Box>
+
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '1.2rem' }}>
+            Verification Failed
+          </Typography>
+
+          <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
+            {getErrorMessage(confirmMutation.error)}
+          </Typography>
+
+          <Button
+            onClick={handleCloseModal}
+            variant="contained"
+            fullWidth
+            sx={{
+              backgroundColor: '#A3E635',
+              color: '#10140E',
+              fontWeight: 600,
+              textTransform: 'none',
+              borderRadius: '8px',
+              '&:hover': {
+                backgroundColor: '#8bcc2b',
+              }
+            }}
+          >
+            Try Again
+          </Button>
+        </DialogContent>
+      </Dialog>
+
+    </main>
+  )
+}
+</file>
+
+<file path="src/features/auth/types/auth.types.ts">
+export type AccountType = 'Customer' | 'Professional'
+
+export interface RegisterRequest {
+  fullName: string
+  email: string
+  password: string
+  confirmPassword: string
+  accountType: AccountType
+}
+
+// Adjust these two property names only if the backend ConfirmEmail DTO differs.
+export interface ConfirmEmailRequest {
+  email: string
+  code: string
+}
+
+export interface ApiMessageResponse {
+  message?: string
+}
+</file>
+
+<file path="src/features/favorites/api/.gitkeep">
+
+</file>
+
+<file path="src/features/favorites/components/.gitkeep">
+
+</file>
+
+<file path="src/features/favorites/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/favorites/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/favorites/types/.gitkeep">
+
+</file>
+
+<file path="src/features/home/pages/HomePage.tsx">
+import { Alert, Button, Stack, Typography } from '@mui/material'
+
+export function HomePage() {
+  return (
+    <Stack spacing={2}>
+      <Typography variant="h4" fontWeight={700}>شروع Owjify</Typography>
+      <Typography color="text.secondary">
+        ساختار اولیه فرانت‌اند آماده است. از اینجا قابلیت‌ها را مرحله‌به‌مرحله می‌سازیم.
+      </Typography>
+      <Alert severity="info">
+        مرورگر باید فقط به API داخلی (BFF) درخواست بفرستد؛ نه به API اصلی بک‌اند.
+      </Alert>
+      <Button variant="contained" sx={{ alignSelf: 'flex-start' }}>
+        اولین صفحه
+      </Button>
+    </Stack>
+  )
+}
+</file>
+
+<file path="src/features/home/pages/NotFoundPage.tsx">
+import { Button, Stack, Typography } from '@mui/material'
+import { Link } from 'react-router-dom'
+
+export function NotFoundPage() {
+  return (
+    <Stack spacing={2} alignItems="center">
+      <Typography variant="h3">404</Typography>
+      <Typography>The page was not found</Typography>
+      <Button component={Link} to="/" variant="contained">Return to Home</Button>
+    </Stack>
+  )
+}
+</file>
+
+<file path="src/features/profile/api/.gitkeep">
+
+</file>
+
+<file path="src/features/profile/components/.gitkeep">
+
+</file>
+
+<file path="src/features/profile/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/profile/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/profile/types/.gitkeep">
+
+</file>
+
+<file path="src/features/reviews/api/.gitkeep">
+
+</file>
+
+<file path="src/features/reviews/components/.gitkeep">
+
+</file>
+
+<file path="src/features/reviews/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/reviews/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/reviews/types/.gitkeep">
+
+</file>
+
+<file path="src/features/services/api/.gitkeep">
+
+</file>
+
+<file path="src/features/services/components/.gitkeep">
+
+</file>
+
+<file path="src/features/services/hooks/.gitkeep">
+
+</file>
+
+<file path="src/features/services/pages/.gitkeep">
+
+</file>
+
+<file path="src/features/services/types/.gitkeep">
+
+</file>
+
+<file path="src/layouts/MainLayout.tsx">
+import { AppBar, Box, Container, Toolbar, Typography } from '@mui/material'
+import { Outlet } from 'react-router-dom'
+
+export function MainLayout() {
+  return (
+    <Box minHeight="100vh">
+      <AppBar position="static" elevation={0}>
+        <Toolbar>
+          <Typography variant="h6" fontWeight={700}>Owjify</Typography>
+        </Toolbar>
+      </AppBar>
+      <Container maxWidth="lg" sx={{ py: 4 }}>
+        <Outlet />
+      </Container>
+    </Box>
+  )
+}
+</file>
+
+<file path="src/lib/axios.ts">
+import axios from 'axios'
+
+// فقط مسیر API داخلی/هم‌مبدأ در مرورگر.
+// آدرس API اصلی نباید در VITE_* یا bundle فرانت‌اند قرار بگیرد.
+export const apiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL || '/api',
+  headers: {
+    'Content-Type': 'application/json',
+  },
+  withCredentials: true,
+})
+</file>
+
+<file path="src/lib/queryClient.ts">
+import { QueryClient } from '@tanstack/react-query'
+
+export const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 60_000,
+      retry: 1,
+      refetchOnWindowFocus: false,
+    },
+    mutations: {
+      retry: 0,
+    },
+  },
+})
+</file>
+
+<file path="src/styles/global.scss">
+:root {
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  color: #f2f5ef;
+  background: #090b09;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  font-optical-sizing: auto;
+}
+
+* { box-sizing: border-box; }
+html, body, #root { min-width: 320px; min-height: 100%; margin: 0; }
+body { min-height: 100vh; background: #090b09; }
+a { color: inherit; text-decoration: none; }
+button, input { font: inherit; }
+
+.auth-shell { min-height: 100vh; display: grid; grid-template-columns: minmax(330px, .88fr) minmax(520px, 1.12fr); background: #090b09; }
+.brand-panel { min-height: 100vh; padding: 42px clamp(30px, 5vw, 76px) 32px; position: relative; overflow: hidden; display: flex; flex-direction: column; justify-content: space-between; isolation: isolate; background: radial-gradient(ellipse at 5% 80%, rgba(122,174,46,.15), transparent 44%), linear-gradient(145deg, #151d13 0%, #0d120e 55%, #090d0a 100%); border-right: 1px solid #222a21; }
+.brand-panel::after { content: ""; position: absolute; inset: 0; z-index: -1; opacity: .14; background-image: linear-gradient(rgba(255,255,255,.035) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.035) 1px, transparent 1px); background-size: 54px 54px; mask-image: linear-gradient(to bottom, black, transparent 85%); }
+.brand-mark { display: inline-flex; align-items: center; gap: 11px; width: fit-content; color: #f2f5ef; font-size: 1.16rem; letter-spacing: .14em; font-weight: 850; position: relative; z-index: 1; }
+.brand-symbol { display: inline-grid; place-items: center; width: 36px; height: 36px; border-radius: 11px; background: #a3e635; color: #10140c; font-family: Georgia, serif; font-size: 1.35rem; font-weight: 900; letter-spacing: -.08em; box-shadow: 0 0 28px rgba(163,230,53,.18); }
+.brand-dot { color: #a3e635; }
+.brand-copy { position: relative; z-index: 1; max-width: 510px; margin: 5vh 0 7vh; }
+.eyebrow, .step-label { display: inline-flex; align-items: center; gap: 9px; color: #a3e635; font-size: .68rem; letter-spacing: .14em; font-weight: 800; }
+.brand-title { margin-top: 26px !important; font-size: clamp(2.6rem, 4.2vw, 4.3rem) !important; line-height: 1.08 !important; letter-spacing: -.055em !important; font-weight: 780 !important; }
+.brand-title em { color: #a3e635; font-family: Georgia, serif; font-weight: 500; }
+.brand-description { margin-top: 22px !important; max-width: 390px; color: #a0a99b; font-size: .98rem !important; line-height: 1.85 !important; }
+.brand-feature { display: flex; align-items: center; gap: 14px; margin-top: 48px; }
+.feature-icon { width: 42px; height: 42px; display: grid; place-items: center; color: #a3e635; border: 1px solid rgba(163,230,53,.28); border-radius: 12px; background: rgba(163,230,53,.07); }
+.brand-feature strong, .brand-feature small { display: block; }
+.brand-feature strong { font-size: .88rem; }
+.brand-feature small { margin-top: 4px; color: #879183; font-size: .76rem; }
+.brand-footer { display: flex; justify-content: space-between; gap: 15px; color: #6f796b; font-size: .62rem; letter-spacing: .12em; font-weight: 700; position: relative; z-index: 1; }
+.brand-orb { position: absolute; border: 1px solid rgba(163,230,53,.11); border-radius: 50%; z-index: -1; pointer-events: none; }
+.brand-orb-one { width: 470px; height: 470px; right: -270px; bottom: -170px; box-shadow: 0 0 0 42px rgba(163,230,53,.018), 0 0 0 90px rgba(163,230,53,.014); }
+.brand-orb-two { width: 180px; height: 180px; right: 13%; top: 25%; border-color: rgba(163,230,53,.06); }
+.form-panel { min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 54px clamp(28px, 6vw, 100px); position: relative; }
+.form-wrap { width: 100%; max-width: 470px; }
+.form-heading { margin-bottom: 30px; }
+.step-label { gap: 10px; color: #a3e635; }
+.step-label span { display: inline-block; width: 27px; height: 1px; background: #607a37; }
+.form-heading h2 { margin-top: 17px; font-size: clamp(1.8rem, 3vw, 2.25rem); font-weight: 760; letter-spacing: -.045em; }
+.form-heading p { margin-top: 8px; color: #899287; font-size: .9rem; line-height: 1.6; }
+.auth-form { display: flex; flex-direction: column; gap: 17px; }
+.field-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.account-type-control { margin-top: 3px !important; }
+.account-type-control .MuiFormLabel-root { margin-bottom: 10px; }
+.account-type-control .MuiFormGroup-root { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.account-type-control .MuiFormControlLabel-root { margin: 0; padding: 9px 10px; border: 1px solid #29312a; border-radius: 10px; background: #0c100d; min-height: 65px; }
+.account-type-control .MuiFormControlLabel-root:has(.Mui-checked) { border-color: rgba(163,230,53,.55); background: rgba(163,230,53,.055); }
+.role-option strong, .role-option small { display: block; }
+.role-option strong { font-size: .8rem; color: #e9eee5; }
+.role-option small { color: #899287; font-size: .67rem; margin-top: 3px; }
+.submit-button { margin-top: 4px !important; background: #a3e635 !important; color: #10140c !important; gap: 9px; box-shadow: 0 9px 28px rgba(163,230,53,.1) !important; }
+.submit-button:hover { background: #b8f45a !important; }
+.form-terms { text-align: center; color: #727c70 !important; font-size: .69rem !important; margin-top: -4px !important; }
+.form-bottom { text-align: center; color: #899287; font-size: .82rem; margin-top: 27px; }
+.form-bottom a, .back-link { color: #a3e635; font-weight: 750; margin-left: 5px; }
+.form-alert { margin-bottom: 16px; border-radius: 10px !important; font-size: .82rem !important; }
+.form-corner-note { position: absolute; right: 28px; bottom: 22px; color: #4f594d; font-size: .58rem; letter-spacing: .13em; font-weight: 700; }
+.mobile-brand { display: none; }
+
+.verify-shell { min-height: 100vh; padding: 34px clamp(22px, 5vw, 72px) 24px; display: flex; flex-direction: column; background: radial-gradient(ellipse at 50% 42%, rgba(107,151,44,.12), transparent 42%), #090b09; }
+.verify-topbar { display: flex; align-items: center; justify-content: space-between; }
+.secure-label { display: flex; align-items: center; gap: 8px; color: #7f8a7b; font-size: .65rem; letter-spacing: .1em; font-weight: 700; }
+.secure-label svg { color: #a3e635; }
+.verify-card { width: min(100%, 470px); margin: auto; padding: 42px; border: 1px solid #293229; border-radius: 22px; background: linear-gradient(145deg, rgba(20,27,20,.96), rgba(13,17,14,.98)); box-shadow: 0 28px 90px rgba(0,0,0,.34); text-align: center; }
+.verify-icon { width: 68px; height: 68px; display: grid; place-items: center; margin: 0 auto 25px; border: 1px solid rgba(163,230,53,.28); border-radius: 20px; background: rgba(163,230,53,.08); color: #a3e635; }
+.centered { justify-content: center; }
+.verify-card h1 { margin-top: 17px; font-size: 2rem; font-weight: 780; letter-spacing: -.045em; }
+.verify-description { color: #929b90; font-size: .88rem !important; line-height: 1.75 !important; margin: 10px auto 26px !important; max-width: 340px; }
+.verify-form { display: flex; flex-direction: column; gap: 16px; }
+.back-link { display: inline-flex; align-items: center; justify-content: center; gap: 7px; margin: 23px 0 0; font-size: .8rem; }
+.back-link svg { margin-right: 2px; }
+.success-state { display: flex; align-items: center; justify-content: center; gap: 9px; margin: 20px 0; padding: 14px; border: 1px solid rgba(163,230,53,.24); border-radius: 10px; color: #b8ef74; background: rgba(163,230,53,.07); font-size: .82rem; }
+.verify-footer { display: flex; justify-content: space-between; color: #596354; font-size: .6rem; letter-spacing: .13em; font-weight: 700; }
+
+@media (max-width: 900px) {
+  .auth-shell { grid-template-columns:  minmax(260px, .72fr) minmax(470px, 1.28fr); }
+  .brand-panel { padding: 34px 30px 28px; }
+  .brand-title { font-size: 3rem !important; }
+  .form-panel { padding: 44px 34px; }
+}
+@media (max-width: 700px) {
+  .auth-shell { display: block; }
+  .brand-panel { display: none; }
+  .form-panel { min-height: 100vh; align-items: flex-start; padding: 28px 22px 42px; }
+  .form-wrap { max-width: 480px; margin: 0 auto; }
+  .mobile-brand { display: flex; align-items: center; gap: 10px; margin-bottom: 42px; letter-spacing: .12em; font-size: 1.02rem; }
+  .mobile-brand .brand-symbol { width: 33px; height: 33px; }
+  .form-corner-note { display: none; }
+  .verify-shell { padding: 25px 18px 20px; }
+  .verify-card { padding: 32px 22px; }
+  .secure-label { font-size: .55rem; }
+}
+@media (max-width: 430px) {
+  .field-grid { grid-template-columns: 1fr; }
+  .account-type-control .MuiFormGroup-root { grid-template-columns: 1fr; }
+  .form-heading h2 { font-size: 1.85rem; }
+  .verify-footer { font-size: .52rem; letter-spacing: .06em; }
+}
+</file>
+
+<file path="src/theme/theme.ts">
+import { createTheme } from '@mui/material/styles'
+
+export const theme = createTheme({
+  direction: 'ltr',
+  palette: {
+    mode: 'dark',
+    primary: { main: '#a3e635', contrastText: '#10140c' },
+    background: { default: '#090b09', paper: '#111511' },
+    text: { primary: '#f2f5ef', secondary: '#929b90' },
+    error: { main: '#fb7185' },
+    success: { main: '#a3e635' },
+  },
+  typography: {
+    fontFamily: 'Inter, "Segoe UI", Arial, sans-serif',
+    button: { textTransform: 'none', fontWeight: 700 },
+  },
+  shape: { borderRadius: 12 },
+  components: {
+    MuiTextField: {
+      defaultProps: { variant: 'outlined', size: 'medium' },
+    },
+    MuiOutlinedInput: {
+      styleOverrides: {
+        root: {
+          borderRadius: 10,
+          backgroundColor: '#0c100d',
+          '& fieldset': { borderColor: '#29312a' },
+          '&:hover fieldset': { borderColor: '#56634f' },
+          '&.Mui-focused fieldset': { borderColor: '#a3e635', borderWidth: 1 },
+        },
+        input: { padding: '14px 14px' },
+      },
+    },
+    MuiInputLabel: { styleOverrides: { root: { color: '#929b90' } } },
+    MuiFormLabel: { styleOverrides: { root: { color: '#c7cec3', fontSize: '0.86rem', fontWeight: 600 } } },
+    MuiRadio: { styleOverrides: { root: { color: '#64705e', '&.Mui-checked': { color: '#a3e635' } } } },
+    MuiButton: {
+      styleOverrides: {
+        root: { borderRadius: 10, minHeight: 50, fontWeight: 750 },
+        containedPrimary: { '&:hover': { backgroundColor: '#b8f45a' }, '&.Mui-disabled': { backgroundColor: '#52623a', color: '#18200f' } },
+      },
+    },
+  },
+})
+</file>
+
+<file path="src/types/common.ts">
+export interface ApiResponse<T> {
+  data: T
+  message?: string
+}
+
+export interface ApiError {
+  message: string
+  errors?: Record<string, string[]>
+}
+</file>
+
+<file path="src/main.tsx">
+import React from 'react'
+import ReactDOM from 'react-dom/client'
+import App from './app/App'
+import './styles/global.scss'
+
+ReactDOM.createRoot(document.getElementById('root')!).render(
+  <React.StrictMode>
+    <App />
+  </React.StrictMode>,
+)
+</file>
+
+<file path="src/vite-env.d.ts">
+/// <reference types="vite/client" />
+</file>
+
+<file path=".env.example">
+# آدرس بک‌اند اصلی فقط در سرور/BFF نگهداری می‌شود.
+# این متغیر صرفاً آدرس API داخلیِ قابل دسترس از مرورگر است.
+VITE_API_BASE_URL=/api
+</file>
+
+<file path=".gitignore">
+node_modules
+dist
+.env
+.env.local
+*.log
+.DS_Store
+</file>
+
+<file path="eslint.config.js">
+import js from '@eslint/js'
+import globals from 'globals'
+import reactHooks from 'eslint-plugin-react-hooks'
+import reactRefresh from 'eslint-plugin-react-refresh'
+import tseslint from 'typescript-eslint'
+
+export default tseslint.config(
+  { ignores: ['dist'] },
+  {
+    files: ['**/*.{ts,tsx}'],
+    extends: [js.configs.recommended, ...tseslint.configs.recommended],
+    languageOptions: {
+      ecmaVersion: 2022,
+      globals: globals.browser,
+    },
+    plugins: {
+      'react-hooks': reactHooks,
+      'react-refresh': reactRefresh,
+    },
+    rules: {
+      ...reactHooks.configs.recommended.rules,
+      'react-refresh/only-export-components': ['warn', { allowConstantExport: true },
+      ],
+    },
+  },
+)
+</file>
+
+<file path="package.json">
+{
+  "name": "owjify-client",
+  "private": true,
+  "version": "0.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc -b && vite build",
+    "lint": "eslint .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@emotion/react": "^11.14.0",
+    "@emotion/styled": "^11.14.0",
+    "@mui/icons-material": "^7.3.0",
+    "@mui/material": "^7.3.0",
+    "@tanstack/react-query": "^5.90.0",
+    "axios": "^1.12.0",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "react-router-dom": "^7.9.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^9.36.0",
+    "@types/node": "^24.5.0",
+    "@types/react": "^19.1.16",
+    "@types/react-dom": "^19.1.9",
+    "@vitejs/plugin-react": "^5.0.4",
+    "eslint": "^9.36.0",
+    "eslint-plugin-react-hooks": "^5.2.0",
+    "eslint-plugin-react-refresh": "^0.4.22",
+    "globals": "^16.4.0",
+    "sass": "^1.93.0",
+    "typescript": "~5.9.3",
+    "typescript-eslint": "^8.44.0",
+    "vite": "^7.1.7"
+  }
+}
+</file>
+
+<file path="README.md">
+# OWJIFY — Register & Email Verification
+
+A focused React + TypeScript frontend for the OWJIFY registration and email-verification flow.
+
+## Stack
+
+- React + TypeScript + Vite
+- Material UI (MUI)
+- TanStack React Query
+- Axios
+- React Router
+- SCSS
+
+## Run locally
+
+```bash
+npm install
+npm run dev
+```
+
+The Vite development server proxies `/api/*` requests to `https://localhost:7121`. Start the ASP.NET Core API on that address before testing registration and verification. The browser calls same-origin paths; the backend origin is configured only in the Vite development server.
+
+## Allowed API calls
+
+This project contains only these two API calls:
+
+- `POST /api/v1/Auth/register`
+- `POST /api/v1/Auth/confirm-email`
+
+No mock data or simulated success responses are used.
+
+## Request contracts
+
+Registration sends:
+
+```json
+{
+  "fullName": "...",
+  "email": "...",
+  "password": "...",
+  "confirmPassword": "...",
+  "accountType": "Customer"
+}
+```
+
+`accountType` can be `Customer` or `Professional`.
+
+Email confirmation currently sends:
+
+```json
+{
+  "email": "...",
+  "code": "123456"
+}
+```
+
+**Backend contract check required:** the exact Confirm Email DTO was not included in the frontend starter files. Confirm that the ASP.NET Core Confirm Email DTO uses these exact property names (`email` and `code`). If its DTO differs, update `ConfirmEmailRequest` and the object passed in `VerifyEmailPage.tsx` to match it. Also confirm whether `AccountType` is configured to accept enum strings; otherwise send the backend enum numeric values. The API endpoint itself is already wired to the requested URL.
+
+## Important deployment note
+
+The Vite proxy is for local development only. For production, route `/api` through your server-side BFF/reverse proxy to `https://localhost:7121` (or the deployed API origin). Do not put private backend credentials in `VITE_*` variables.
+</file>
+
+<file path="tsconfig.app.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.app.tsbuildinfo",
+    "target": "ES2022",
+    "useDefineForClassFields": true,
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "jsx": "react-jsx",
+    "strict": true,
+    "noUnusedLocals": true,
+    "noUnusedParameters": true,
+    "noFallthroughCasesInSwitch": true
+  },
+  "include": ["src"]
+}
+</file>
+
+<file path="tsconfig.json">
+{
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+  ]
+}
+</file>
+
+<file path="tsconfig.node.json">
+{
+  "compilerOptions": {
+    "tsBuildInfoFile": "./node_modules/.tmp/tsconfig.node.tsbuildinfo",
+    "target": "ES2023",
+    "lib": ["ES2023"],
+    "module": "ESNext",
+    "skipLibCheck": true,
+    "moduleResolution": "bundler",
+    "allowImportingTsExtensions": true,
+    "verbatimModuleSyntax": true,
+    "moduleDetection": "force",
+    "noEmit": true,
+    "strict": true
+  },
+  "include": ["vite.config.ts"]
+}
+</file>
+
+<file path="vite.config.ts">
+import { defineConfig } from 'vite'
+import react from '@vitejs/plugin-react'
+
+export default defineConfig({
+  plugins: [react()],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'https://localhost:7121',
+        changeOrigin: true,
+        secure: false,
+      },
+    },
+  },
+})
+</file>
+
+<file path="index.html">
+<!doctype html>
+<html lang="en" dir="ltr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#090b09" />
+    <meta name="description" content="Create your OWJIFY account and verify your email." />
+    <title>OWJIFY — Create your account</title>
+    
+    <!-- Favicon جدید (لوگوی الماسی) -->
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 48 48'><path d='M24 4L44 20L24 44L4 20L24 4Z' fill='%23A3E635'/><path d='M24 10L36 20L24 36L12 20L24 10Z' fill='%2310140E'/><path d='M24 16L29 20L24 28L19 20L24 16Z' fill='%23A3E635'/></svg>" />
+    
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
+</file>
+
+</files>
