@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react'
+import { useState, useEffect, type FormEvent } from 'react'
 import { 
   Box,
   Button, 
@@ -15,13 +15,44 @@ import MarkEmailReadOutlinedIcon from '@mui/icons-material/MarkEmailReadOutlined
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CloseIcon from '@mui/icons-material/Close'
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined' // 🌟 آیکون تایمر
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useConfirmEmail } from '../hooks/useConfirmEmail'
 
+// 🌟 کد لوگوی OWJIFY
+function OwjifyLogo() {
+  return (
+    <svg
+      width="36"
+      height="36"
+      viewBox="0 0 48 56"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      aria-label="OWJIFY logo"
+      role="img"
+      style={{
+        filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        marginTop: '-6px',
+      }}
+    >
+      <g transform="translate(0, 6)">
+        <path d="M24 4L44 20L24 44L4 20L24 4Z" fill="url(#owjify-gradient-verify)" />
+        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="#10140E" />
+        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="#A3E635" />
+      </g>
+      <defs>
+        <linearGradient id="owjify-gradient-verify" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+          <stop stopColor="#A3E635" />
+          <stop offset="1" stopColor="#4D7C0F" />
+        </linearGradient>
+      </defs>
+    </svg>
+  )
+}
+
 function getErrorMessage(error: unknown) {
   if (axios.isAxiosError(error)) {
-    // مدیریت خطای 500 برای نمایش پیام زیباتر
     if (error.response?.status && error.response.status >= 500) {
       return 'Our servers are having a moment. Please try again later.'
     }
@@ -34,34 +65,97 @@ function getErrorMessage(error: unknown) {
 export function VerifyEmailPage() {
   const location = useLocation()
   const navigate = useNavigate()
-  const emailFromRegister = (location.state as { email?: string } | null)?.email || ''
-  const [email, setEmail] = useState(emailFromRegister)
+  
+  const emailFromState = (location.state as { email?: string } | null)?.email
+  
+  const [email, setEmail] = useState(() => {
+    return emailFromState || localStorage.getItem('pendingVerificationEmail') || ''
+  })
+  
   const [code, setCode] = useState('')
   const [success, setSuccess] = useState(false)
-  
-  // استیت برای کنترل پاپ‌آپ خطا
   const [openErrorModal, setOpenErrorModal] = useState(false)
+  
+  // 🌟 استیت‌های مربوط به تایمر
+  const [timeLeft, setTimeLeft] = useState(300) // 300 ثانیه = 5 دقیقه
+  const [openTimeoutModal, setOpenTimeoutModal] = useState(false) 
   
   const confirmMutation = useConfirmEmail()
 
+  useEffect(() => {
+    if (emailFromState) {
+      localStorage.setItem('pendingVerificationEmail', emailFromState)
+      setEmail(emailFromState)
+    }
+  }, [emailFromState])
+
+  // 🌟 افکت شمارش معکوس تایمر
+  useEffect(() => {
+    // اگر تایمر به صفر رسیده یا کد تایید شده یا پاپ‌آپ باز است، تایمر را متوقف کن
+    if (timeLeft <= 0 || success || openTimeoutModal) return
+
+    const timerId = setInterval(() => {
+      setTimeLeft((prev) => {
+        if (prev <= 1) {
+          clearInterval(timerId)
+          return 0
+        }
+        return prev - 1
+      })
+    }, 1000)
+
+    return () => clearInterval(timerId)
+  }, [timeLeft, success, openTimeoutModal])
+
+  // 🌟 وقتی زمان به صفر رسید
+  useEffect(() => {
+    if (timeLeft === 0 && !success) {
+      setOpenTimeoutModal(true)
+      localStorage.removeItem('pendingVerificationEmail') // پاک کردن استوریج
+    }
+  }, [timeLeft, success])
+
   const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault()
-    confirmMutation.mutate({ email: email.trim(), code }, {
-      onSuccess: () => setSuccess(true),
-      onError: () => setOpenErrorModal(true), // باز کردن پاپ‌آپ در صورت خطا
+    
+    if (!email.trim()) {
+      setOpenErrorModal(true)
+      return
+    }
+
+    confirmMutation.mutate({ 
+      email: email.trim(), 
+      VerificationCode: code 
+    }, {
+      onSuccess: () => {
+        setSuccess(true)
+        localStorage.removeItem('pendingVerificationEmail')
+      },
+      onError: () => setOpenErrorModal(true),
     })
   }
 
-  const handleCloseModal = () => {
-    setOpenErrorModal(false)
+  const handleCloseModal = () => setOpenErrorModal(false)
+
+  // 🌟 تابعی برای بستن پاپ‌آپ تایمر و رفتن به صفحه ثبت‌نام
+  const handleTimeoutClose = () => {
+    setOpenTimeoutModal(false)
+    navigate('/register') // هدایت به صفحه ثبت‌نام
+  }
+
+  // 🌟 فرمت کردن زمان به صورت MM:SS
+  const formatTime = (seconds: number) => {
+    const mins = Math.floor(seconds / 60)
+    const secs = seconds % 60
+    return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`
   }
 
   return (
     <main className="verify-shell">
       <div className="verify-topbar">
         <Link to="/register" className="brand-mark">
-          <span className="brand-symbol">O</span>
-          <span>OWJIFY<span className="brand-dot">.</span></span>
+          <OwjifyLogo />
+          <span>OWJIFY</span>
         </Link>
         <span className="secure-label">
           <VerifiedUserOutlinedIcon sx={{ fontSize: 17 }} /> SECURE EMAIL VERIFICATION
@@ -81,37 +175,51 @@ export function VerifyEmailPage() {
             <div className="success-state">
               <CheckCircleOutlineIcon sx={{ fontSize: 21 }} /> Email verification complete
             </div>
-            <Button variant="contained" fullWidth className="submit-button" onClick={() => navigate('/register')}>
-              Back to registration
+            <Button variant="contained" fullWidth className="submit-button" onClick={() => navigate('/login')}>
+              Go to Login
             </Button>
           </>
         ) : (
           <>
             <span className="step-label centered">02 <span /> VERIFY YOUR EMAIL</span>
             <Typography component="h1">Check your inbox.</Typography>
-            <Typography className="verify-description">Enter the 6-digit verification code sent to your email address.</Typography>
             
-            {/* Alert قبلی حذف شد */}
+            <Typography className="verify-description" sx={{ mb: 1 }}>
+              We sent a 6-digit code to <strong style={{ color: '#A3E635' }}>{email || 'your email'}</strong>
+            </Typography>
+
+            {/* 🌟 نمایش تایمر */}
+            <Box sx={{ 
+              display: 'flex', 
+              alignItems: 'center', 
+              justifyContent: 'center',
+              gap: 1,
+              mb: 3,
+              color: timeLeft < 60 ? '#ef4444' : 'rgba(255, 255, 255, 0.7)', // اگر کمتر از 1 دقیقه شد قرمز شود
+              fontWeight: 600,
+              fontSize: '0.95rem'
+            }}>
+              <TimerOutlinedIcon fontSize="small" />
+              {timeLeft > 0 ? (
+                <span>Code expires in: {formatTime(timeLeft)}</span>
+              ) : (
+                <span>Code expired</span>
+              )}
+            </Box>
             
             <form onSubmit={handleSubmit} className="verify-form">
-              <TextField 
-                label="Email address" 
-                type="email" 
-                fullWidth 
-                required 
-                value={email} 
-                onChange={e => { setEmail(e.target.value); confirmMutation.reset() }} 
-              />
               <TextField 
                 label="6-digit verification code" 
                 placeholder="000000" 
                 fullWidth 
                 required 
+                autoFocus
                 value={code} 
                 onChange={e => { 
                   setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); 
                   confirmMutation.reset() 
                 }} 
+                disabled={timeLeft === 0} // 🌟 اگر زمان تمام شد، فیلد غیرفعال شود
                 inputProps={{ 
                   inputMode: 'numeric', 
                   maxLength: 6, 
@@ -123,7 +231,8 @@ export function VerifyEmailPage() {
                 type="submit" 
                 variant="contained" 
                 fullWidth 
-                disabled={confirmMutation.isPending || code.length !== 6 || !email.trim()} 
+                // 🌟 اگر زمان تمام شد، دکمه هم غیرفعال شود
+                disabled={confirmMutation.isPending || code.length !== 6 || !email.trim() || timeLeft === 0} 
                 className="submit-button"
               >
                 {confirmMutation.isPending ? <><CircularProgress size={19} color="inherit" /> Verifying...</> : 'Verify email'}
@@ -140,7 +249,7 @@ export function VerifyEmailPage() {
         YOUR ACCOUNT. YOUR NEXT CHAPTER. <span>© OWJIFY 2026</span>
       </div>
 
-      {/* 🌟 پاپ‌آپ نمایش خطا (Modal) - دقیقاً هماهنگ با تم سایت */}
+      {/* 🌟 پاپ‌آپ نمایش خطای معمولی */}
       <Dialog
         open={openErrorModal}
         onClose={handleCloseModal}
@@ -162,29 +271,12 @@ export function VerifyEmailPage() {
           <IconButton
             aria-label="close"
             onClick={handleCloseModal}
-            sx={{
-              position: 'absolute',
-              right: 8,
-              top: 8,
-              color: 'rgba(255, 255, 255, 0.5)',
-              '&:hover': { color: '#fff' }
-            }}
+            sx={{ position: 'absolute', right: 8, top: 8, color: 'rgba(255, 255, 255, 0.5)', '&:hover': { color: '#fff' } }}
           >
             <CloseIcon fontSize="small" />
           </IconButton>
 
-          <Box
-            sx={{
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: 56,
-              height: 56,
-              borderRadius: '50%',
-              backgroundColor: 'rgba(239, 68, 68, 0.1)',
-              mb: 2,
-            }}
-          >
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: '50%', backgroundColor: 'rgba(239, 68, 68, 0.1)', mb: 2 }}>
             <ErrorOutlineIcon sx={{ fontSize: 32, color: '#ef4444' }} />
           </Box>
 
@@ -193,29 +285,61 @@ export function VerifyEmailPage() {
           </Typography>
 
           <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
-            {getErrorMessage(confirmMutation.error)}
+            {!email.trim() ? 'Email address is missing. Please go back and register.' : getErrorMessage(confirmMutation.error)}
           </Typography>
 
           <Button
             onClick={handleCloseModal}
             variant="contained"
             fullWidth
-            sx={{
-              backgroundColor: '#A3E635',
-              color: '#10140E',
-              fontWeight: 600,
-              textTransform: 'none',
-              borderRadius: '8px',
-              '&:hover': {
-                backgroundColor: '#8bcc2b',
-              }
-            }}
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
           >
             Try Again
           </Button>
         </DialogContent>
       </Dialog>
 
+      {/* 🌟 پاپ‌آپ جدید: اتمام زمان (Timeout) */}
+      <Dialog
+        open={openTimeoutModal}
+        onClose={handleTimeoutClose}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            backgroundColor: '#131612',
+            backgroundImage: 'none',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
+            borderRadius: '16px',
+            color: '#fff',
+            padding: '8px',
+          }
+        }}
+      >
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pt: 4, pb: 4 }}>
+          
+          <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center', width: 56, height: 56, borderRadius: '50%', backgroundColor: 'rgba(239, 68, 68, 0.1)', mb: 2 }}>
+            <TimerOutlinedIcon sx={{ fontSize: 32, color: '#ef4444' }} />
+          </Box>
+
+          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '1.2rem' }}>
+            Time Expired
+          </Typography>
+
+          <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
+            The verification code has expired. Please register again to receive a new code.
+          </Typography>
+
+          <Button
+            onClick={handleTimeoutClose}
+            variant="contained"
+            fullWidth
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
+          >
+            OK, Go to Register
+          </Button>
+        </DialogContent>
+      </Dialog>
     </main>
   )
 }

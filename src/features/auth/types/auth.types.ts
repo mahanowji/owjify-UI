@@ -11,7 +11,7 @@ export interface RegisterRequest {
 // Adjust these two property names only if the backend ConfirmEmail DTO differs.
 export interface ConfirmEmailRequest {
   email: string
-  code: string
+  VerificationCode: string
 }
 
 export interface ApiMessageResponse {

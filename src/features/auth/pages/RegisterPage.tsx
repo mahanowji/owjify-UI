@@ -59,7 +59,7 @@ function OwjifyLogo() {
           fill="#A3E635"
         />
       </g>
-      
+
       <defs>
         <linearGradient
           id="owjify-gradient"
@@ -154,6 +154,9 @@ export function RegisterPage() {
 
     registerMutation.mutate(form, {
       onSuccess: () => {
+    
+        localStorage.setItem('pendingVerificationEmail', form.email)
+
         navigate('/verify-email', {
           state: { email: form.email },
         })
@@ -449,7 +452,7 @@ export function RegisterPage() {
         }}
       >
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', textAlign: 'center', pt: 4, pb: 4 }}>
-          
+
           <IconButton
             aria-label="close"
             onClick={handleCloseModal}
