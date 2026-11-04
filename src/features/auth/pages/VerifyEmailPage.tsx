@@ -15,7 +15,7 @@ import MarkEmailReadOutlinedIcon from '@mui/icons-material/MarkEmailReadOutlined
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CloseIcon from '@mui/icons-material/Close'
-import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined' // 🌟 آیکون تایمر
+import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useConfirmEmail } from '../hooks/useConfirmEmail'
@@ -75,23 +75,40 @@ export function VerifyEmailPage() {
   const [code, setCode] = useState('')
   const [success, setSuccess] = useState(false)
   const [openErrorModal, setOpenErrorModal] = useState(false)
-  
-  // 🌟 استیت‌های مربوط به تایمر
-  const [timeLeft, setTimeLeft] = useState(300) // 300 ثانیه = 5 دقیقه
   const [openTimeoutModal, setOpenTimeoutModal] = useState(false) 
+  
+  // 🌟 استیت جدید برای زمان باقی‌مانده
+  const [timeLeft, setTimeLeft] = useState(300)
   
   const confirmMutation = useConfirmEmail()
 
+  // 🌟 افکت اول: تنظیم زمان انقضا در localStorage (فقط یک بار در ابتدا)
   useEffect(() => {
     if (emailFromState) {
       localStorage.setItem('pendingVerificationEmail', emailFromState)
       setEmail(emailFromState)
     }
-  }, [emailFromState])
 
-  // 🌟 افکت شمارش معکوس تایمر
+    // بررسی اینکه آیا زمان انقضا قبلاً ذخیره شده یا نه
+    const storedExpiry = localStorage.getItem('verificationExpiryTime')
+    
+    if (!storedExpiry) {
+      // اگر نبود، یک زمان انقضای جدید (الان + 5 دقیقه) بساز و ذخیره کن
+      const expiryTime = Date.now() + 5 * 60 * 1000 // 5 دقیقه به میلی‌ثانیه
+      localStorage.setItem('verificationExpiryTime', expiryTime.toString())
+    } else {
+      // اگر از قبل بود (کاربر برگشته)، زمان باقی‌مانده واقعی را محاسبه کن
+      const remaining = Math.max(0, Math.floor((parseInt(storedExpiry) - Date.now()) / 1000))
+      setTimeLeft(remaining)
+      
+      if (remaining === 0) {
+        setOpenTimeoutModal(true)
+      }
+    }
+  }, []) // آرایه خالی یعنی فقط یک بار موقع لود شدن کامپوننت اجرا شود
+
+  // 🌟 افکت دوم: شمارش معکوس
   useEffect(() => {
-    // اگر تایمر به صفر رسیده یا کد تایید شده یا پاپ‌آپ باز است، تایمر را متوقف کن
     if (timeLeft <= 0 || success || openTimeoutModal) return
 
     const timerId = setInterval(() => {
@@ -107,11 +124,12 @@ export function VerifyEmailPage() {
     return () => clearInterval(timerId)
   }, [timeLeft, success, openTimeoutModal])
 
-  // 🌟 وقتی زمان به صفر رسید
+  // 🌟 افکت سوم: وقتی زمان به صفر رسید
   useEffect(() => {
     if (timeLeft === 0 && !success) {
       setOpenTimeoutModal(true)
-      localStorage.removeItem('pendingVerificationEmail') // پاک کردن استوریج
+      localStorage.removeItem('pendingVerificationEmail')
+      localStorage.removeItem('verificationExpiryTime') // پاک کردن زمان انقضا
     }
   }, [timeLeft, success])
 
@@ -130,6 +148,7 @@ export function VerifyEmailPage() {
       onSuccess: () => {
         setSuccess(true)
         localStorage.removeItem('pendingVerificationEmail')
+        localStorage.removeItem('verificationExpiryTime') // پاک کردن زمان انقضا
       },
       onError: () => setOpenErrorModal(true),
     })
@@ -137,13 +156,11 @@ export function VerifyEmailPage() {
 
   const handleCloseModal = () => setOpenErrorModal(false)
 
-  // 🌟 تابعی برای بستن پاپ‌آپ تایمر و رفتن به صفحه ثبت‌نام
   const handleTimeoutClose = () => {
     setOpenTimeoutModal(false)
-    navigate('/register') // هدایت به صفحه ثبت‌نام
+    navigate('/register')
   }
 
-  // 🌟 فرمت کردن زمان به صورت MM:SS
   const formatTime = (seconds: number) => {
     const mins = Math.floor(seconds / 60)
     const secs = seconds % 60
@@ -188,14 +205,13 @@ export function VerifyEmailPage() {
               We sent a 6-digit code to <strong style={{ color: '#A3E635' }}>{email || 'your email'}</strong>
             </Typography>
 
-            {/* 🌟 نمایش تایمر */}
             <Box sx={{ 
               display: 'flex', 
               alignItems: 'center', 
               justifyContent: 'center',
               gap: 1,
               mb: 3,
-              color: timeLeft < 60 ? '#ef4444' : 'rgba(255, 255, 255, 0.7)', // اگر کمتر از 1 دقیقه شد قرمز شود
+              color: timeLeft < 60 ? '#ef4444' : 'rgba(255, 255, 255, 0.7)',
               fontWeight: 600,
               fontSize: '0.95rem'
             }}>
@@ -219,7 +235,7 @@ export function VerifyEmailPage() {
                   setCode(e.target.value.replace(/\D/g, '').slice(0, 6)); 
                   confirmMutation.reset() 
                 }} 
-                disabled={timeLeft === 0} // 🌟 اگر زمان تمام شد، فیلد غیرفعال شود
+                disabled={timeLeft === 0}
                 inputProps={{ 
                   inputMode: 'numeric', 
                   maxLength: 6, 
@@ -231,7 +247,6 @@ export function VerifyEmailPage() {
                 type="submit" 
                 variant="contained" 
                 fullWidth 
-                // 🌟 اگر زمان تمام شد، دکمه هم غیرفعال شود
                 disabled={confirmMutation.isPending || code.length !== 6 || !email.trim() || timeLeft === 0} 
                 className="submit-button"
               >
@@ -249,7 +264,6 @@ export function VerifyEmailPage() {
         YOUR ACCOUNT. YOUR NEXT CHAPTER. <span>© OWJIFY 2026</span>
       </div>
 
-      {/* 🌟 پاپ‌آپ نمایش خطای معمولی */}
       <Dialog
         open={openErrorModal}
         onClose={handleCloseModal}
@@ -299,7 +313,6 @@ export function VerifyEmailPage() {
         </DialogContent>
       </Dialog>
 
-      {/* 🌟 پاپ‌آپ جدید: اتمام زمان (Timeout) */}
       <Dialog
         open={openTimeoutModal}
         onClose={handleTimeoutClose}
