@@ -1,0 +1,308 @@
+import { useState } from 'react'
+import {
+  Box,
+  Button,
+  Chip,
+  CircularProgress,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControl,
+  IconButton,
+  MenuItem,
+  Select,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableHead,
+  TableRow,
+  TextField,
+  Typography,
+} from '@mui/material'
+
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import HighlightOffIcon from '@mui/icons-material/HighlightOff'
+import CloseIcon from '@mui/icons-material/Close'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+
+import { useAdminVerifications, useReviewVerification } from '../hooks/useAdmin'
+import type { ProfessionalVerificationDto } from '../types/admin.types'
+
+export function AdminVerificationsPage() {
+  const [statusFilter, setStatusFilter] = useState<string>('All')
+  const [selectedVerif, setSelectedVerif] = useState<ProfessionalVerificationDto | null>(null)
+  const [actionType, setActionType] = useState<'Verified' | 'Rejected'>('Verified')
+  const [reviewNotes, setReviewNotes] = useState('')
+  const [openModal, setOpenModal] = useState(false)
+
+  const { data, isLoading, refetch } = useAdminVerifications({
+    status: statusFilter !== 'All' ? statusFilter : undefined,
+    pageNumber: 1,
+    pageSize: 20,
+  })
+
+  const reviewMutation = useReviewVerification()
+
+  const handleOpenReview = (verif: ProfessionalVerificationDto, action: 'Verified' | 'Rejected') => {
+    setSelectedVerif(verif)
+    setActionType(action)
+    setReviewNotes(action === 'Verified' ? 'Identity verified successfully.' : '')
+    setOpenModal(true)
+  }
+
+  const handleConfirmReview = async () => {
+    if (!selectedVerif) return
+
+    await reviewMutation.mutateAsync({
+      id: selectedVerif.id,
+      request: {
+        status: actionType === 'Verified' ? 2 : 3,
+        reviewNotes: reviewNotes.trim() || undefined,
+      },
+    })
+
+    setOpenModal(false)
+    refetch()
+  }
+
+  return (
+    <Box>
+      <Box sx={{ mb: 3.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+        <Box>
+          <Typography variant="h4" fontWeight={850} sx={{ color: '#f2f5ef', letterSpacing: '-0.03em' }}>
+            Professional Identity Verification
+          </Typography>
+          <Typography sx={{ color: '#899287', fontSize: '0.92rem', mt: 0.5 }}>
+            Review official identification documents, trade licenses, and credentials for verified badges.
+          </Typography>
+        </Box>
+
+        <FormControl size="small" sx={{ minWidth: 160 }}>
+          <Select
+            value={statusFilter}
+            onChange={e => setStatusFilter(e.target.value)}
+            sx={{ bgcolor: '#111511' }}
+          >
+            <MenuItem value="All">All Requests</MenuItem>
+            <MenuItem value="Pending">Pending Review</MenuItem>
+            <MenuItem value="Verified">Verified / Approved</MenuItem>
+            <MenuItem value="Rejected">Rejected</MenuItem>
+          </Select>
+        </FormControl>
+      </Box>
+
+      <TableContainer
+        sx={{
+          bgcolor: '#111511',
+          border: '1px solid #1f271e',
+          borderRadius: '16px',
+          overflow: 'hidden',
+        }}
+      >
+        {isLoading ? (
+          <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+            <CircularProgress sx={{ color: '#a3e635' }} />
+          </Box>
+        ) : (
+          <Table>
+            <TableHead sx={{ bgcolor: '#0c100d' }}>
+              <TableRow>
+                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>PROFESSIONAL</TableCell>
+                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT TYPE</TableCell>
+                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT FILE</TableCell>
+                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
+                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>SUBMITTED</TableCell>
+                <TableCell align="right" sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>ACTIONS</TableCell>
+              </TableRow>
+            </TableHead>
+
+            <TableBody>
+              {data?.items && data.items.length > 0 ? (
+                data.items.map(v => (
+                  <TableRow
+                    key={v.id}
+                    sx={{
+                      '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
+                      borderColor: '#192019',
+                    }}
+                  >
+                    <TableCell>
+                      <Typography sx={{ fontWeight: 750, color: '#f2f5ef', fontSize: '0.9rem' }}>
+                        {v.professionalName}
+                      </Typography>
+                      <Typography sx={{ fontSize: '0.74rem', color: '#747f72' }}>
+                        Ref: {v.professionalProfileId.substring(0, 8)}...
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        label={v.documentType || 'Official ID'}
+                        size="small"
+                        sx={{ bgcolor: 'rgba(255, 255, 255, 0.06)', color: '#cfd7cb', fontSize: '0.75rem' }}
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      {v.documentUrl ? (
+                        <Button
+                          href={v.documentUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          size="small"
+                          endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
+                          sx={{ textTransform: 'none', color: '#38bdf8', fontSize: '0.82rem' }}
+                        >
+                          View Document
+                        </Button>
+                      ) : (
+                        <Typography sx={{ color: '#747f72', fontSize: '0.82rem' }}>No URL provided</Typography>
+                      )}
+                    </TableCell>
+
+                    <TableCell>
+                      <Chip
+                        label={v.status}
+                        size="small"
+                        sx={{
+                          fontWeight: 750,
+                          fontSize: '0.72rem',
+                          bgcolor:
+                            v.status === 'Verified'
+                              ? 'rgba(163, 230, 53, 0.15)'
+                              : v.status === 'Rejected'
+                              ? 'rgba(251, 113, 133, 0.15)'
+                              : 'rgba(250, 204, 21, 0.15)',
+                          color:
+                            v.status === 'Verified'
+                              ? '#a3e635'
+                              : v.status === 'Rejected'
+                              ? '#fb7185'
+                              : '#facc15',
+                        }}
+                      />
+                    </TableCell>
+
+                    <TableCell>
+                      <Typography sx={{ fontSize: '0.82rem', color: '#899287' }}>
+                        {new Date(v.submittedAt).toLocaleDateString()}
+                      </Typography>
+                    </TableCell>
+
+                    <TableCell align="right">
+                      {v.status === 'Pending' ? (
+                        <Box sx={{ display: 'flex', gap: 1, justifyContent: 'flex-end' }}>
+                          <Button
+                            size="small"
+                            variant="contained"
+                            onClick={() => handleOpenReview(v, 'Verified')}
+                            startIcon={<CheckCircleOutlineIcon sx={{ fontSize: 16 }} />}
+                            sx={{
+                              bgcolor: '#a3e635',
+                              color: '#10140c',
+                              fontWeight: 700,
+                              fontSize: '0.76rem',
+                              '&:hover': { bgcolor: '#b8f45a' },
+                            }}
+                          >
+                            Approve
+                          </Button>
+                          <Button
+                            size="small"
+                            variant="outlined"
+                            onClick={() => handleOpenReview(v, 'Rejected')}
+                            startIcon={<HighlightOffIcon sx={{ fontSize: 16 }} />}
+                            sx={{
+                              borderColor: '#fb7185',
+                              color: '#fb7185',
+                              fontSize: '0.76rem',
+                              '&:hover': { bgcolor: 'rgba(251, 113, 133, 0.1)', borderColor: '#fb7185' },
+                            }}
+                          >
+                            Reject
+                          </Button>
+                        </Box>
+                      ) : (
+                        <Typography sx={{ fontSize: '0.78rem', color: '#747f72' }}>
+                          Reviewed: {v.reviewNotes || 'Completed'}
+                        </Typography>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))
+              ) : (
+                <TableRow>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#747f72' }}>
+                    No verification submissions found.
+                  </TableCell>
+                </TableRow>
+              )}
+            </TableBody>
+          </Table>
+        )}
+      </TableContainer>
+
+      {/* Review Dialog */}
+      <Dialog
+        open={openModal}
+        onClose={() => setOpenModal(false)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            backgroundColor: '#111511',
+            border: '1px solid #29312a',
+            borderRadius: '16px',
+            color: '#f2f5ef',
+          },
+        }}
+      >
+        <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
+          <Typography variant="h6" fontWeight={750}>
+            {actionType === 'Verified' ? 'Approve Verification' : 'Reject Verification'}
+          </Typography>
+          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ color: '#899287' }}>
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent sx={{ pt: 2 }}>
+          <Typography sx={{ color: '#899287', fontSize: '0.88rem', mb: 2 }}>
+            Confirm verification decision for <strong style={{ color: '#f2f5ef' }}>{selectedVerif?.professionalName}</strong>.
+          </Typography>
+
+          <TextField
+            label="Reviewer Notes / Feedback"
+            placeholder="Add notes explaining the approval or reason for rejection..."
+            multiline
+            rows={3}
+            fullWidth
+            value={reviewNotes}
+            onChange={e => setReviewNotes(e.target.value)}
+          />
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2.5, pt: 1 }}>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: '#899287' }}>
+            Cancel
+          </Button>
+          <Button
+            onClick={handleConfirmReview}
+            variant="contained"
+            disabled={reviewMutation.isPending}
+            sx={{
+              bgcolor: actionType === 'Verified' ? '#a3e635' : '#fb7185',
+              color: '#10140c',
+              fontWeight: 750,
+              '&:hover': { bgcolor: actionType === 'Verified' ? '#b8f45a' : '#f43f5e' },
+            }}
+          >
+            {reviewMutation.isPending ? <CircularProgress size={18} color="inherit" /> : `Confirm ${actionType}`}
+          </Button>
+        </DialogActions>
+      </Dialog>
+    </Box>
+  )
+}
