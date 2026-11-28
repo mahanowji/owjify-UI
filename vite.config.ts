@@ -4,7 +4,7 @@ import basicSsl from '@vitejs/plugin-basic-ssl'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const backendTarget = env.VITE_BACKEND_URL || 'https://localhost:7172'
+  const backendTarget = env.VITE_BACKEND_URL || 'https://localhost:7121'
   const enableHttps = env.VITE_ENABLE_HTTPS === 'true' || mode === 'https'
 
   return {
