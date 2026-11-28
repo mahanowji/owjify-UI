@@ -88,7 +88,7 @@ export function useReviewVerification() {
 }
 
 export function useAdminAuditLogs(params?: {
-  userId?: string
+  userEmail?: string
   entityName?: string
   pageNumber?: number
   pageSize?: number
