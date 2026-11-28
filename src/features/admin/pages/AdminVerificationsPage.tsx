@@ -71,10 +71,10 @@ export function AdminVerificationsPage() {
     <Box>
       <Box sx={{ mb: 3.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" fontWeight={850} sx={{ color: '#f2f5ef', letterSpacing: '-0.03em' }}>
+          <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
             Professional Identity Verification
           </Typography>
-          <Typography sx={{ color: '#899287', fontSize: '0.92rem', mt: 0.5 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>
             Review official identification documents, trade licenses, and credentials for verified badges.
           </Typography>
         </Box>
@@ -83,7 +83,7 @@ export function AdminVerificationsPage() {
           <Select
             value={statusFilter}
             onChange={e => setStatusFilter(e.target.value)}
-            sx={{ bgcolor: '#111511' }}
+            sx={{ bgcolor: 'background.paper' }}
           >
             <MenuItem value="All">All Requests</MenuItem>
             <MenuItem value="Pending">Pending Review</MenuItem>
@@ -95,26 +95,28 @@ export function AdminVerificationsPage() {
 
       <TableContainer
         sx={{
-          bgcolor: '#111511',
-          border: '1px solid #1f271e',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
           borderRadius: '16px',
+          boxShadow: 'var(--card-shadow)',
           overflow: 'hidden',
         }}
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: '#a3e635' }} />
+            <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: '#0c100d' }}>
+            <TableHead sx={{ bgcolor: theme => ('var(--bg-panel)') }}>
               <TableRow>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>PROFESSIONAL</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT TYPE</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT FILE</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>SUBMITTED</TableCell>
-                <TableCell align="right" sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>ACTIONS</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PROFESSIONAL</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT TYPE</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT FILE</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>SUBMITTED</TableCell>
+                <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTIONS</TableCell>
               </TableRow>
             </TableHead>
 
@@ -124,15 +126,15 @@ export function AdminVerificationsPage() {
                   <TableRow
                     key={v.id}
                     sx={{
-                      '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
-                      borderColor: '#192019',
+                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)') },
+                      borderColor: 'divider',
                     }}
                   >
                     <TableCell>
-                      <Typography sx={{ fontWeight: 750, color: '#f2f5ef', fontSize: '0.9rem' }}>
+                      <Typography sx={{ fontWeight: 750, color: 'text.primary', fontSize: '0.9rem' }}>
                         {v.professionalName}
                       </Typography>
-                      <Typography sx={{ fontSize: '0.74rem', color: '#747f72' }}>
+                      <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
                         Ref: {v.professionalProfileId.substring(0, 8)}...
                       </Typography>
                     </TableCell>
@@ -141,7 +143,7 @@ export function AdminVerificationsPage() {
                       <Chip
                         label={v.documentType || 'Official ID'}
                         size="small"
-                        sx={{ bgcolor: 'rgba(255, 255, 255, 0.06)', color: '#cfd7cb', fontSize: '0.75rem' }}
+                        sx={{ bgcolor: 'rgba(255, 255, 255, 0.06)', color: 'var(--text-secondary)', fontSize: '0.75rem' }}
                       />
                     </TableCell>
 
@@ -153,12 +155,12 @@ export function AdminVerificationsPage() {
                           rel="noopener noreferrer"
                           size="small"
                           endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-                          sx={{ textTransform: 'none', color: '#38bdf8', fontSize: '0.82rem' }}
+                          sx={{ textTransform: 'none', color: '#55C7D9', fontSize: '0.82rem' }}
                         >
                           View Document
                         </Button>
                       ) : (
-                        <Typography sx={{ color: '#747f72', fontSize: '0.82rem' }}>No URL provided</Typography>
+                        <Typography sx={{ color: '#8491AA', fontSize: '0.82rem' }}>No URL provided</Typography>
                       )}
                     </TableCell>
 
@@ -171,22 +173,22 @@ export function AdminVerificationsPage() {
                           fontSize: '0.72rem',
                           bgcolor:
                             v.status === 'Verified'
-                              ? 'rgba(163, 230, 53, 0.15)'
+                              ? 'rgba(155, 140, 255, 0.15)'
                               : v.status === 'Rejected'
                               ? 'rgba(251, 113, 133, 0.15)'
                               : 'rgba(250, 204, 21, 0.15)',
                           color:
                             v.status === 'Verified'
-                              ? '#a3e635'
+                              ? 'var(--accent-brand)'
                               : v.status === 'Rejected'
-                              ? '#fb7185'
-                              : '#facc15',
+                              ? '#F27F9A'
+                              : '#E7B96B',
                         }}
                       />
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: '0.82rem', color: '#899287' }}>
+                      <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                         {new Date(v.submittedAt).toLocaleDateString()}
                       </Typography>
                     </TableCell>
@@ -200,11 +202,11 @@ export function AdminVerificationsPage() {
                             onClick={() => handleOpenReview(v, 'Verified')}
                             startIcon={<CheckCircleOutlineIcon sx={{ fontSize: 16 }} />}
                             sx={{
-                              bgcolor: '#a3e635',
-                              color: '#10140c',
+                              bgcolor: 'var(--accent-brand)',
+                              color: 'var(--accent-brand-contrast)',
                               fontWeight: 700,
                               fontSize: '0.76rem',
-                              '&:hover': { bgcolor: '#b8f45a' },
+                              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
                             }}
                           >
                             Approve
@@ -215,17 +217,17 @@ export function AdminVerificationsPage() {
                             onClick={() => handleOpenReview(v, 'Rejected')}
                             startIcon={<HighlightOffIcon sx={{ fontSize: 16 }} />}
                             sx={{
-                              borderColor: '#fb7185',
-                              color: '#fb7185',
+                              borderColor: '#F27F9A',
+                              color: '#F27F9A',
                               fontSize: '0.76rem',
-                              '&:hover': { bgcolor: 'rgba(251, 113, 133, 0.1)', borderColor: '#fb7185' },
+                              '&:hover': { bgcolor: 'rgba(251, 113, 133, 0.1)', borderColor: '#F27F9A' },
                             }}
                           >
                             Reject
                           </Button>
                         </Box>
                       ) : (
-                        <Typography sx={{ fontSize: '0.78rem', color: '#747f72' }}>
+                        <Typography sx={{ fontSize: '0.78rem', color: '#8491AA' }}>
                           Reviewed: {v.reviewNotes || 'Completed'}
                         </Typography>
                       )}
@@ -234,7 +236,7 @@ export function AdminVerificationsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#747f72' }}>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#8491AA' }}>
                     No verification submissions found.
                   </TableCell>
                 </TableRow>
@@ -252,10 +254,10 @@ export function AdminVerificationsPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#111511',
-            border: '1px solid #29312a',
+            backgroundColor: 'var(--bg-panel)',
+            border: '1px solid var(--border-strong)',
             borderRadius: '16px',
-            color: '#f2f5ef',
+            color: 'var(--text-primary)',
           },
         }}
       >
@@ -263,14 +265,14 @@ export function AdminVerificationsPage() {
           <Typography variant="h6" fontWeight={750}>
             {actionType === 'Verified' ? 'Approve Verification' : 'Reject Verification'}
           </Typography>
-          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ color: '#899287' }}>
+          <IconButton onClick={() => setOpenModal(false)} size="small" sx={{ color: 'var(--text-secondary)' }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
 
         <DialogContent sx={{ pt: 2 }}>
-          <Typography sx={{ color: '#899287', fontSize: '0.88rem', mb: 2 }}>
-            Confirm verification decision for <strong style={{ color: '#f2f5ef' }}>{selectedVerif?.professionalName}</strong>.
+          <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.88rem', mb: 2 }}>
+            Confirm verification decision for <strong style={{ color: 'var(--text-primary)' }}>{selectedVerif?.professionalName}</strong>.
           </Typography>
 
           <TextField
@@ -285,7 +287,7 @@ export function AdminVerificationsPage() {
         </DialogContent>
 
         <DialogActions sx={{ p: 2.5, pt: 1 }}>
-          <Button onClick={() => setOpenModal(false)} sx={{ color: '#899287' }}>
+          <Button onClick={() => setOpenModal(false)} sx={{ color: 'var(--text-secondary)' }}>
             Cancel
           </Button>
           <Button
@@ -293,10 +295,10 @@ export function AdminVerificationsPage() {
             variant="contained"
             disabled={reviewMutation.isPending}
             sx={{
-              bgcolor: actionType === 'Verified' ? '#a3e635' : '#fb7185',
-              color: '#10140c',
+              bgcolor: actionType === 'Verified' ? 'var(--accent-brand)' : '#F27F9A',
+              color: 'var(--accent-brand-contrast)',
               fontWeight: 750,
-              '&:hover': { bgcolor: actionType === 'Verified' ? '#b8f45a' : '#f43f5e' },
+              '&:hover': { bgcolor: actionType === 'Verified' ? 'var(--accent-brand-hover)' : '#f43f5e' },
             }}
           >
             {reviewMutation.isPending ? <CircularProgress size={18} color="inherit" /> : `Confirm ${actionType}`}

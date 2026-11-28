@@ -17,7 +17,6 @@ import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
 import VisibilityIcon from '@mui/icons-material/Visibility'
 import VisibilityOffIcon from '@mui/icons-material/VisibilityOff'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
-import AutoAwesomeOutlinedIcon from '@mui/icons-material/AutoAwesomeOutlined'
 import ErrorOutlineIcon from '@mui/icons-material/ErrorOutline'
 import CloseIcon from '@mui/icons-material/Close'
 
@@ -26,6 +25,7 @@ import axios from 'axios'
 
 import { useLogin } from '../hooks/authHooks'
 import type { LoginRequest } from '../types/auth.types'
+import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 
 function OwjifyLogo() {
   return (
@@ -38,19 +38,19 @@ function OwjifyLogo() {
       aria-label="OWJIFY logo"
       role="img"
       style={{
-        filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        filter: 'drop-shadow(0px 4px 16px rgba(155, 140, 255, 0.3))',
         marginTop: '-6px',
       }}
     >
       <g transform="translate(0, 6)">
         <path d="M24 4L44 20L24 44L4 20L24 4Z" fill="url(#owjify-gradient)" />
-        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="#10140E" />
-        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="#A3E635" />
+        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="var(--bg-app)" />
+        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="var(--accent-brand)" />
       </g>
       <defs>
         <linearGradient id="owjify-gradient" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#A3E635" />
-          <stop offset="1" stopColor="#4D7C0F" />
+          <stop stopColor="var(--accent-brand)" />
+          <stop offset="1" stopColor="var(--accent-brand-hover)" />
         </linearGradient>
       </defs>
     </svg>
@@ -182,8 +182,7 @@ export function LoginPage() {
 
         <div className="brand-copy">
           <span className="eyebrow">
-            <AutoAwesomeOutlinedIcon sx={{ fontSize: 16 }} />
-            WELCOME BACK TO OWJIFY
+            ACCOUNT ACCESS
           </span>
 
           <Typography component="h1" className="brand-title">
@@ -208,7 +207,6 @@ export function LoginPage() {
         </div>
 
         <div className="brand-footer">
-          <span>CONNECT. COLLABORATE. GROW.</span>
           <span>© OWJIFY 2026</span>
         </div>
 
@@ -217,6 +215,10 @@ export function LoginPage() {
 
       {/* Right Form Panel */}
       <section className="form-panel">
+        <Box sx={{ position: 'absolute', top: 24, right: 28, zIndex: 10 }}>
+          <ThemeToggleButton size="small" />
+        </Box>
+
         <div className="mobile-brand">
           <OwjifyLogo />
           <strong>OWJIFY</strong>
@@ -276,15 +278,15 @@ export function LoginPage() {
                   <Checkbox
                     checked={form.rememberMe}
                     onChange={e => update('rememberMe', e.target.checked)}
-                    sx={{ color: '#64705e', '&.Mui-checked': { color: '#a3e635' } }}
+                    sx={{ color: '#64705e', '&.Mui-checked': { color: 'var(--accent-brand)' } }}
                   />
                 }
-                label={<Typography sx={{ fontSize: '0.84rem', color: '#899287' }}>Remember me</Typography>}
+                label={<Typography sx={{ fontSize: '0.84rem', color: 'var(--text-secondary)' }}>Remember me</Typography>}
               />
 
               <Link
                 to="/forgot-password"
-                style={{ color: '#a3e635', fontSize: '0.84rem', fontWeight: 600 }}
+                style={{ color: 'var(--accent-brand)', fontSize: '0.84rem', fontWeight: 600 }}
               >
                 Forgot password?
               </Link>
@@ -326,9 +328,9 @@ export function LoginPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#131612',
+            backgroundColor: 'var(--bg-surface)',
             backgroundImage: 'none',
-            border: '1px solid rgba(163, 230, 53, 0.2)',
+            border: '1px solid rgba(155, 140, 255, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -360,7 +362,7 @@ export function LoginPage() {
             onClick={handleCloseModal}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
+            sx={{ backgroundColor: 'var(--accent-brand)', color: 'var(--accent-brand-contrast)', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: 'var(--accent-brand)' } }}
           >
             Try Again
           </Button>

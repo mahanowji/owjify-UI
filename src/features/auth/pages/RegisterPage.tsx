@@ -29,6 +29,7 @@ import axios from 'axios'
 
 import { useRegister } from '../hooks/useRegister'
 import type { AccountType, RegisterRequest } from '../types/auth.types'
+import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 
 function OwjifyLogo() {
   return (
@@ -41,7 +42,7 @@ function OwjifyLogo() {
       aria-label="OWJIFY logo"
       role="img"
       style={{
-        filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        filter: 'drop-shadow(0px 4px 16px rgba(155, 140, 255, 0.3))',
         marginTop: '-6px',
       }}
     >
@@ -52,11 +53,11 @@ function OwjifyLogo() {
         />
         <path
           d="M24 10L36 20L24 36L12 20L24 10Z"
-          fill="#10140E"
+          fill="var(--bg-app)"
         />
         <path
           d="M24 16L29 20L24 28L19 20L24 16Z"
-          fill="#A3E635"
+          fill="var(--accent-brand)"
         />
       </g>
 
@@ -69,8 +70,8 @@ function OwjifyLogo() {
           y2="44"
           gradientUnits="userSpaceOnUse"
         >
-          <stop stopColor="#A3E635" />
-          <stop offset="1" stopColor="#4D7C0F" />
+          <stop stopColor="var(--accent-brand)" />
+          <stop offset="1" stopColor="var(--accent-brand-hover)" />
         </linearGradient>
       </defs>
     </svg>
@@ -228,7 +229,6 @@ export function RegisterPage() {
         </div>
 
         <div className="brand-footer">
-          <span>CONNECT. COLLABORATE. GROW.</span>
           <span>© OWJIFY 2026</span>
         </div>
 
@@ -239,6 +239,9 @@ export function RegisterPage() {
 
       {/* Right Form Panel */}
       <section className="form-panel">
+        <Box sx={{ position: 'absolute', top: 24, right: 28, zIndex: 10 }}>
+          <ThemeToggleButton size="small" />
+        </Box>
 
         <div className="mobile-brand">
 
@@ -428,10 +431,6 @@ export function RegisterPage() {
 
         </div>
 
-        <div className="form-corner-note">
-          A BETTER WAY TO FIND YOUR PEOPLE.
-        </div>
-
       </section>
 
       {/* 🌟 پاپ‌آپ نمایش خطا (Modal) */}
@@ -442,9 +441,9 @@ export function RegisterPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#131612',
+            backgroundColor: 'var(--bg-surface)',
             backgroundImage: 'none',
-            border: '1px solid rgba(163, 230, 53, 0.2)',
+            border: '1px solid rgba(155, 140, 255, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -495,13 +494,13 @@ export function RegisterPage() {
             variant="contained"
             fullWidth
             sx={{
-              backgroundColor: '#A3E635',
-              color: '#10140E',
+              backgroundColor: 'var(--accent-brand)',
+              color: 'var(--accent-brand-contrast)',
               fontWeight: 600,
               textTransform: 'none',
               borderRadius: '8px',
               '&:hover': {
-                backgroundColor: '#8bcc2b',
+                backgroundColor: 'var(--accent-brand)',
               }
             }}
           >

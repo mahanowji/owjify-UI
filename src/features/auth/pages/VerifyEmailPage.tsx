@@ -19,6 +19,7 @@ import TimerOutlinedIcon from '@mui/icons-material/TimerOutlined'
 import { Link, useLocation, useNavigate } from 'react-router-dom'
 import axios from 'axios'
 import { useConfirmEmail } from '../hooks/useConfirmEmail'
+import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 
 // 🌟 کد لوگوی OWJIFY
 function OwjifyLogo() {
@@ -32,19 +33,19 @@ function OwjifyLogo() {
       aria-label="OWJIFY logo"
       role="img"
       style={{
-        filter: 'drop-shadow(0px 4px 16px rgba(163, 230, 53, 0.3))',
+        filter: 'drop-shadow(0px 4px 16px rgba(155, 140, 255, 0.3))',
         marginTop: '-6px',
       }}
     >
       <g transform="translate(0, 6)">
         <path d="M24 4L44 20L24 44L4 20L24 4Z" fill="url(#owjify-gradient-verify)" />
-        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="#10140E" />
-        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="#A3E635" />
+        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="var(--bg-app)" />
+        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="var(--accent-brand)" />
       </g>
       <defs>
         <linearGradient id="owjify-gradient-verify" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#A3E635" />
-          <stop offset="1" stopColor="#4D7C0F" />
+          <stop stopColor="var(--accent-brand)" />
+          <stop offset="1" stopColor="var(--accent-brand-hover)" />
         </linearGradient>
       </defs>
     </svg>
@@ -174,9 +175,12 @@ export function VerifyEmailPage() {
           <OwjifyLogo />
           <span>OWJIFY</span>
         </Link>
-        <span className="secure-label">
-          <VerifiedUserOutlinedIcon sx={{ fontSize: 17 }} /> SECURE EMAIL VERIFICATION
-        </span>
+        <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+          <span className="secure-label">
+            <VerifiedUserOutlinedIcon sx={{ fontSize: 17 }} /> SECURE EMAIL VERIFICATION
+          </span>
+          <ThemeToggleButton size="small" />
+        </Box>
       </div>
 
       <section className="verify-card">
@@ -202,7 +206,7 @@ export function VerifyEmailPage() {
             <Typography component="h1">Check your inbox.</Typography>
             
             <Typography className="verify-description" sx={{ mb: 1 }}>
-              We sent a 6-digit code to <strong style={{ color: '#A3E635' }}>{email || 'your email'}</strong>
+              We sent a 6-digit code to <strong style={{ color: 'var(--accent-brand)' }}>{email || 'your email'}</strong>
             </Typography>
 
             <Box sx={{ 
@@ -271,9 +275,9 @@ export function VerifyEmailPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#131612',
+            backgroundColor: 'var(--bg-surface)',
             backgroundImage: 'none',
-            border: '1px solid rgba(163, 230, 53, 0.2)',
+            border: '1px solid rgba(155, 140, 255, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -306,7 +310,7 @@ export function VerifyEmailPage() {
             onClick={handleCloseModal}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
+            sx={{ backgroundColor: 'var(--accent-brand)', color: 'var(--accent-brand-contrast)', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: 'var(--accent-brand)' } }}
           >
             Try Again
           </Button>
@@ -320,9 +324,9 @@ export function VerifyEmailPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#131612',
+            backgroundColor: 'var(--bg-surface)',
             backgroundImage: 'none',
-            border: '1px solid rgba(163, 230, 53, 0.2)',
+            border: '1px solid rgba(155, 140, 255, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -347,7 +351,7 @@ export function VerifyEmailPage() {
             onClick={handleTimeoutClose}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
+            sx={{ backgroundColor: 'var(--accent-brand)', color: 'var(--accent-brand-contrast)', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: 'var(--accent-brand)' } }}
           >
             OK, Go to Register
           </Button>

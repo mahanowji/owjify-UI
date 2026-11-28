@@ -1,13 +1,17 @@
-import type { PropsWithChildren } from 'react'
+import { useMemo, type PropsWithChildren } from 'react'
 import { CssBaseline, ThemeProvider } from '@mui/material'
 import { QueryClientProvider } from '@tanstack/react-query'
 import { queryClient } from '../../lib/queryClient'
-import { theme } from '../../theme/theme'
+import { getTheme } from '../../theme/theme'
 import { AuthProvider } from '../../features/auth/context/AuthContext'
+import { ThemeModeProvider, useThemeMode } from '../../theme/ThemeContext'
 
-export function AppProviders({ children }: PropsWithChildren) {
+function ThemedApp({ children }: PropsWithChildren) {
+  const { mode } = useThemeMode()
+  const currentTheme = useMemo(() => getTheme(mode), [mode])
+
   return (
-    <ThemeProvider theme={theme}>
+    <ThemeProvider theme={currentTheme}>
       <CssBaseline />
       <QueryClientProvider client={queryClient}>
         <AuthProvider>
@@ -15,5 +19,13 @@ export function AppProviders({ children }: PropsWithChildren) {
         </AuthProvider>
       </QueryClientProvider>
     </ThemeProvider>
+  )
+}
+
+export function AppProviders({ children }: PropsWithChildren) {
+  return (
+    <ThemeModeProvider>
+      <ThemedApp>{children}</ThemedApp>
+    </ThemeModeProvider>
   )
 }

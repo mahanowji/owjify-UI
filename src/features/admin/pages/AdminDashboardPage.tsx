@@ -25,18 +25,18 @@ export function AdminDashboardPage() {
   if (isLoading) {
     return (
       <Box sx={{ py: 10, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress sx={{ color: '#a3e635' }} />
+        <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
       </Box>
     )
   }
 
   if (isError || !stats) {
     return (
-      <Box sx={{ p: 4, bgcolor: '#111511', borderRadius: '16px', border: '1px solid #29312a', textAlign: 'center' }}>
+      <Box sx={{ p: 4, bgcolor: 'var(--bg-panel)', borderRadius: '16px', border: '1px solid var(--border-strong)', textAlign: 'center' }}>
         <Typography color="error" variant="h6" gutterBottom>
           Unable to load dashboard metrics
         </Typography>
-        <Button onClick={() => refetch()} variant="outlined" sx={{ color: '#a3e635', borderColor: '#a3e635' }}>
+        <Button onClick={() => refetch()} variant="outlined" sx={{ color: 'var(--accent-brand)', borderColor: 'var(--accent-brand)' }}>
           Retry
         </Button>
       </Box>
@@ -49,35 +49,35 @@ export function AdminDashboardPage() {
       value: stats.totalUsers ?? 0,
       sub: `${stats.activeUsers ?? 0} active accounts`,
       icon: <PeopleAltOutlinedIcon />,
-      color: '#a3e635',
+      color: 'var(--accent-brand)',
     },
     {
       title: 'Professionals',
       value: stats.totalProfessionals ?? 0,
       sub: `${stats.totalCustomers ?? 0} customers`,
       icon: <EngineeringOutlinedIcon />,
-      color: '#38bdf8',
+      color: '#55C7D9',
     },
     {
       title: 'Service Advertisements',
       value: stats.totalAdvertisements ?? 0,
       sub: `${stats.publishedAdvertisements ?? 0} published listings`,
       icon: <WorkOutlineOutlinedIcon />,
-      color: '#facc15',
+      color: '#E7B96B',
     },
     {
       title: 'Service Requests',
       value: stats.totalServiceRequests ?? 0,
       sub: `${stats.completedRequests ?? 0} completed successfully`,
       icon: <AssignmentTurnedInOutlinedIcon />,
-      color: '#c084fc',
+      color: '#A78BFA',
     },
     {
       title: 'Pending Verifications',
       value: stats.pendingVerificationRequests ?? 0,
       sub: 'Awaiting credential review',
       icon: <VerifiedUserOutlinedIcon />,
-      color: '#fb7185',
+      color: '#F27F9A',
       actionUrl: '/admin/verifications',
     },
     {
@@ -85,7 +85,7 @@ export function AdminDashboardPage() {
       value: stats.openSupportTickets ?? 0,
       sub: 'Open / active helpdesk tickets',
       icon: <SupportAgentOutlinedIcon />,
-      color: '#fb923c',
+      color: '#E6A56B',
     },
   ]
 
@@ -94,10 +94,10 @@ export function AdminDashboardPage() {
       {/* Page Header */}
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: '#f2f5ef', letterSpacing: '-0.03em' }}>
+          <Typography variant="h4" fontWeight={800} sx={{ color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
             Platform Overview
           </Typography>
-          <Typography sx={{ color: '#899287', fontSize: '0.92rem', mt: 0.5 }}>
+          <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.92rem', mt: 0.5 }}>
             Real-time analytics and management controls for the OWJIFY marketplace.
           </Typography>
         </Box>
@@ -108,12 +108,12 @@ export function AdminDashboardPage() {
             to="/admin/users"
             variant="contained"
             sx={{
-              bgcolor: '#a3e635',
-              color: '#10140c',
+              bgcolor: 'var(--accent-brand)',
+              color: 'var(--accent-brand-contrast)',
               fontWeight: 750,
               borderRadius: '10px',
               px: 2.5,
-              '&:hover': { bgcolor: '#b8f45a' },
+              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
             }}
           >
             Manage Users
@@ -123,11 +123,11 @@ export function AdminDashboardPage() {
             to="/admin/verifications"
             variant="outlined"
             sx={{
-              borderColor: '#29312a',
-              color: '#f2f5ef',
+              borderColor: 'var(--border-strong)',
+              color: 'var(--text-primary)',
               borderRadius: '10px',
               fontWeight: 600,
-              '&:hover': { borderColor: '#a3e635', color: '#a3e635' },
+              '&:hover': { borderColor: 'var(--accent-brand)', color: 'var(--accent-brand)' },
             }}
           >
             Verifications
@@ -147,20 +147,22 @@ export function AdminDashboardPage() {
           <Box key={i}>
             <Card
               sx={{
-                bgcolor: '#111511',
-                border: '1px solid #1f271e',
+                bgcolor: 'background.paper',
+                border: '1px solid',
+                borderColor: 'divider',
                 borderRadius: '16px',
                 height: '100%',
-                transition: 'all 0.2s ease',
+                boxShadow: 'var(--card-shadow)',
+                transition: 'transform 0.16s ease',
                 '&:hover': {
-                  borderColor: 'rgba(163, 230, 53, 0.3)',
+                  borderColor: 'primary.main',
                   transform: 'translateY(-2px)',
                 },
               }}
             >
               <CardContent sx={{ p: 3 }}>
                 <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
-                  <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: '#899287' }}>
+                  <Typography sx={{ fontSize: '0.85rem', fontWeight: 600, color: 'text.secondary' }}>
                     {card.title}
                   </Typography>
                   <Box
@@ -178,12 +180,12 @@ export function AdminDashboardPage() {
                   </Box>
                 </Box>
 
-                <Typography variant="h3" fontWeight={850} sx={{ color: '#f2f5ef', mb: 1, letterSpacing: '-0.04em' }}>
+                <Typography variant="h3" fontWeight={850} sx={{ color: 'text.primary', mb: 1, letterSpacing: '-0.04em' }}>
                   {card.value}
                 </Typography>
 
-                <Typography sx={{ fontSize: '0.8rem', color: '#747f72', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: '#a3e635' }} />
+                <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: 'var(--accent-brand)' }} />
                   {card.sub}
                 </Typography>
 
@@ -205,12 +207,12 @@ export function AdminDashboardPage() {
       </Box>
 
       {/* Quick Status Bar */}
-      <Box sx={{ mt: 4, p: 3, bgcolor: '#111511', borderRadius: '16px', border: '1px solid #1f271e', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+      <Box sx={{ mt: 4, p: 3, bgcolor: 'background.paper', borderRadius: '16px', border: '1px solid', borderColor: 'divider', boxShadow: 'var(--card-shadow)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography sx={{ fontWeight: 750, color: '#f2f5ef', fontSize: '1rem' }}>
-            Registrations this month: <span style={{ color: '#a3e635' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
+          <Typography sx={{ fontWeight: 750, color: 'text.primary', fontSize: '1rem' }}>
+            Registrations this month: <span style={{ color: 'var(--accent-brand)' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
           </Typography>
-          <Typography sx={{ color: '#899287', fontSize: '0.82rem', mt: 0.3 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.3 }}>
             Pending user moderation reports: {stats.pendingReports ?? 0} | Operators assigned: {stats.totalOperators ?? 0}
           </Typography>
         </Box>
@@ -220,7 +222,7 @@ export function AdminDashboardPage() {
           to="/admin/audit-logs"
           variant="outlined"
           size="small"
-          sx={{ borderColor: '#29312a', color: '#929b90', '&:hover': { color: '#a3e635', borderColor: '#a3e635' } }}
+          sx={{ borderColor: 'divider', color: 'text.secondary', '&:hover': { color: 'primary.main', borderColor: 'primary.main' } }}
         >
           View System Audit Logs
         </Button>

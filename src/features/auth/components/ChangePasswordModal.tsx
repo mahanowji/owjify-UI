@@ -80,10 +80,11 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       fullWidth
       PaperProps={{
         sx: {
-          backgroundColor: '#111511',
-          border: '1px solid #29312a',
+          backgroundColor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
           borderRadius: '16px',
-          color: '#f2f5ef',
+          color: 'text.primary',
         },
       }}
     >
@@ -91,7 +92,7 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
         <Typography variant="h6" fontWeight={700}>
           Change Password
         </Typography>
-        <IconButton onClick={handleReset} size="small" sx={{ color: '#899287' }}>
+        <IconButton onClick={handleReset} size="small" sx={{ color: 'var(--text-secondary)' }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -99,18 +100,18 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       <DialogContent sx={{ pt: 1 }}>
         {success ? (
           <Box sx={{ py: 3, textAlign: 'center' }}>
-            <CheckCircleOutlineIcon sx={{ fontSize: 48, color: '#a3e635', mb: 1 }} />
-            <Typography variant="h6" sx={{ color: '#a3e635', fontWeight: 600 }}>
+            <CheckCircleOutlineIcon sx={{ fontSize: 48, color: 'var(--accent-brand)', mb: 1 }} />
+            <Typography variant="h6" sx={{ color: 'var(--accent-brand)', fontWeight: 600 }}>
               Password Changed
             </Typography>
-            <Typography sx={{ color: '#899287', fontSize: '0.88rem', mt: 1 }}>
+            <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.88rem', mt: 1 }}>
               Your password has been updated securely.
             </Typography>
           </Box>
         ) : (
           <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
             {errorMsg && (
-              <Box sx={{ p: 1.5, borderRadius: '8px', bgcolor: 'rgba(251, 113, 133, 0.1)', color: '#fb7185', fontSize: '0.85rem' }}>
+              <Box sx={{ p: 1.5, borderRadius: '8px', bgcolor: 'rgba(251, 113, 133, 0.1)', color: '#F27F9A', fontSize: '0.85rem' }}>
                 {errorMsg}
               </Box>
             )}
@@ -176,10 +177,10 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
               disabled={changeMutation.isPending || !currentPassword || !newPassword}
               sx={{
                 mt: 1,
-                bgcolor: '#a3e635',
-                color: '#10140c',
+                bgcolor: 'var(--accent-brand)',
+                color: 'var(--accent-brand-contrast)',
                 fontWeight: 700,
-                '&:hover': { bgcolor: '#b8f45a' },
+                '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
               }}
             >
               {changeMutation.isPending ? <CircularProgress size={20} color="inherit" /> : 'Save Password'}

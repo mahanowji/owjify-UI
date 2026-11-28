@@ -35,10 +35,10 @@ import type { AdminUserDto } from '../types/admin.types'
 import type { AccountType } from '../../auth/types/auth.types'
 
 const roleColorMap: Record<string, string> = {
-  Admin: '#fb7185',
-  Operator: '#fb923c',
-  Professional: '#a3e635',
-  Customer: '#38bdf8',
+  Admin: '#F27F9A',
+  Operator: '#E6A56B',
+  Professional: 'var(--accent-brand)',
+  Customer: '#55C7D9',
 }
 
 export function AdminUsersPage() {
@@ -91,10 +91,10 @@ export function AdminUsersPage() {
     <Box>
       {/* Header */}
       <Box sx={{ mb: 3.5 }}>
-        <Typography variant="h4" fontWeight={850} sx={{ color: '#f2f5ef', letterSpacing: '-0.03em' }}>
+        <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
           User Directory & Roles
         </Typography>
-        <Typography sx={{ color: '#899287', fontSize: '0.92rem', mt: 0.5 }}>
+        <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>
           Search, manage permissions, and supervise all registered platform members.
         </Typography>
       </Box>
@@ -103,9 +103,11 @@ export function AdminUsersPage() {
       <Box
         sx={{
           p: 2.5,
-          bgcolor: '#111511',
-          border: '1px solid #1f271e',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
           borderRadius: '16px',
+          boxShadow: 'var(--card-shadow)',
           mb: 3,
           display: 'flex',
           flexWrap: 'wrap',
@@ -125,7 +127,7 @@ export function AdminUsersPage() {
           InputProps={{
             startAdornment: (
               <InputAdornment position="start">
-                <SearchIcon sx={{ color: '#687364', fontSize: 20 }} />
+                <SearchIcon sx={{ color: 'text.secondary', fontSize: 20 }} />
               </InputAdornment>
             ),
           }}
@@ -138,7 +140,7 @@ export function AdminUsersPage() {
               setSelectedRole(e.target.value)
               setPage(1)
             }}
-            sx={{ bgcolor: '#0c100d' }}
+            sx={{ bgcolor: 'background.default' }}
           >
             <MenuItem value="All">All Roles</MenuItem>
             <MenuItem value="Customer">Customer</MenuItem>
@@ -155,7 +157,7 @@ export function AdminUsersPage() {
               setActiveFilter(e.target.value)
               setPage(1)
             }}
-            sx={{ bgcolor: '#0c100d' }}
+            sx={{ bgcolor: 'background.default' }}
           >
             <MenuItem value="All">All Statuses</MenuItem>
             <MenuItem value="Active">Active Only</MenuItem>
@@ -167,26 +169,28 @@ export function AdminUsersPage() {
       {/* Table Container */}
       <TableContainer
         sx={{
-          bgcolor: '#111511',
-          border: '1px solid #1f271e',
+          bgcolor: 'background.paper',
+          border: '1px solid',
+          borderColor: 'divider',
           borderRadius: '16px',
+          boxShadow: 'var(--card-shadow)',
           overflow: 'hidden',
         }}
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: '#a3e635' }} />
+            <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: '#0c100d' }}>
+            <TableHead sx={{ bgcolor: theme => ('var(--bg-panel)') }}>
               <TableRow>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>MEMBER</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>CONTACT</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>ROLE</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
-                <TableCell sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>JOINED DATE</TableCell>
-                <TableCell align="right" sx={{ color: '#899287', fontWeight: 700, fontSize: '0.8rem' }}>ACTIONS</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>MEMBER</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CONTACT</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ROLE</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>JOINED DATE</TableCell>
+                <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTIONS</TableCell>
               </TableRow>
             </TableHead>
 
@@ -196,8 +200,8 @@ export function AdminUsersPage() {
                   <TableRow
                     key={u.id}
                     sx={{
-                      '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
-                      borderColor: '#192019',
+                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)') },
+                      borderColor: 'divider',
                     }}
                   >
                     <TableCell>
@@ -206,8 +210,8 @@ export function AdminUsersPage() {
                           sx={{
                             width: 38,
                             height: 38,
-                            bgcolor: `${roleColorMap[u.role] || '#a3e635'}20`,
-                            color: roleColorMap[u.role] || '#a3e635',
+                            bgcolor: `color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 12%, transparent)`,
+                            color: roleColorMap[u.role] || 'var(--accent-brand)',
                             fontWeight: 750,
                             fontSize: '0.88rem',
                           }}
@@ -215,10 +219,10 @@ export function AdminUsersPage() {
                           {u.fullName?.charAt(0) || 'U'}
                         </Avatar>
                         <Box>
-                          <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: '#f2f5ef' }}>
+                          <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: 'text.primary' }}>
                             {u.fullName}
                           </Typography>
-                          <Typography sx={{ fontSize: '0.74rem', color: '#747f72' }}>
+                          <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
                             ID: {u.id.substring(0, 8)}...
                           </Typography>
                         </Box>
@@ -226,11 +230,11 @@ export function AdminUsersPage() {
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: '0.86rem', color: '#cfd7cb' }}>
+                      <Typography sx={{ fontSize: '0.86rem', color: 'text.primary' }}>
                         {u.email}
                       </Typography>
                       {u.phoneNumber && (
-                        <Typography sx={{ fontSize: '0.75rem', color: '#747f72' }}>
+                        <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary' }}>
                           {u.phoneNumber}
                         </Typography>
                       )}
@@ -243,9 +247,9 @@ export function AdminUsersPage() {
                         sx={{
                           fontWeight: 750,
                           fontSize: '0.72rem',
-                          bgcolor: `${roleColorMap[u.role] || '#a3e635'}18`,
-                          color: roleColorMap[u.role] || '#a3e635',
-                          border: `1px solid ${roleColorMap[u.role] || '#a3e635'}30`,
+                          bgcolor: `color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 10%, transparent)`,
+                          color: roleColorMap[u.role] || 'var(--accent-brand)',
+                          border: `1px solid color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 24%, transparent)`,
                         }}
                       />
                     </TableCell>
@@ -258,21 +262,21 @@ export function AdminUsersPage() {
                           size="small"
                           sx={{
                             '& .MuiSwitch-switchBase.Mui-checked': {
-                              color: '#a3e635',
+                              color: 'var(--accent-brand)',
                             },
                             '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                              backgroundColor: '#a3e635',
+                              backgroundColor: 'var(--accent-brand)',
                             },
                           }}
                         />
-                        <Typography sx={{ fontSize: '0.78rem', color: u.isActive ? '#a3e635' : '#fb7185', fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: '0.78rem', color: u.isActive ? 'var(--accent-brand)' : '#F27F9A', fontWeight: 600 }}>
                           {u.isActive ? 'Active' : 'Disabled'}
                         </Typography>
                       </Box>
                     </TableCell>
 
                     <TableCell>
-                      <Typography sx={{ fontSize: '0.82rem', color: '#899287' }}>
+                      <Typography sx={{ fontSize: '0.82rem', color: 'var(--text-secondary)' }}>
                         {new Date(u.createdAt).toLocaleDateString()}
                       </Typography>
                     </TableCell>
@@ -284,12 +288,12 @@ export function AdminUsersPage() {
                         onClick={() => handleOpenRoleDialog(u)}
                         startIcon={<EditOutlinedIcon sx={{ fontSize: 15 }} />}
                         sx={{
-                          borderColor: '#29312a',
-                          color: '#cfd7cb',
+                          borderColor: 'var(--border-strong)',
+                          color: 'var(--text-secondary)',
                           textTransform: 'none',
                           fontSize: '0.78rem',
                           borderRadius: '8px',
-                          '&:hover': { borderColor: '#a3e635', color: '#a3e635' },
+                          '&:hover': { borderColor: 'var(--accent-brand)', color: 'var(--accent-brand)' },
                         }}
                       >
                         Change Role
@@ -299,7 +303,7 @@ export function AdminUsersPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#747f72' }}>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#8491AA' }}>
                     No users found matching current filters.
                   </TableCell>
                 </TableRow>
@@ -318,8 +322,8 @@ export function AdminUsersPage() {
             onChange={(_, val) => setPage(val)}
             sx={{
               '& .MuiPaginationItem-root': {
-                color: '#899287',
-                '&.Mui-selected': { bgcolor: '#a3e635', color: '#10140c', fontWeight: 750 },
+                color: 'var(--text-secondary)',
+                '&.Mui-selected': { bgcolor: 'var(--accent-brand)', color: 'var(--accent-brand-contrast)', fontWeight: 750 },
               },
             }}
           />
@@ -334,32 +338,33 @@ export function AdminUsersPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#111511',
-            border: '1px solid #29312a',
+            backgroundColor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
             borderRadius: '16px',
-            color: '#f2f5ef',
+            color: 'text.primary',
           },
         }}
       >
         <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
-          <Typography variant="h6" fontWeight={750}>
+          <Typography variant="h6" fontWeight={750} color="text.primary">
             Modify Account Role
           </Typography>
-          <IconButton onClick={() => setOpenRoleDialog(false)} size="small" sx={{ color: '#899287' }}>
+          <IconButton onClick={() => setOpenRoleDialog(false)} size="small" sx={{ color: 'text.secondary' }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
 
         <DialogContent sx={{ pt: 2 }}>
-          <Typography sx={{ color: '#899287', fontSize: '0.88rem', mb: 2 }}>
-            Update permissions for <strong style={{ color: '#f2f5ef' }}>{selectedUser?.fullName}</strong> ({selectedUser?.email}).
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mb: 2 }}>
+            Update permissions for <strong style={{ color: 'inherit' }}>{selectedUser?.fullName}</strong> ({selectedUser?.email}).
           </Typography>
 
           <FormControl fullWidth size="small">
             <Select
               value={targetRole}
               onChange={e => setTargetRole(e.target.value as AccountType)}
-              sx={{ bgcolor: '#0c100d' }}
+              sx={{ bgcolor: 'background.default' }}
             >
               <MenuItem value="Customer">Customer (Standard User)</MenuItem>
               <MenuItem value="Professional">Professional (Service Provider)</MenuItem>
@@ -370,7 +375,7 @@ export function AdminUsersPage() {
         </DialogContent>
 
         <DialogActions sx={{ p: 2.5, pt: 1 }}>
-          <Button onClick={() => setOpenRoleDialog(false)} sx={{ color: '#899287' }}>
+          <Button onClick={() => setOpenRoleDialog(false)} sx={{ color: 'text.secondary' }}>
             Cancel
           </Button>
           <Button
@@ -378,10 +383,10 @@ export function AdminUsersPage() {
             variant="contained"
             disabled={updateRoleMutation.isPending}
             sx={{
-              bgcolor: '#a3e635',
-              color: '#10140c',
+              bgcolor: 'var(--accent-brand)',
+              color: 'var(--accent-brand-contrast)',
               fontWeight: 750,
-              '&:hover': { bgcolor: '#b8f45a' },
+              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
             }}
           >
             {updateRoleMutation.isPending ? <CircularProgress size={18} color="inherit" /> : 'Confirm Role'}
