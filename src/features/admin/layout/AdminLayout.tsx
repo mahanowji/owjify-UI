@@ -36,34 +36,16 @@ const collapsedWidth = 76
 
 function OwjifyLogo() {
   return (
-    <svg
+    <img
+      src="/logo.png"
+      alt="OWJIFY logo"
       width="34"
       height="34"
-      viewBox="0 0 48 56"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="OWJIFY logo"
-      role="img"
-    >
-      <g transform="translate(0, 6)">
-        <path d="M24 4L44 20L24 44L4 20L24 4Z" fill="url(#owjify-gradient)" />
-        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="var(--bg-app)" />
-        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="var(--accent-brand)" />
-      </g>
-      <defs>
-        <linearGradient
-          id="owjify-gradient"
-          x1="4"
-          y1="4"
-          x2="44"
-          y2="44"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="var(--accent-brand)" />
-          <stop offset="1" stopColor="var(--accent-brand-hover)" />
-        </linearGradient>
-      </defs>
-    </svg>
+      style={{
+        objectFit: 'contain',
+        display: 'block',
+      }}
+    />
   )
 }
 
@@ -102,11 +84,11 @@ export function AdminLayout() {
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        bgcolor: 'background.default',
+        bgcolor: theme => (theme.palette.mode === 'dark' ? '#0D1528' : '#ffffff'),
         borderRight: '1px solid',
         borderColor: 'divider',
         overflow: 'hidden',
-        transition: 'none',
+        transition: 'background-color 0.2s ease',
       }}
     >
       {/* Brand Header */}
@@ -137,7 +119,20 @@ export function AdminLayout() {
               OWJIFY
             </Typography>
 
-
+            {/* <Chip
+              label="ADMIN CONSOLE"
+              size="small"
+              sx={{
+                mt: 0.5,
+                height: 18,
+                fontSize: '0.62rem',
+                fontWeight: 800,
+                bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.12)' : 'rgba(98, 87, 217, 0.12)'),
+                color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
+                border: '1px solid',
+                borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.25)'),
+              }}
+            /> */}
           </Box>
         )}
       </Box>
@@ -164,22 +159,22 @@ export function AdminLayout() {
                   px: compact ? 0 : 1.8,
                   justifyContent: compact ? 'center' : 'flex-start',
                   color: 'text.secondary',
-                  transition: 'transform 0.16s ease',
+                  transition: 'all 0.2s ease',
                   '&:hover': {
                     bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.06)' : 'rgba(98, 87, 217, 0.08)'),
                     color: 'text.primary',
                     '& .MuiListItemIcon-root': {
-                      color: theme => (theme.palette.mode === 'dark' ? 'var(--accent-brand)' : 'var(--accent-brand-hover)'),
+                      color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
                     },
                   },
                   '&.active': {
                     bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.12)' : 'rgba(98, 87, 217, 0.14)'),
-                    color: theme => (theme.palette.mode === 'dark' ? 'var(--accent-brand)' : 'var(--accent-brand-hover)'),
+                    color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
                     fontWeight: 700,
                     border: '1px solid',
                     borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.3)'),
                     '& .MuiListItemIcon-root': {
-                      color: theme => (theme.palette.mode === 'dark' ? 'var(--accent-brand)' : 'var(--accent-brand-hover)'),
+                      color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
                     },
                   },
                 }}
@@ -215,8 +210,8 @@ export function AdminLayout() {
       <Box
         sx={{
           p: compact ? 1.5 : 2,
-          bgcolor: 'background.paper',
-          transition: 'none',
+          bgcolor: theme => (theme.palette.mode === 'dark' ? '#0D1528' : '#F4F6FC'),
+          transition: 'background-color 0.2s ease',
         }}
       >
         <Tooltip
@@ -237,8 +232,8 @@ export function AdminLayout() {
               sx={{
                 width: 38,
                 height: 38,
-                bgcolor: 'primary.main',
-                color: 'primary.contrastText',
+                bgcolor: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#6257D9'),
+                color: theme => (theme.palette.mode === 'dark' ? '#17152B' : '#ffffff'),
                 fontWeight: 800,
                 fontSize: '0.9rem',
                 flexShrink: 0,
@@ -294,7 +289,7 @@ export function AdminLayout() {
                 borderRadius: '8px',
                 border: '1px solid',
                 borderColor: 'divider',
-                bgcolor: 'background.paper',
+                bgcolor: theme => (theme.palette.mode === 'dark' ? '#172238' : '#ffffff'),
                 color: 'text.secondary',
                 py: 0.8,
                 minWidth: 0,
@@ -316,8 +311,8 @@ export function AdminLayout() {
                 borderRadius: '8px',
                 border: '1px solid',
                 borderColor: 'divider',
-                bgcolor: 'background.paper',
-                color: '#F27F9A',
+                bgcolor: theme => (theme.palette.mode === 'dark' ? '#172238' : '#ffffff'),
+                color: '#fb7185',
                 py: 0.8,
                 flex: compact ? 'none' : 1,
                 minWidth: 0,
@@ -325,7 +320,7 @@ export function AdminLayout() {
                 gap: 1,
                 '&:hover': {
                   bgcolor: 'rgba(251, 113, 133, 0.1)',
-                  borderColor: '#F27F9A',
+                  borderColor: '#fb7185',
                 },
               }}
             >
@@ -360,11 +355,11 @@ export function AdminLayout() {
           ml: {
             sm: `${currentDrawerWidth}px`,
           },
-          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(13, 21, 40, 0.94)' : 'rgba(255, 255, 255, 0.88)'),
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(13, 21, 40, 0.88)' : 'rgba(255, 255, 255, 0.88)'),
           backdropFilter: 'blur(12px)',
           borderBottom: '1px solid',
           borderColor: 'divider',
-          transition: 'width 0.25s ease, margin-left 0.25s ease',
+          transition: 'width 0.25s ease, margin-left 0.25s ease, background-color 0.2s ease',
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', minHeight: 64 }}>
@@ -412,11 +407,33 @@ export function AdminLayout() {
                 color: 'text.primary',
               }}
             >
-              Administration
+              Admin Operations Center
             </Typography>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center' }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+              <Box
+                sx={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: '50%',
+                  bgcolor: '#9B8CFF',
+                  boxShadow: '0 0 8px #9B8CFF',
+                }}
+              />
+
+              <Typography
+                sx={{
+                  fontSize: '0.78rem',
+                  color: 'text.secondary',
+                  fontWeight: 600,
+                }}
+              >
+                Server Online
+              </Typography>
+            </Box>
+
             <ThemeToggleButton size="small" />
           </Box>
         </Toolbar>
@@ -472,7 +489,7 @@ export function AdminLayout() {
           mt: 8,
           bgcolor: 'background.default',
           minHeight: 'calc(100vh - 64px)',
-          transition: 'width 0.25s ease',
+          transition: 'width 0.25s ease, background-color 0.2s ease',
         }}
       >
         <Outlet />

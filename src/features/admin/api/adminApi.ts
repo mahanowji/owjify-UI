@@ -46,13 +46,24 @@ export const adminApi = {
   reviewVerification: (id: string, request: ReviewVerificationRequest) =>
     apiClient.patch<ApiResponse<ProfessionalVerificationDto>>(`/admin/verifications/${id}`, request),
 
-  getAuditLogs: (params?: {
-    userId?: string
-    entityName?: string
-    pageNumber?: number
-    pageSize?: number
-  }) =>
-    apiClient.get<ApiResponse<PagedResult<AuditLogDto>>>('/admin/audit-logs', { params }),
+getAuditLogs: (params?: {
+  userEmail?: string
+  pageNumber?: number
+  pageSize?: number
+}) => {
+  console.log('AUDIT LOG PARAMS:', params)
+
+  return apiClient.get<ApiResponse<PagedResult<AuditLogDto>>>(
+    '/admin/audit-logs',
+    {
+      params: {
+        userEmail: params?.userEmail,
+        pageNumber: params?.pageNumber,
+        pageSize: params?.pageSize,
+      },
+    }
+  )
+},
 
   getSettings: () =>
     apiClient.get<ApiResponse<PlatformSettingDto[]>>('/admin/settings'),
