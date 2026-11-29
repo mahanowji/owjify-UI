@@ -105,6 +105,9 @@ export const adminApi = {
   assignTicket: (id: string, request: AssignTicketRequest) =>
     apiClient.patch<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/assign`, request),
 
+
+  unassignTicket: (id: string) =>
+    apiClient.patch<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/unassign`),
   // -----------------------------------------------------------
   // Verifications
   // -----------------------------------------------------------

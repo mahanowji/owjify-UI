@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import {
   Alert,
@@ -34,12 +33,16 @@ import CloseIcon from '@mui/icons-material/Close'
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import SendIcon from '@mui/icons-material/Send'
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
+import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 
+import { apiClient } from '../../../lib/axios'
 import {
   useAddTicketMessage,
   useAdminTickets,
   useTicketDetail,
   useUpdateTicketStatus,
+  useAssignTicket,
+  useAdminUsers,
 } from '../hooks/useAdmin'
 
 import type {
@@ -80,11 +83,11 @@ function getPriorityLabel(priority: TicketPriorityType): string {
 }
 
 function getStatusLabel(status: TicketStatusType): string {
-  if (status === 'Open') return 'Open'
-  if (status === 'InProgress') return 'In Progress'
-  if (status === 'WaitingForUser') return 'Waiting User'
-  if (status === 'Resolved') return 'Resolved'
-  if (status === 'Closed') return 'Closed'
+  if (status === 'Open' || status === 1) return 'Open'
+  if (status === 'InProgress' || status === 2) return 'In Progress'
+  if (status === 'WaitingForUser' || status === 3) return 'Waiting User'
+  if (status === 'Resolved' || status === 4) return 'Resolved'
+  if (status === 'Closed' || status === 5) return 'Closed'
 
   return String(status)
 }
@@ -98,6 +101,11 @@ export function AdminSupportPage() {
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null)
   const [replyContent, setReplyContent] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [isUnassigning, setIsUnassigning] = useState(false)
+
+  // Fetch operators list for the assignment dropdown
+  const { data: operatorsData } = useAdminUsers({ role: 'Operator', pageSize: 100 })
+  const assignTicketMutation = useAssignTicket()
 
   const statusParam =
     statusFilter === 'All'
@@ -149,13 +157,40 @@ export function AdminSupportPage() {
 
   const filteredTickets = searchTerm
     ? ticketsList.filter(
-      t =>
-        t.ticketNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.userEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        t.subject?.toLowerCase().includes(searchTerm.toLowerCase())
-    )
+        t =>
+          t.ticketNumber?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          t.userName?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          t.userEmail?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          t.subject?.toLowerCase().includes(searchTerm.toLowerCase()) ||
+          t.assignedOperatorName?.toLowerCase().includes(searchTerm.toLowerCase())
+      )
     : ticketsList
+
+  // Handle assigning or unassigning ticket
+  const handleAssignOperator = async (operatorId: string) => {
+    if (!activeTicketId) return
+
+    try {
+      if (!operatorId) {
+        // Direct call to unassign endpoint without needing extra hook definitions
+        setIsUnassigning(true)
+        await apiClient.patch(`/support/tickets/${activeTicketId}/unassign`)
+        setToastMessage('Ticket successfully unassigned.')
+      } else {
+        await assignTicketMutation.mutateAsync({
+          id: activeTicketId,
+          request: { operatorId },
+        })
+        setToastMessage('Ticket successfully assigned to operator.')
+      }
+
+      await Promise.all([refetch(), refetchTicketDetail()])
+    } catch (err: any) {
+      setToastMessage(err?.response?.data?.message || 'Failed to update ticket assignment.')
+    } finally {
+      setIsUnassigning(false)
+    }
+  }
 
   const handleSendReply = async () => {
     if (!activeTicketId || !replyContent.trim()) return
@@ -230,7 +265,7 @@ export function AdminSupportPage() {
           </Box>
 
           <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-            Respond to customer & professional inquiries, manage support queues, and resolve tickets.
+            Respond to inquiries, manage support queues, and assign tickets to operators.
           </Typography>
         </Box>
 
@@ -341,6 +376,7 @@ export function AdminSupportPage() {
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TICKET</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CUSTOMER / USER</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>SUBJECT</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ASSIGNED TO</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PRIORITY</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CREATED</TableCell>
@@ -387,7 +423,7 @@ export function AdminSupportPage() {
                       </Typography>
                     </TableCell>
 
-                    <TableCell sx={{ maxWidth: 320 }}>
+                    <TableCell sx={{ maxWidth: 280 }}>
                       <Typography
                         sx={{
                           fontWeight: 650,
@@ -400,6 +436,36 @@ export function AdminSupportPage() {
                       >
                         {ticket.subject}
                       </Typography>
+                    </TableCell>
+
+                    {/* Assigned Operator Column */}
+                    <TableCell>
+                      {ticket.assignedOperatorName ? (
+                        <Chip
+                          icon={<AssignmentIndOutlinedIcon sx={{ fontSize: '14px !important', color: '#38bdf8' }} />}
+                          label={ticket.assignedOperatorName}
+                          size="small"
+                          sx={{
+                            bgcolor: 'rgba(56, 189, 248, 0.1)',
+                            color: '#38bdf8',
+                            border: '1px solid rgba(56, 189, 248, 0.25)',
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                          }}
+                        />
+                      ) : (
+                        <Chip
+                          label="Unassigned"
+                          size="small"
+                          variant="outlined"
+                          sx={{
+                            color: 'text.secondary',
+                            fontSize: '0.72rem',
+                            borderColor: 'divider',
+                            fontWeight: 600,
+                          }}
+                        />
+                      )}
                     </TableCell>
 
                     <TableCell>
@@ -517,6 +583,8 @@ export function AdminSupportPage() {
             justifyContent: 'space-between',
             alignItems: 'center',
             pb: 1.5,
+            flexWrap: 'wrap',
+            gap: 1.5,
           }}
         >
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
@@ -539,10 +607,46 @@ export function AdminSupportPage() {
             </Box>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap' }}>
+            {/* Operator Assignment Dropdown */}
+            {ticketDetail && (
+              <FormControl size="small" sx={{ minWidth: 170 }}>
+                <Select
+                  value={ticketDetail.assignedOperatorId || ''}
+                  displayEmpty
+                  onChange={e => handleAssignOperator(e.target.value)}
+                  disabled={assignTicketMutation.isPending || isUnassigning}
+                  sx={{
+                    height: 36,
+                    fontSize: '0.82rem',
+                    fontWeight: 700,
+                    borderRadius: '8px',
+                    bgcolor: 'background.paper',
+                    color: 'text.primary',
+                    '& .MuiSelect-select': {
+                      display: 'flex',
+                      alignItems: 'center',
+                      py: 0.8,
+                    },
+                  }}
+                >
+                  <MenuItem value="">
+                    <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontStyle: 'italic' }}>
+                      Unassigned (All Staff)
+                    </Typography>
+                  </MenuItem>
+                  {operatorsData?.items?.map(op => (
+                    <MenuItem key={op.id} value={op.id} sx={{ fontSize: '0.82rem', fontWeight: 600 }}>
+                      {op.fullName || op.email}
+                    </MenuItem>
+                  ))}
+                </Select>
+              </FormControl>
+            )}
+
             {/* Status Dropdown */}
             {ticketDetail && (
-              <FormControl size="small" sx={{ minWidth: 150 }}>
+              <FormControl size="small" sx={{ minWidth: 140 }}>
                 <Select
                   value={ticketDetail.status}
                   onChange={e =>

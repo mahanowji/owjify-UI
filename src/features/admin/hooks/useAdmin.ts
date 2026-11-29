@@ -318,6 +318,19 @@ export function useAssignTicket() {
   })
 }
 
+
+export function useUnassignTicket() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => adminApi.unassignTicket(id),
+    onSuccess: (_, id) => {
+      queryClient.invalidateQueries({ queryKey: ['adminTicketDetail', id] })
+      queryClient.invalidateQueries({ queryKey: ['adminTickets'] })
+    },
+  })
+}
+
+
 // -------------------------------------------------------------
 // Admin & User Profile Hooks
 // -------------------------------------------------------------
