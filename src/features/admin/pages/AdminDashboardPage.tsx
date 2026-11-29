@@ -9,12 +9,13 @@ import {
 
 import PeopleAltOutlinedIcon from '@mui/icons-material/PeopleAltOutlined'
 import EngineeringOutlinedIcon from '@mui/icons-material/EngineeringOutlined'
-import WorkOutlineOutlinedIcon from '@mui/icons-material/WorkOutlineOutlined'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import AssignmentTurnedInOutlinedIcon from '@mui/icons-material/AssignmentTurnedInOutlined'
 import TrendingUpOutlinedIcon from '@mui/icons-material/TrendingUpOutlined'
 import ArrowForwardIcon from '@mui/icons-material/ArrowForward'
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
 
 import { Link } from 'react-router-dom'
 import { useAdminDashboard } from '../hooks/useAdmin'
@@ -25,18 +26,18 @@ export function AdminDashboardPage() {
   if (isLoading) {
     return (
       <Box sx={{ py: 10, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+        <CircularProgress sx={{ color: '#8B5CF6' }} />
       </Box>
     )
   }
 
   if (isError || !stats) {
     return (
-      <Box sx={{ p: 4, bgcolor: 'var(--bg-panel)', borderRadius: '16px', border: '1px solid var(--border-strong)', textAlign: 'center' }}>
+      <Box sx={{ p: 4, bgcolor: 'background.paper', borderRadius: '16px', border: '1px solid', borderColor: 'divider', textAlign: 'center' }}>
         <Typography color="error" variant="h6" gutterBottom>
           Unable to load dashboard metrics
         </Typography>
-        <Button onClick={() => refetch()} variant="outlined" sx={{ color: 'var(--accent-brand)', borderColor: 'var(--accent-brand)' }}>
+        <Button onClick={() => refetch()} variant="outlined" sx={{ color: '#8B5CF6', borderColor: '#8B5CF6' }}>
           Retry
         </Button>
       </Box>
@@ -49,43 +50,47 @@ export function AdminDashboardPage() {
       value: stats.totalUsers ?? 0,
       sub: `${stats.activeUsers ?? 0} active accounts`,
       icon: <PeopleAltOutlinedIcon />,
-      color: 'var(--accent-brand)',
+      color: '#8B5CF6',
+      actionUrl: '/admin/users',
     },
     {
       title: 'Professionals',
       value: stats.totalProfessionals ?? 0,
       sub: `${stats.totalCustomers ?? 0} customers`,
       icon: <EngineeringOutlinedIcon />,
-      color: '#55C7D9',
+      color: '#38bdf8',
+      actionUrl: '/admin/users',
     },
     {
-      title: 'Service Advertisements',
-      value: stats.totalAdvertisements ?? 0,
-      sub: `${stats.publishedAdvertisements ?? 0} published listings`,
-      icon: <WorkOutlineOutlinedIcon />,
-      color: '#E7B96B',
-    },
-    {
-      title: 'Service Requests',
-      value: stats.totalServiceRequests ?? 0,
-      sub: `${stats.completedRequests ?? 0} completed successfully`,
-      icon: <AssignmentTurnedInOutlinedIcon />,
-      color: '#A78BFA',
-    },
-    {
-      title: 'Pending Verifications',
-      value: stats.pendingVerificationRequests ?? 0,
-      sub: 'Awaiting credential review',
-      icon: <VerifiedUserOutlinedIcon />,
-      color: '#F27F9A',
-      actionUrl: '/admin/verifications',
+      title: 'Pending Reports',
+      value: stats.pendingReports ?? 0,
+      sub: 'User & content violation reports',
+      icon: <ReportProblemOutlinedIcon />,
+      color: '#fb923c',
+      actionUrl: '/admin/reports',
     },
     {
       title: 'Support Tickets',
       value: stats.openSupportTickets ?? 0,
       sub: 'Open / active helpdesk tickets',
       icon: <SupportAgentOutlinedIcon />,
-      color: '#E6A56B',
+      color: '#38bdf8',
+      actionUrl: '/admin/support',
+    },
+    {
+      title: 'Pending Verifications',
+      value: stats.pendingVerificationRequests ?? 0,
+      sub: 'Awaiting credential review',
+      icon: <VerifiedUserOutlinedIcon />,
+      color: '#fb7185',
+      actionUrl: '/admin/verifications',
+    },
+    {
+      title: 'Service Requests',
+      value: stats.totalServiceRequests ?? 0,
+      sub: `${stats.completedRequests ?? 0} completed successfully`,
+      icon: <AssignmentTurnedInOutlinedIcon />,
+      color: '#c084fc',
     },
   ]
 
@@ -94,43 +99,77 @@ export function AdminDashboardPage() {
       {/* Page Header */}
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" fontWeight={800} sx={{ color: 'var(--text-primary)', letterSpacing: '-0.03em' }}>
+          <Typography variant="h4" fontWeight={800} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
             Platform Overview
           </Typography>
-          <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.92rem', mt: 0.5 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem', mt: 0.5 }}>
             Real-time analytics and management controls for the OWJIFY marketplace.
           </Typography>
         </Box>
 
-        <Box sx={{ display: 'flex', gap: 1.5 }}>
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Button
+            component={Link}
+            to="/admin/reports"
+            variant="outlined"
+            startIcon={<ReportProblemOutlinedIcon />}
+            sx={{
+              borderColor: 'divider',
+              color: 'text.primary',
+              borderRadius: '10px',
+              fontWeight: 650,
+              '&:hover': { borderColor: '#fb923c', color: '#fb923c' },
+            }}
+          >
+            Reports ({stats.pendingReports ?? 0})
+          </Button>
+
+          <Button
+            component={Link}
+            to="/admin/support"
+            variant="outlined"
+            startIcon={<SupportAgentOutlinedIcon />}
+            sx={{
+              borderColor: 'divider',
+              color: 'text.primary',
+              borderRadius: '10px',
+              fontWeight: 650,
+              '&:hover': { borderColor: '#38bdf8', color: '#38bdf8' },
+            }}
+          >
+            Support Tickets
+          </Button>
+
+          <Button
+            component={Link}
+            to="/admin/profile"
+            variant="outlined"
+            startIcon={<PersonOutlineIcon />}
+            sx={{
+              borderColor: 'divider',
+              color: 'text.primary',
+              borderRadius: '10px',
+              fontWeight: 650,
+              '&:hover': { borderColor: '#8B5CF6', color: '#8B5CF6' },
+            }}
+          >
+            Admin Profile
+          </Button>
+
           <Button
             component={Link}
             to="/admin/users"
             variant="contained"
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
               borderRadius: '10px',
               px: 2.5,
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Manage Users
-          </Button>
-          <Button
-            component={Link}
-            to="/admin/verifications"
-            variant="outlined"
-            sx={{
-              borderColor: 'var(--border-strong)',
-              color: 'var(--text-primary)',
-              borderRadius: '10px',
-              fontWeight: 600,
-              '&:hover': { borderColor: 'var(--accent-brand)', color: 'var(--accent-brand)' },
-            }}
-          >
-            Verifications
           </Button>
         </Box>
       </Box>
@@ -153,7 +192,7 @@ export function AdminDashboardPage() {
                 borderRadius: '16px',
                 height: '100%',
                 boxShadow: 'var(--card-shadow)',
-                transition: 'transform 0.16s ease',
+                transition: 'all 0.2s ease',
                 '&:hover': {
                   borderColor: 'primary.main',
                   transform: 'translateY(-2px)',
@@ -185,7 +224,7 @@ export function AdminDashboardPage() {
                 </Typography>
 
                 <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: 'var(--accent-brand)' }} />
+                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: '#8B5CF6' }} />
                   {card.sub}
                 </Typography>
 
@@ -210,7 +249,7 @@ export function AdminDashboardPage() {
       <Box sx={{ mt: 4, p: 3, bgcolor: 'background.paper', borderRadius: '16px', border: '1px solid', borderColor: 'divider', boxShadow: 'var(--card-shadow)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography sx={{ fontWeight: 750, color: 'text.primary', fontSize: '1rem' }}>
-            Registrations this month: <span style={{ color: 'var(--accent-brand)' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
+            Registrations this month: <span style={{ color: '#8B5CF6' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.3 }}>
             Pending user moderation reports: {stats.pendingReports ?? 0} | Operators assigned: {stats.totalOperators ?? 0}

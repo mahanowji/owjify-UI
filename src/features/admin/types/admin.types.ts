@@ -131,3 +131,151 @@ export interface CreateSkillRequest {
   description?: string
   isActive?: boolean
 }
+
+// -------------------------------------------------------------
+// Report Moderation DTOs
+// -------------------------------------------------------------
+
+export type ReportStatusType = 'Pending' | 'UnderReview' | 'Resolved' | 'Rejected' | number
+export type ReportTargetType = 'User' | 'Professional' | 'Advertisement' | 'Message' | 'Review' | number
+
+export interface ReportDto {
+  id: string
+  reporterId: string
+  reporterName: string
+  targetType: ReportTargetType
+  targetId: string
+  reason: string
+  details: string
+  status: ReportStatusType
+  moderatorNotes?: string
+  assignedToUserId?: string
+  assignedToUserName?: string
+  createdAt: string
+  resolvedAt?: string
+}
+
+export interface UpdateReportStatusRequest {
+  status: ReportStatusType
+  moderatorNotes?: string
+}
+
+export interface ReportFilterParams {
+  status?: ReportStatusType
+  targetType?: ReportTargetType
+  assignedToUserId?: string
+  pageNumber?: number
+  pageSize?: number
+}
+
+// -------------------------------------------------------------
+// Support Ticket DTOs
+// -------------------------------------------------------------
+
+export type TicketPriorityType = 'Low' | 'Normal' | 'High' | 'Urgent' | number
+export type TicketStatusType = 'Open' | 'InProgress' | 'WaitingForUser' | 'Resolved' | 'Closed' | number
+
+export interface SupportTicketDto {
+  id: string
+  ticketNumber: string
+  userId: string
+  userName: string
+  userEmail: string
+  subject: string
+  priority: TicketPriorityType
+  status: TicketStatusType
+  assignedOperatorId?: string
+  assignedOperatorName?: string
+  createdAt: string
+  updatedAt?: string
+  messages?: SupportTicketMessageDto[]
+}
+
+export interface SupportTicketMessageDto {
+  id: string
+  ticketId: string
+  senderId: string
+  senderName: string
+  content: string
+  isStaffReply: boolean
+  attachmentUrl?: string
+  createdAt: string
+}
+
+export interface AddTicketMessageRequest {
+  content: string
+  attachmentUrl?: string
+}
+
+export interface UpdateTicketStatusRequest {
+  status: TicketStatusType
+}
+
+export interface AssignTicketRequest {
+  operatorId: string
+}
+
+export interface TicketFilterParams {
+  status?: TicketStatusType
+  priority?: TicketPriorityType
+  assignedOperatorId?: string
+  pageNumber?: number
+  pageSize?: number
+}
+
+// -------------------------------------------------------------
+// Profile Management DTOs
+// -------------------------------------------------------------
+
+export interface ProfessionalSkillDetailDto {
+  skillId: string
+  skillName: string
+  categoryName: string
+  yearsOfExperience: number
+}
+
+export interface ProfessionalProfileDetailDto {
+  id: string
+  userId: string
+  fullName: string
+  email: string
+  phoneNumber?: string
+  avatarUrl?: string
+  professionalHeadline?: string
+  experienceYears: number
+  biography?: string
+  location?: string
+  hourlyRate?: number
+  verificationStatus: 'Unverified' | 'Pending' | 'Verified' | 'Rejected' | number
+  averageRating: number
+  totalReviews: number
+  completedJobs: number
+  professionalDescription?: string
+  createdAt: string
+  skills?: ProfessionalSkillDetailDto[]
+}
+
+export interface UserProfileDto {
+  userId: string
+  fullName: string
+  email: string
+  phoneNumber?: string
+  avatarUrl?: string
+  bio?: string
+  location?: string
+  accountType: AccountType
+  isActive: boolean
+  isEmailVerified: boolean
+  createdAt: string
+  updatedAt?: string
+  professionalProfile?: ProfessionalProfileDetailDto
+}
+
+export interface UpdateProfileRequest {
+  fullName: string
+  phoneNumber?: string
+  bio?: string
+  location?: string
+  avatarUrl?: string
+}
+

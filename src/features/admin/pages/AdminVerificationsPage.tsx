@@ -105,11 +105,11 @@ export function AdminVerificationsPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+            <CircularProgress sx={{ color: '#8B5CF6' }} />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => ('var(--bg-panel)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
               <TableRow>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PROFESSIONAL</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>DOCUMENT TYPE</TableCell>
@@ -126,7 +126,7 @@ export function AdminVerificationsPage() {
                   <TableRow
                     key={v.id}
                     sx={{
-                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)') },
+                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--hover-overlay)' : 'var(--hover-overlay)') },
                       borderColor: 'divider',
                     }}
                   >
@@ -155,12 +155,12 @@ export function AdminVerificationsPage() {
                           rel="noopener noreferrer"
                           size="small"
                           endIcon={<OpenInNewIcon sx={{ fontSize: 14 }} />}
-                          sx={{ textTransform: 'none', color: '#55C7D9', fontSize: '0.82rem' }}
+                          sx={{ textTransform: 'none', color: '#38bdf8', fontSize: '0.82rem' }}
                         >
                           View Document
                         </Button>
                       ) : (
-                        <Typography sx={{ color: '#8491AA', fontSize: '0.82rem' }}>No URL provided</Typography>
+                        <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>No URL provided</Typography>
                       )}
                     </TableCell>
 
@@ -173,16 +173,16 @@ export function AdminVerificationsPage() {
                           fontSize: '0.72rem',
                           bgcolor:
                             v.status === 'Verified'
-                              ? 'rgba(155, 140, 255, 0.15)'
+                              ? 'rgba(139, 92, 246, 0.15)'
                               : v.status === 'Rejected'
                               ? 'rgba(251, 113, 133, 0.15)'
                               : 'rgba(250, 204, 21, 0.15)',
                           color:
                             v.status === 'Verified'
-                              ? 'var(--accent-brand)'
+                              ? '#8B5CF6'
                               : v.status === 'Rejected'
-                              ? '#F27F9A'
-                              : '#E7B96B',
+                              ? '#fb7185'
+                              : '#facc15',
                         }}
                       />
                     </TableCell>
@@ -202,11 +202,11 @@ export function AdminVerificationsPage() {
                             onClick={() => handleOpenReview(v, 'Verified')}
                             startIcon={<CheckCircleOutlineIcon sx={{ fontSize: 16 }} />}
                             sx={{
-                              bgcolor: 'var(--accent-brand)',
-                              color: 'var(--accent-brand-contrast)',
+                              bgcolor: '#8B5CF6',
+                              color: '#FFFFFF',
                               fontWeight: 700,
                               fontSize: '0.76rem',
-                              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+                              '&:hover': { bgcolor: '#A78BFA' },
                             }}
                           >
                             Approve
@@ -217,17 +217,17 @@ export function AdminVerificationsPage() {
                             onClick={() => handleOpenReview(v, 'Rejected')}
                             startIcon={<HighlightOffIcon sx={{ fontSize: 16 }} />}
                             sx={{
-                              borderColor: '#F27F9A',
-                              color: '#F27F9A',
+                              borderColor: '#fb7185',
+                              color: '#fb7185',
                               fontSize: '0.76rem',
-                              '&:hover': { bgcolor: 'rgba(251, 113, 133, 0.1)', borderColor: '#F27F9A' },
+                              '&:hover': { bgcolor: 'rgba(251, 113, 133, 0.1)', borderColor: '#fb7185' },
                             }}
                           >
                             Reject
                           </Button>
                         </Box>
                       ) : (
-                        <Typography sx={{ fontSize: '0.78rem', color: '#8491AA' }}>
+                        <Typography sx={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
                           Reviewed: {v.reviewNotes || 'Completed'}
                         </Typography>
                       )}
@@ -236,7 +236,7 @@ export function AdminVerificationsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#8491AA' }}>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: 'var(--text-muted)' }}>
                     No verification submissions found.
                   </TableCell>
                 </TableRow>
@@ -254,8 +254,8 @@ export function AdminVerificationsPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-panel)',
-            border: '1px solid var(--border-strong)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-control)',
             borderRadius: '16px',
             color: 'var(--text-primary)',
           },
@@ -295,10 +295,10 @@ export function AdminVerificationsPage() {
             variant="contained"
             disabled={reviewMutation.isPending}
             sx={{
-              bgcolor: actionType === 'Verified' ? 'var(--accent-brand)' : '#F27F9A',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: actionType === 'Verified' ? '#8B5CF6' : '#fb7185',
+              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: actionType === 'Verified' ? 'var(--accent-brand-hover)' : '#f43f5e' },
+              '&:hover': { bgcolor: actionType === 'Verified' ? '#A78BFA' : '#f43f5e' },
             }}
           >
             {reviewMutation.isPending ? <CircularProgress size={18} color="inherit" /> : `Confirm ${actionType}`}

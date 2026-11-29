@@ -145,7 +145,7 @@ export function AdminCategoriesPage() {
             color: 'primary.contrastText',
             fontWeight: 750,
             borderRadius: '10px',
-            '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+            '&:hover': { bgcolor: '#A78BFA' },
           }}
         >
           Add Category
@@ -154,7 +154,7 @@ export function AdminCategoriesPage() {
 
       {isLoading ? (
         <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+          <CircularProgress sx={{ color: '#8B5CF6' }} />
         </Box>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
@@ -191,8 +191,8 @@ export function AdminCategoriesPage() {
                         label={cat.isActive ? 'Active' : 'Hidden'}
                         size="small"
                         sx={{
-                          bgcolor: cat.isActive ? 'rgba(155, 140, 255, 0.12)' : 'rgba(251, 113, 133, 0.12)',
-                          color: cat.isActive ? 'var(--accent-brand)' : '#F27F9A',
+                          bgcolor: cat.isActive ? 'rgba(139, 92, 246, 0.12)' : 'rgba(251, 113, 133, 0.12)',
+                          color: cat.isActive ? '#8B5CF6' : '#fb7185',
                           fontSize: '0.7rem',
                           fontWeight: 700,
                         }}
@@ -204,21 +204,21 @@ export function AdminCategoriesPage() {
                         size="small"
                         onClick={() => handleOpenAddSkill(cat.id)}
                         startIcon={<AddIcon sx={{ fontSize: 14 }} />}
-                        sx={{ color: 'var(--accent-brand)', fontSize: '0.76rem', textTransform: 'none' }}
+                        sx={{ color: '#8B5CF6', fontSize: '0.76rem', textTransform: 'none' }}
                       >
                         Add Skill
                       </Button>
                       <IconButton size="small" onClick={() => handleOpenEditCat(cat)} sx={{ color: 'var(--text-secondary)' }}>
                         <EditOutlinedIcon fontSize="small" />
                       </IconButton>
-                      <IconButton size="small" onClick={() => handleDeleteCat(cat.id)} sx={{ color: '#F27F9A' }}>
+                      <IconButton size="small" onClick={() => handleDeleteCat(cat.id)} sx={{ color: '#fb7185' }}>
                         <DeleteOutlineIcon fontSize="small" />
                       </IconButton>
                     </Box>
                   </Box>
                 </AccordionSummary>
 
-                <AccordionDetails sx={{ px: 3, pt: 0, pb: 2.5, borderTop: '1px solid var(--border-app)' }}>
+                <AccordionDetails sx={{ px: 3, pt: 0, pb: 2.5, borderTop: '1px solid #1a221a' }}>
                   {cat.description && (
                     <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.84rem', mb: 2 }}>
                       {cat.description}
@@ -237,15 +237,15 @@ export function AdminCategoriesPage() {
                           label={skill.name}
                           onDelete={() => handleDeleteSkill(skill.id)}
                           sx={{
-                            bgcolor: 'var(--bg-panel)',
+                            bgcolor: '#161c16',
                             color: 'var(--text-secondary)',
-                            border: '1px solid var(--border-strong)',
-                            '& .MuiChip-deleteIcon': { color: 'var(--text-secondary)', '&:hover': { color: '#F27F9A' } },
+                            border: '1px solid var(--border-control)',
+                            '& .MuiChip-deleteIcon': { color: 'var(--text-secondary)', '&:hover': { color: '#fb7185' } },
                           }}
                         />
                       ))
                     ) : (
-                      <Typography sx={{ color: '#8491AA', fontSize: '0.82rem' }}>
+                      <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
                         No skills attached yet. Click "+ Add Skill" to define taggable capabilities.
                       </Typography>
                     )}
@@ -254,8 +254,8 @@ export function AdminCategoriesPage() {
               </Accordion>
             ))
           ) : (
-            <Box sx={{ p: 6, textAlign: 'center', bgcolor: 'var(--bg-panel)', borderRadius: '16px', border: '1px solid var(--border-app)' }}>
-              <Typography sx={{ color: '#8491AA' }}>No categories created yet.</Typography>
+            <Box sx={{ p: 6, textAlign: 'center', bgcolor: 'var(--bg-surface)', borderRadius: '16px', border: '1px solid var(--border-app)' }}>
+              <Typography sx={{ color: 'var(--text-muted)' }}>No categories created yet.</Typography>
             </Box>
           )}
         </Box>
@@ -269,8 +269,8 @@ export function AdminCategoriesPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-panel)',
-            border: '1px solid var(--border-strong)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-control)',
             borderRadius: '16px',
             color: 'var(--text-primary)',
           },
@@ -325,8 +325,8 @@ export function AdminCategoriesPage() {
                 checked={catForm.isActive}
                 onChange={e => setCatForm(c => ({ ...c, isActive: e.target.checked }))}
                 sx={{
-                  '& .MuiSwitch-switchBase.Mui-checked': { color: 'var(--accent-brand)' },
-                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: 'var(--accent-brand)' },
+                  '& .MuiSwitch-switchBase.Mui-checked': { color: '#8B5CF6' },
+                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: '#8B5CF6' },
                 }}
               />
             }
@@ -343,10 +343,10 @@ export function AdminCategoriesPage() {
             variant="contained"
             disabled={!catForm.name.trim()}
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Save Category
@@ -362,8 +362,8 @@ export function AdminCategoriesPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-panel)',
-            border: '1px solid var(--border-strong)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-control)',
             borderRadius: '16px',
             color: 'var(--text-primary)',
           },
@@ -399,10 +399,10 @@ export function AdminCategoriesPage() {
             variant="contained"
             disabled={!skillName.trim()}
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Add Skill

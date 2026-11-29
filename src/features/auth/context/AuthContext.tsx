@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { authApi } from '../api/authApi'
 import type { AuthResponse, LoginRequest, UserProfileDto } from '../types/auth.types'
+import { clearAuthSession, getAuthStorage, getStoredAuthValue, saveAuthSession, saveAuthUser } from '../../../lib/authStorage'
 
 interface AuthContextType {
   user: UserProfileDto | null
@@ -11,26 +12,34 @@ interface AuthContextType {
   login: (credentials: LoginRequest) => Promise<AuthResponse>
   logout: () => Promise<void>
   refreshUserProfile: () => Promise<void>
-  setAuthSession: (authData: AuthResponse) => void
+  updateCachedUser: (updates: Partial<UserProfileDto>) => void
+  setAuthSession: (authData: AuthResponse, rememberMe?: boolean) => void
 }
 
 const AuthContext = createContext<AuthContextType | undefined>(undefined)
 
 export function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<UserProfileDto | null>(() => {
-    const cached = localStorage.getItem('user')
+    const cached = getStoredAuthValue('user')
     return cached ? JSON.parse(cached) : null
   })
-  const [token, setToken] = useState<string | null>(() => localStorage.getItem('accessToken'))
-  const [role, setRole] = useState<string | null>(() => localStorage.getItem('user_role'))
+  const [token, setToken] = useState<string | null>(() => getStoredAuthValue('accessToken'))
+  const [role, setRole] = useState<string | null>(() => getStoredAuthValue('user_role'))
   const [isLoading, setIsLoading] = useState(true)
 
-  const setAuthSession = (authData: AuthResponse) => {
-    localStorage.setItem('accessToken', authData.accessToken)
-    localStorage.setItem('refreshToken', authData.refreshToken)
-    localStorage.setItem('user_role', authData.role)
+  const setAuthSession = (authData: AuthResponse, rememberMe = getAuthStorage() === localStorage) => {
+    saveAuthSession(authData.accessToken, authData.refreshToken, rememberMe, authData.role)
     setToken(authData.accessToken)
     setRole(authData.role)
+  }
+
+  const updateCachedUser = (updates: Partial<UserProfileDto>) => {
+    setUser(current => {
+      if (!current) return current
+      const updated = { ...current, ...updates }
+      saveAuthUser(updated)
+      return updated
+    })
   }
 
   const refreshUserProfile = async () => {
@@ -39,22 +48,23 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       const profile = response.data?.data || (response.data as unknown as UserProfileDto)
       if (profile) {
         setUser(profile)
-        localStorage.setItem('user', JSON.stringify(profile))
+        saveAuthUser(profile)
         if (profile.accountType) {
           setRole(profile.accountType)
-          localStorage.setItem('user_role', profile.accountType)
+          getStoredAuthValue('accessToken') && sessionStorage.getItem('accessToken') ? sessionStorage.setItem('user_role', profile.accountType) : localStorage.setItem('user_role', profile.accountType)
         }
       }
     } catch {
       // If fetching me fails and there's no valid session, clear
       setUser(null)
       localStorage.removeItem('user')
+      sessionStorage.removeItem('user')
     }
   }
 
   useEffect(() => {
     const initAuth = async () => {
-      const storedToken = localStorage.getItem('accessToken')
+      const storedToken = getStoredAuthValue('accessToken')
       if (storedToken) {
         await refreshUserProfile()
       }
@@ -68,14 +78,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     const response = await authApi.login(credentials)
     const authData = response.data?.data || (response.data as unknown as AuthResponse)
 
-    setAuthSession(authData)
+    setAuthSession(authData, credentials.rememberMe === true)
     await refreshUserProfile()
 
     return authData
   }
 
   const logout = async () => {
-    const currentRefreshToken = localStorage.getItem('refreshToken')
+    const currentRefreshToken = getStoredAuthValue('refreshToken')
     if (currentRefreshToken) {
       try {
         await authApi.revokeToken(currentRefreshToken)
@@ -84,10 +94,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       }
     }
 
-    localStorage.removeItem('accessToken')
-    localStorage.removeItem('refreshToken')
-    localStorage.removeItem('user_role')
-    localStorage.removeItem('user')
+    clearAuthSession()
     setToken(null)
     setRole(null)
     setUser(null)
@@ -104,6 +111,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         refreshUserProfile,
+        updateCachedUser,
         setAuthSession,
       }}
     >

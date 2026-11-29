@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { clearAuthSession, getStoredAuthValue, saveRefreshedTokens } from './authStorage'
 
 const baseURL = import.meta.env.VITE_API_BASE_URL || '/api/v1'
 
@@ -12,7 +13,7 @@ export const apiClient = axios.create({
 
 // Request Interceptor: Attach Access Token
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('owjify_token')
+  const token = getStoredAuthValue('accessToken') || localStorage.getItem('owjify_token')
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -64,13 +65,11 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true
       isRefreshing = true
 
-      const accessToken = localStorage.getItem('accessToken')
-      const refreshToken = localStorage.getItem('refreshToken')
+      const accessToken = getStoredAuthValue('accessToken')
+      const refreshToken = getStoredAuthValue('refreshToken')
 
       if (!refreshToken || !accessToken) {
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        localStorage.removeItem('user')
+        clearAuthSession()
         isRefreshing = false
         return Promise.reject(error)
       }
@@ -86,8 +85,7 @@ apiClient.interceptors.response.use(
         const newRefreshToken = data.refreshToken
 
         if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken)
-          localStorage.setItem('refreshToken', newRefreshToken)
+          saveRefreshedTokens(newAccessToken, newRefreshToken)
 
           if (originalRequest.headers) {
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
@@ -98,9 +96,7 @@ apiClient.interceptors.response.use(
         }
       } catch (refreshErr) {
         processQueue(refreshErr, null)
-        localStorage.removeItem('accessToken')
-        localStorage.removeItem('refreshToken')
-        localStorage.removeItem('user')
+        clearAuthSession()
         return Promise.reject(refreshErr)
       } finally {
         isRefreshing = false

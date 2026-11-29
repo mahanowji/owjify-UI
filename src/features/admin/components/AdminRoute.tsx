@@ -16,7 +16,7 @@ export function AdminRoute() {
           bgcolor: 'var(--bg-app)',
         }}
       >
-        <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+        <CircularProgress sx={{ color: '#8B5CF6' }} />
       </Box>
     )
   }
@@ -48,7 +48,7 @@ export function AdminRoute() {
             bgcolor: 'rgba(251, 113, 133, 0.1)',
             display: 'grid',
             placeItems: 'center',
-            color: '#F27F9A',
+            color: '#fb7185',
             mb: 3,
           }}
         >
@@ -67,13 +67,13 @@ export function AdminRoute() {
           <Button
             variant="contained"
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
               px: 4,
               py: 1.5,
               borderRadius: '10px',
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Return to Marketplace

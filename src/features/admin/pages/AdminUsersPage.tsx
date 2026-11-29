@@ -9,6 +9,7 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Divider,
   FormControl,
   IconButton,
   InputAdornment,
@@ -29,16 +30,19 @@ import {
 import SearchIcon from '@mui/icons-material/Search'
 import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
 import CloseIcon from '@mui/icons-material/Close'
+import PersonOutlineIcon from '@mui/icons-material/PersonOutline'
+import CheckCircleIcon from '@mui/icons-material/CheckCircle'
+import StarIcon from '@mui/icons-material/Star'
 
-import { useAdminUsers, useUpdateUserRole, useUpdateUserStatus } from '../hooks/useAdmin'
+import { useAdminUsers, useUpdateUserRole, useUpdateUserStatus, useUserDetail } from '../hooks/useAdmin'
 import type { AdminUserDto } from '../types/admin.types'
 import type { AccountType } from '../../auth/types/auth.types'
 
 const roleColorMap: Record<string, string> = {
-  Admin: '#F27F9A',
-  Operator: '#E6A56B',
-  Professional: 'var(--accent-brand)',
-  Customer: '#55C7D9',
+  Admin: '#fb7185',
+  Operator: '#fb923c',
+  Professional: '#8B5CF6',
+  Customer: '#38bdf8',
 }
 
 export function AdminUsersPage() {
@@ -51,6 +55,10 @@ export function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUserDto | null>(null)
   const [targetRole, setTargetRole] = useState<AccountType>('Customer')
   const [openRoleDialog, setOpenRoleDialog] = useState(false)
+
+  // User Profile Detail Modal State
+  const [detailUserId, setDetailUserId] = useState<string | null>(null)
+  const { data: userProfileDetail, isLoading: isLoadingDetail } = useUserDetail(detailUserId || undefined)
 
   const { data, isLoading, refetch } = useAdminUsers({
     searchTerm: searchTerm || undefined,
@@ -67,6 +75,10 @@ export function AdminUsersPage() {
     setSelectedUser(user)
     setTargetRole(user.role)
     setOpenRoleDialog(true)
+  }
+
+  const handleOpenDetailModal = (userId: string) => {
+    setDetailUserId(userId)
   }
 
   const handleSaveRole = async () => {
@@ -179,11 +191,11 @@ export function AdminUsersPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+            <CircularProgress sx={{ color: '#8B5CF6' }} />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => ('var(--bg-panel)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
               <TableRow>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>MEMBER</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CONTACT</TableCell>
@@ -200,18 +212,21 @@ export function AdminUsersPage() {
                   <TableRow
                     key={u.id}
                     sx={{
-                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.02)' : 'rgba(0, 0, 0, 0.02)') },
+                      '&:hover': { bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--hover-overlay)' : 'var(--hover-overlay)') },
                       borderColor: 'divider',
                     }}
                   >
                     <TableCell>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                      <Box
+                        onClick={() => handleOpenDetailModal(u.id)}
+                        sx={{ display: 'flex', alignItems: 'center', gap: 1.5, cursor: 'pointer' }}
+                      >
                         <Avatar
                           sx={{
                             width: 38,
                             height: 38,
-                            bgcolor: `color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 12%, transparent)`,
-                            color: roleColorMap[u.role] || 'var(--accent-brand)',
+                            bgcolor: `${roleColorMap[u.role] || '#8B5CF6'}20`,
+                            color: roleColorMap[u.role] || '#8B5CF6',
                             fontWeight: 750,
                             fontSize: '0.88rem',
                           }}
@@ -219,7 +234,7 @@ export function AdminUsersPage() {
                           {u.fullName?.charAt(0) || 'U'}
                         </Avatar>
                         <Box>
-                          <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: 'text.primary' }}>
+                          <Typography sx={{ fontWeight: 700, fontSize: '0.9rem', color: 'text.primary', '&:hover': { color: '#8B5CF6' } }}>
                             {u.fullName}
                           </Typography>
                           <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
@@ -247,9 +262,9 @@ export function AdminUsersPage() {
                         sx={{
                           fontWeight: 750,
                           fontSize: '0.72rem',
-                          bgcolor: `color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 10%, transparent)`,
-                          color: roleColorMap[u.role] || 'var(--accent-brand)',
-                          border: `1px solid color-mix(in srgb, ${roleColorMap[u.role] || 'var(--accent-brand)'} 24%, transparent)`,
+                          bgcolor: `${roleColorMap[u.role] || '#8B5CF6'}18`,
+                          color: roleColorMap[u.role] || '#8B5CF6',
+                          border: `1px solid ${roleColorMap[u.role] || '#8B5CF6'}30`,
                         }}
                       />
                     </TableCell>
@@ -262,14 +277,14 @@ export function AdminUsersPage() {
                           size="small"
                           sx={{
                             '& .MuiSwitch-switchBase.Mui-checked': {
-                              color: 'var(--accent-brand)',
+                              color: '#8B5CF6',
                             },
                             '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': {
-                              backgroundColor: 'var(--accent-brand)',
+                              backgroundColor: '#8B5CF6',
                             },
                           }}
                         />
-                        <Typography sx={{ fontSize: '0.78rem', color: u.isActive ? 'var(--accent-brand)' : '#F27F9A', fontWeight: 600 }}>
+                        <Typography sx={{ fontSize: '0.78rem', color: u.isActive ? '#8B5CF6' : '#fb7185', fontWeight: 600 }}>
                           {u.isActive ? 'Active' : 'Disabled'}
                         </Typography>
                       </Box>
@@ -282,28 +297,45 @@ export function AdminUsersPage() {
                     </TableCell>
 
                     <TableCell align="right">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => handleOpenRoleDialog(u)}
-                        startIcon={<EditOutlinedIcon sx={{ fontSize: 15 }} />}
-                        sx={{
-                          borderColor: 'var(--border-strong)',
-                          color: 'var(--text-secondary)',
-                          textTransform: 'none',
-                          fontSize: '0.78rem',
-                          borderRadius: '8px',
-                          '&:hover': { borderColor: 'var(--accent-brand)', color: 'var(--accent-brand)' },
-                        }}
-                      >
-                        Change Role
-                      </Button>
+                      <Box sx={{ display: 'flex', justifyContent: 'flex-end', gap: 1 }}>
+                        <Button
+                          size="small"
+                          variant="text"
+                          onClick={() => handleOpenDetailModal(u.id)}
+                          startIcon={<PersonOutlineIcon sx={{ fontSize: 15 }} />}
+                          sx={{
+                            color: 'text.primary',
+                            textTransform: 'none',
+                            fontSize: '0.78rem',
+                            '&:hover': { color: '#38bdf8' },
+                          }}
+                        >
+                          Profile
+                        </Button>
+
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => handleOpenRoleDialog(u)}
+                          startIcon={<EditOutlinedIcon sx={{ fontSize: 15 }} />}
+                          sx={{
+                            borderColor: 'var(--border-control)',
+                            color: 'var(--text-secondary)',
+                            textTransform: 'none',
+                            fontSize: '0.78rem',
+                            borderRadius: '8px',
+                            '&:hover': { borderColor: '#8B5CF6', color: '#8B5CF6' },
+                          }}
+                        >
+                          Role
+                        </Button>
+                      </Box>
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: '#8491AA' }}>
+                  <TableCell colSpan={6} sx={{ textAlign: 'center', py: 6, color: 'var(--text-muted)' }}>
                     No users found matching current filters.
                   </TableCell>
                 </TableRow>
@@ -323,12 +355,222 @@ export function AdminUsersPage() {
             sx={{
               '& .MuiPaginationItem-root': {
                 color: 'var(--text-secondary)',
-                '&.Mui-selected': { bgcolor: 'var(--accent-brand)', color: 'var(--accent-brand-contrast)', fontWeight: 750 },
+                '&.Mui-selected': { bgcolor: '#8B5CF6', color: '#FFFFFF', fontWeight: 750 },
               },
             }}
           />
         </Box>
       )}
+
+      {/* User Profile Detail Modal */}
+      <Dialog
+        open={!!detailUserId}
+        onClose={() => setDetailUserId(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            borderRadius: '16px',
+            border: '1px solid',
+            borderColor: 'divider',
+            boxShadow: 'var(--card-shadow)',
+          },
+        }}
+      >
+        <DialogTitle sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', pb: 1 }}>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <PersonOutlineIcon sx={{ color: '#38bdf8' }} />
+            <Typography variant="h6" fontWeight={800}>
+              User Profile Overview
+            </Typography>
+          </Box>
+          <IconButton onClick={() => setDetailUserId(null)} size="small" sx={{ color: 'text.secondary' }}>
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
+
+        <DialogContent dividers sx={{ borderColor: 'divider' }}>
+          {isLoadingDetail ? (
+            <Box sx={{ py: 6, display: 'flex', justifyContent: 'center' }}>
+              <CircularProgress sx={{ color: '#38bdf8' }} />
+            </Box>
+          ) : userProfileDetail ? (
+            <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
+              {/* Header Info */}
+              <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+                <Avatar
+                  src={userProfileDetail.avatarUrl}
+                  sx={{
+                    width: 64,
+                    height: 64,
+                    bgcolor: '#38bdf8',
+                    color: '#0f172a',
+                    fontWeight: 800,
+                    fontSize: '1.5rem',
+                  }}
+                >
+                  {userProfileDetail.fullName?.charAt(0) || 'U'}
+                </Avatar>
+
+                <Box>
+                  <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', lineHeight: 1.2 }}>
+                    {userProfileDetail.fullName}
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', mt: 0.3 }}>
+                    {userProfileDetail.email}
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, mt: 0.8 }}>
+                    <Chip
+                      label={String(userProfileDetail.accountType)}
+                      size="small"
+                      sx={{
+                        bgcolor: `${roleColorMap[userProfileDetail.accountType] || '#38bdf8'}18`,
+                        color: roleColorMap[userProfileDetail.accountType] || '#38bdf8',
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
+                      }}
+                    />
+                    <Chip
+                      label={userProfileDetail.isActive ? 'Active' : 'Disabled'}
+                      size="small"
+                      sx={{
+                        bgcolor: userProfileDetail.isActive ? 'rgba(139, 92, 246, 0.12)' : 'rgba(251, 113, 133, 0.12)',
+                        color: userProfileDetail.isActive ? '#8B5CF6' : '#fb7185',
+                        fontWeight: 700,
+                        fontSize: '0.72rem',
+                      }}
+                    />
+                    {userProfileDetail.isEmailVerified && (
+                      <Chip
+                        icon={<CheckCircleIcon sx={{ fontSize: '13px !important', color: '#8B5CF6' }} />}
+                        label="Verified Email"
+                        size="small"
+                        sx={{
+                          bgcolor: 'rgba(139, 92, 246, 0.12)',
+                          color: '#8B5CF6',
+                          fontWeight: 700,
+                          fontSize: '0.72rem',
+                        }}
+                      />
+                    )}
+                  </Box>
+                </Box>
+              </Box>
+
+              <Divider sx={{ borderColor: 'divider' }} />
+
+              {/* Personal Info Grid */}
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: '1fr 1fr',
+                  gap: 2,
+                  bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--bg-panel)'),
+                  p: 2,
+                  borderRadius: '12px',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                }}
+              >
+                <Box>
+                  <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>
+                    Phone Number
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.86rem', color: 'text.primary', mt: 0.3 }}>
+                    {userProfileDetail.phoneNumber || 'Not provided'}
+                  </Typography>
+                </Box>
+
+                <Box>
+                  <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>
+                    Location
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.86rem', color: 'text.primary', mt: 0.3 }}>
+                    {userProfileDetail.location || 'Not provided'}
+                  </Typography>
+                </Box>
+
+                <Box>
+                  <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>
+                    Member Since
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.86rem', color: 'text.primary', mt: 0.3 }}>
+                    {new Date(userProfileDetail.createdAt).toLocaleDateString()}
+                  </Typography>
+                </Box>
+
+                <Box>
+                  <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase' }}>
+                    User ID
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary', fontFamily: 'monospace', mt: 0.3 }}>
+                    {userProfileDetail.userId}
+                  </Typography>
+                </Box>
+              </Box>
+
+              {/* Bio */}
+              {userProfileDetail.bio && (
+                <Box>
+                  <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', fontWeight: 700, textTransform: 'uppercase', mb: 0.5 }}>
+                    Biography
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.45 }}>
+                    {userProfileDetail.bio}
+                  </Typography>
+                </Box>
+              )}
+
+              {/* Professional Profile Section if applicable */}
+              {userProfileDetail.professionalProfile && (
+                <Box sx={{ p: 2, bgcolor: 'background.default', borderRadius: '12px', border: '1px solid', borderColor: 'divider' }}>
+                  <Typography sx={{ fontSize: '0.78rem', color: '#8B5CF6', fontWeight: 800, textTransform: 'uppercase', mb: 1 }}>
+                    Professional Profile
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 2, flexWrap: 'wrap', mb: 1.5 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
+                      <StarIcon sx={{ color: '#facc15', fontSize: 16 }} />
+                      <Typography sx={{ fontSize: '0.84rem', fontWeight: 700, color: 'text.primary' }}>
+                        {userProfileDetail.professionalProfile.averageRating.toFixed(1)} ({userProfileDetail.professionalProfile.totalReviews} reviews)
+                      </Typography>
+                    </Box>
+                    <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+                      Completed Jobs: <strong>{userProfileDetail.professionalProfile.completedJobs}</strong>
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
+                      Experience: <strong>{userProfileDetail.professionalProfile.experienceYears} Years</strong>
+                    </Typography>
+                  </Box>
+
+                  {userProfileDetail.professionalProfile.skills && userProfileDetail.professionalProfile.skills.length > 0 && (
+                    <Box sx={{ display: 'flex', gap: 0.8, flexWrap: 'wrap' }}>
+                      {userProfileDetail.professionalProfile.skills.map(s => (
+                        <Chip
+                          key={s.skillId}
+                          label={`${s.skillName} (${s.yearsOfExperience}y)`}
+                          size="small"
+                          sx={{ fontSize: '0.72rem', bgcolor: 'rgba(139, 92, 246, 0.1)', color: '#8B5CF6' }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+              )}
+            </Box>
+          ) : (
+            <Typography sx={{ py: 3, textAlign: 'center', color: 'text.secondary' }}>
+              Unable to load user profile details.
+            </Typography>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button onClick={() => setDetailUserId(null)} sx={{ color: 'text.secondary' }}>
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Change Role Dialog */}
       <Dialog
@@ -383,10 +625,10 @@ export function AdminUsersPage() {
             variant="contained"
             disabled={updateRoleMutation.isPending}
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             {updateRoleMutation.isPending ? <CircularProgress size={18} color="inherit" /> : 'Confirm Role'}
@@ -396,3 +638,4 @@ export function AdminUsersPage() {
     </Box>
   )
 }
+

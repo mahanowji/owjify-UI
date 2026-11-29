@@ -5,6 +5,7 @@ import {
   CircularProgress,
   Dialog,
   DialogContent,
+  Checkbox,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -33,48 +34,16 @@ import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 
 function OwjifyLogo() {
   return (
-    <svg
+    <img
+      src="/logo.png"
+      alt="OWJIFY logo"
       width="44"
       height="44"
-      viewBox="0 0 48 56"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="OWJIFY logo"
-      role="img"
       style={{
-        filter: 'drop-shadow(0px 4px 16px rgba(155, 140, 255, 0.3))',
-        marginTop: '-6px',
+        objectFit: 'contain',
+        display: 'block',
       }}
-    >
-      <g transform="translate(0, 6)">
-        <path
-          d="M24 4L44 20L24 44L4 20L24 4Z"
-          fill="url(#owjify-gradient)"
-        />
-        <path
-          d="M24 10L36 20L24 36L12 20L24 10Z"
-          fill="var(--bg-app)"
-        />
-        <path
-          d="M24 16L29 20L24 28L19 20L24 16Z"
-          fill="var(--accent-brand)"
-        />
-      </g>
-
-      <defs>
-        <linearGradient
-          id="owjify-gradient"
-          x1="4"
-          y1="4"
-          x2="44"
-          y2="44"
-          gradientUnits="userSpaceOnUse"
-        >
-          <stop stopColor="var(--accent-brand)" />
-          <stop offset="1" stopColor="var(--accent-brand-hover)" />
-        </linearGradient>
-      </defs>
-    </svg>
+    />
   )
 }
 
@@ -113,6 +82,7 @@ export function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
+  const [rememberMe, setRememberMe] = useState(localStorage.getItem('owjify_remember_preference') === 'true')
 
   const [form, setForm] = useState<RegisterRequest>({
     fullName: '',
@@ -157,6 +127,7 @@ export function RegisterPage() {
       onSuccess: () => {
     
         localStorage.setItem('pendingVerificationEmail', form.email)
+        localStorage.setItem('owjify_remember_preference', String(rememberMe))
 
         navigate('/verify-email', {
           state: { email: form.email },
@@ -229,6 +200,7 @@ export function RegisterPage() {
         </div>
 
         <div className="brand-footer">
+          <span>CONNECT. COLLABORATE. GROW.</span>
           <span>© OWJIFY 2026</span>
         </div>
 
@@ -395,6 +367,12 @@ export function RegisterPage() {
 
             </FormControl>
 
+            <FormControlLabel
+              control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} sx={{ color: '#737FA8', '&.Mui-checked': { color: '#8B5CF6' } }} />}
+              label={<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>Remember me on this browser</Typography>}
+              sx={{ mt: -1 }}
+            />
+
             <Button
               type="submit"
               variant="contained"
@@ -431,6 +409,10 @@ export function RegisterPage() {
 
         </div>
 
+        <div className="form-corner-note">
+          A BETTER WAY TO FIND YOUR PEOPLE.
+        </div>
+
       </section>
 
       {/* 🌟 پاپ‌آپ نمایش خطا (Modal) */}
@@ -441,9 +423,9 @@ export function RegisterPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-surface)',
+            backgroundColor: '#101936',
             backgroundImage: 'none',
-            border: '1px solid rgba(155, 140, 255, 0.2)',
+            border: '1px solid rgba(139, 92, 246, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -494,13 +476,13 @@ export function RegisterPage() {
             variant="contained"
             fullWidth
             sx={{
-              backgroundColor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              backgroundColor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 600,
               textTransform: 'none',
               borderRadius: '8px',
               '&:hover': {
-                backgroundColor: 'var(--accent-brand)',
+                backgroundColor: '#7C3AED',
               }
             }}
           >

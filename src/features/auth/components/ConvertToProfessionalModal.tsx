@@ -93,12 +93,12 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <WorkspacePremiumOutlinedIcon sx={{ color: 'var(--accent-brand)' }} />
+          <WorkspacePremiumOutlinedIcon sx={{ color: '#8B5CF6' }} />
           <Typography variant="h6" fontWeight={750}>
             Become an OWJIFY Professional
           </Typography>
         </Box>
-        <IconButton onClick={handleReset} size="small" sx={{ color: 'var(--text-secondary)' }}>
+        <IconButton onClick={handleReset} size="small" sx={{ color: '#899287' }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -106,22 +106,22 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
       <DialogContent sx={{ pt: 1 }}>
         {success ? (
           <Box sx={{ py: 4, textAlign: 'center' }}>
-            <CheckCircleOutlineIcon sx={{ fontSize: 56, color: 'var(--accent-brand)', mb: 1.5 }} />
-            <Typography variant="h5" sx={{ color: 'var(--accent-brand)', fontWeight: 700 }}>
+            <CheckCircleOutlineIcon sx={{ fontSize: 56, color: '#8B5CF6', mb: 1.5 }} />
+            <Typography variant="h5" sx={{ color: '#8B5CF6', fontWeight: 700 }}>
               Welcome as a Professional!
             </Typography>
-            <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.95rem', mt: 1 }}>
+            <Typography sx={{ color: '#899287', fontSize: '0.95rem', mt: 1 }}>
               Your account has been converted to a Professional profile. You can now publish service advertisements and receive client inquiries.
             </Typography>
           </Box>
         ) : (
           <Box component="form" onSubmit={handleSubmit} sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 1 }}>
-            <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>
+            <Typography sx={{ color: '#899287', fontSize: '0.88rem' }}>
               Transition your customer account to offer your expertise, publish service advertisements, and work with clients across the globe.
             </Typography>
 
             {errorMsg && (
-              <Box sx={{ p: 1.5, borderRadius: '8px', bgcolor: 'rgba(251, 113, 133, 0.1)', color: '#F27F9A', fontSize: '0.85rem' }}>
+              <Box sx={{ p: 1.5, borderRadius: '8px', bgcolor: 'rgba(251, 113, 133, 0.1)', color: '#fb7185', fontSize: '0.85rem' }}>
                 {errorMsg}
               </Box>
             )}
@@ -193,10 +193,10 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
               sx={{
                 mt: 1,
                 minHeight: 48,
-                bgcolor: 'var(--accent-brand)',
-                color: 'var(--accent-brand-contrast)',
+                bgcolor: '#8B5CF6',
+                color: '#FFFFFF',
                 fontWeight: 750,
-                '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+                '&:hover': { bgcolor: '#A78BFA' },
               }}
             >
               {convertMutation.isPending ? <CircularProgress size={20} color="inherit" /> : 'Convert Account to Professional'}

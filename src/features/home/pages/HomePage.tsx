@@ -28,27 +28,16 @@ import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 
 function OwjifyLogo() {
   return (
-    <svg
+    <img
+      src="/logo.png"
+      alt="OWJIFY logo"
       width="44"
       height="44"
-      viewBox="0 0 48 56"
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-label="OWJIFY logo"
-      role="img"
-    >
-      <g transform="translate(0, 6)">
-        <path d="M24 4L44 20L24 44L4 20L24 4Z" fill="url(#owjify-gradient)" />
-        <path d="M24 10L36 20L24 36L12 20L24 10Z" fill="var(--bg-app)" />
-        <path d="M24 16L29 20L24 28L19 20L24 16Z" fill="var(--accent-brand)" />
-      </g>
-      <defs>
-        <linearGradient id="owjify-gradient" x1="4" y1="4" x2="44" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="var(--accent-brand)" />
-          <stop offset="1" stopColor="var(--accent-brand-hover)" />
-        </linearGradient>
-      </defs>
-    </svg>
+      style={{
+        objectFit: 'contain',
+        display: 'block',
+      }}
+    />
   )
 }
 
@@ -65,10 +54,10 @@ export function HomePage() {
   }
 
   return (
-    <Box className="home-page-shell" sx={{ minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary', py: { xs: 3, md: 5 }, transition: 'none' }}>
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary', py: 6, transition: 'background-color 0.2s ease, color 0.2s ease' }}>
       <Container maxWidth="lg">
         {/* Navigation / Header */}
-        <Box className="home-topbar" sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: { xs: 6, md: 9 }, pb: 2.5, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 8, pb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
             <OwjifyLogo />
             <Typography variant="h5" sx={{ fontWeight: 900, letterSpacing: '0.1em', color: 'text.primary' }}>
@@ -92,7 +81,7 @@ export function HomePage() {
                       color: 'primary.contrastText',
                       fontWeight: 750,
                       borderRadius: '10px',
-                      '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+                      '&:hover': { bgcolor: '#A78BFA' },
                     }}
                   >
                     Admin Control Center
@@ -105,9 +94,9 @@ export function HomePage() {
                   startIcon={<LogoutOutlinedIcon />}
                   sx={{
                     borderColor: 'divider',
-                    color: '#F27F9A',
+                    color: '#fb7185',
                     borderRadius: '10px',
-                    '&:hover': { borderColor: '#F27F9A', bgcolor: 'rgba(251, 113, 133, 0.08)' },
+                    '&:hover': { borderColor: '#fb7185', bgcolor: 'rgba(251, 113, 133, 0.08)' },
                   }}
                 >
                   Sign Out
@@ -139,7 +128,7 @@ export function HomePage() {
                     color: 'primary.contrastText',
                     fontWeight: 750,
                     borderRadius: '10px',
-                    '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+                    '&:hover': { bgcolor: '#A78BFA' },
                   }}
                 >
                   Create Account
@@ -150,15 +139,15 @@ export function HomePage() {
         </Box>
 
         {/* Hero Section */}
-        <Box className="home-hero" sx={{ textAlign: 'center', maxWidth: 820, mx: 'auto', mb: 9, px: 2 }}>
+        <Box sx={{ textAlign: 'center', maxWidth: 720, mx: 'auto', mb: 8 }}>
           <Chip
-            icon={<VerifiedUserOutlinedIcon style={{ color: 'var(--accent-brand)', fontSize: 16 }} />}
-            label="YOUR SKILLS. THEIR NEXT GREAT FIND."
+            icon={<VerifiedUserOutlinedIcon style={{ color: '#8B5CF6', fontSize: 16 }} />}
+            label="OWJIFY UNIFIED PLATFORM & ADMIN SUITE"
             sx={{
-              bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.1)' : 'rgba(98, 87, 217, 0.1)'),
+              bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.1)' : 'rgba(109, 40, 217, 0.1)'),
               color: 'primary.main',
               border: '1px solid',
-              borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.25)'),
+              borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.25)' : 'rgba(109, 40, 217, 0.25)'),
               fontWeight: 750,
               fontSize: '0.75rem',
               mb: 3,
@@ -166,12 +155,12 @@ export function HomePage() {
           />
 
           <Typography variant="h2" sx={{ fontWeight: 850, letterSpacing: '-0.04em', lineHeight: 1.15, mb: 2, color: 'text.primary' }}>
-            Find the right expert. <br />
-            <span className="home-hero-accent" style={{ color: 'var(--accent-brand)' }}>Make great things happen.</span>
+            Next-Generation Marketplace <br />
+            <span style={{ color: '#8B5CF6' }}>for Verified Professionals.</span>
           </Typography>
 
           <Typography sx={{ color: 'text.secondary', fontSize: '1.1rem', maxWidth: 650, mx: 'auto', lineHeight: 1.7, mb: 4 }}>
-            Discover talented professionals, explore the services they offer, and connect directly with the right person to get your work done with confidence.
+            Seamlessly connect clients with top-tier specialists, negotiate bespoke service offerings, and manage marketplace governance with administrative precision.
           </Typography>
 
           {isAuthenticated ? (
@@ -196,10 +185,10 @@ export function HomePage() {
                 <Chip
                   label={role}
                   sx={{
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.12)' : 'rgba(98, 87, 217, 0.12)'),
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.12)' : 'rgba(109, 40, 217, 0.12)'),
                     color: 'primary.main',
                     border: '1px solid',
-                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.25)'),
+                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.25)' : 'rgba(109, 40, 217, 0.25)'),
                     fontWeight: 750,
                   }}
                 />
@@ -255,7 +244,7 @@ export function HomePage() {
                   px: 4,
                   py: 1.5,
                   borderRadius: '12px',
-                  '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+                  '&:hover': { bgcolor: '#A78BFA' },
                 }}
               >
                 Join Marketplace
@@ -290,12 +279,12 @@ export function HomePage() {
           <Box>
             <Card sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '16px', height: '100%', boxShadow: 'var(--card-shadow)' }}>
               <CardContent sx={{ p: 3.5 }}>
-                <CheckCircleOutlineIcon sx={{ color: 'var(--accent-brand)', fontSize: 32, mb: 1.5 }} />
+                <CheckCircleOutlineIcon sx={{ color: '#8B5CF6', fontSize: 32, mb: 1.5 }} />
                 <Typography variant="h6" fontWeight={750} gutterBottom color="text.primary">
-                  Find trusted professionals
+                  Full Identity Suite
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                  Explore professional profiles, review their skills and experience, and find the specialist whose expertise matches what you need.
+                  JWT Bearer authentication, silent automatic refresh token rotation, email confirmation, secure password reset, and session termination.
                 </Typography>
               </CardContent>
             </Card>
@@ -304,12 +293,12 @@ export function HomePage() {
           <Box>
             <Card sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '16px', height: '100%', boxShadow: 'var(--card-shadow)' }}>
               <CardContent sx={{ p: 3.5 }}>
-                <AdminPanelSettingsOutlinedIcon sx={{ color: '#55C7D9', fontSize: 32, mb: 1.5 }} />
+                <AdminPanelSettingsOutlinedIcon sx={{ color: '#38bdf8', fontSize: 32, mb: 1.5 }} />
                 <Typography variant="h6" fontWeight={750} gutterBottom color="text.primary">
-                  Showcase your expertise
+                  Administrator Control Center
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                  Create your professional presence, highlight your skills, describe your services, and make it easier for customers to discover your work.
+                  Role management, account freeze/activate toggles, verification document reviews, category & skill taxonomy management, and full audit logs.
                 </Typography>
               </CardContent>
             </Card>
@@ -318,12 +307,12 @@ export function HomePage() {
           <Box>
             <Card sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '16px', height: '100%', boxShadow: 'var(--card-shadow)' }}>
               <CardContent sx={{ p: 3.5 }}>
-                <WorkspacePremiumOutlinedIcon sx={{ color: '#E7B96B', fontSize: 32, mb: 1.5 }} />
+                <WorkspacePremiumOutlinedIcon sx={{ color: '#facc15', fontSize: 32, mb: 1.5 }} />
                 <Typography variant="h6" fontWeight={750} gutterBottom color="text.primary">
-                  Connect with confidence
+                  Role Conversion Engine
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', lineHeight: 1.6 }}>
-                  Bring customers and skilled professionals together in one place, with clear profiles and a direct path to start a conversation.
+                  Customers can transition to verified service professionals with custom headlines, experience records, hourly pricing, and skill specializations.
                 </Typography>
               </CardContent>
             </Card>

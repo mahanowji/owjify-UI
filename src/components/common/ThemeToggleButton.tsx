@@ -6,9 +6,10 @@ import { useThemeMode } from '../../theme/ThemeContext'
 interface ThemeToggleButtonProps {
   size?: 'small' | 'medium'
   className?: string
+  tone?: 'default' | 'inverse'
 }
 
-export function ThemeToggleButton({ size = 'medium', className }: ThemeToggleButtonProps) {
+export function ThemeToggleButton({ size = 'medium', className, tone = 'default' }: ThemeToggleButtonProps) {
   const { mode, toggleTheme } = useThemeMode()
   const isDark = mode === 'dark'
 
@@ -20,14 +21,14 @@ export function ThemeToggleButton({ size = 'medium', className }: ThemeToggleBut
         className={className}
         aria-label="Toggle light or dark theme"
         sx={{
-          color: isDark ? 'var(--accent-brand)' : 'var(--accent-brand-hover)',
-          bgcolor: isDark ? 'rgba(155, 140, 255, 0.08)' : 'rgba(98, 87, 217, 0.1)',
+          color: tone === 'inverse' ? '#FFFFFF' : (isDark ? '#8B5CF6' : '#6D28D9'),
+          bgcolor: tone === 'inverse' ? 'rgba(255,255,255,0.12)' : (isDark ? 'rgba(139, 92, 246, 0.08)' : 'rgba(109, 40, 217, 0.1)'),
           border: '1px solid',
-          borderColor: isDark ? 'rgba(155, 140, 255, 0.2)' : 'rgba(98, 87, 217, 0.25)',
+          borderColor: tone === 'inverse' ? 'rgba(255,255,255,0.25)' : (isDark ? 'rgba(139, 92, 246, 0.2)' : 'rgba(109, 40, 217, 0.25)'),
           borderRadius: '10px',
-          transition: 'none',
+          transition: 'all 0.2s ease',
           '&:hover': {
-            bgcolor: isDark ? 'rgba(155, 140, 255, 0.16)' : 'rgba(98, 87, 217, 0.18)',
+            bgcolor: tone === 'inverse' ? 'rgba(255,255,255,0.2)' : (isDark ? 'rgba(139, 92, 246, 0.16)' : 'rgba(109, 40, 217, 0.18)'),
             transform: 'scale(1.05)',
           },
         }}

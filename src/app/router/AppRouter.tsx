@@ -15,6 +15,9 @@ import { AdminVerificationsPage } from '../../features/admin/pages/AdminVerifica
 import { AdminCategoriesPage } from '../../features/admin/pages/AdminCategoriesPage'
 import { AdminAuditLogsPage } from '../../features/admin/pages/AdminAuditLogsPage'
 import { AdminSettingsPage } from '../../features/admin/pages/AdminSettingsPage'
+import { AdminReportsPage } from '../../features/admin/pages/AdminReportsPage'
+import { AdminSupportPage } from '../../features/admin/pages/AdminSupportPage'
+import { AdminProfilePage } from '../../features/admin/pages/AdminProfilePage'
 
 export function AppRouter() {
   return (
@@ -34,9 +37,12 @@ export function AppRouter() {
             <Route index element={<AdminDashboardPage />} />
             <Route path="users" element={<AdminUsersPage />} />
             <Route path="verifications" element={<AdminVerificationsPage />} />
+            <Route path="reports" element={<AdminReportsPage />} />
+            <Route path="support" element={<AdminSupportPage />} />
             <Route path="categories" element={<AdminCategoriesPage />} />
             <Route path="audit-logs" element={<AdminAuditLogsPage />} />
             <Route path="settings" element={<AdminSettingsPage />} />
+            <Route path="profile" element={<AdminProfilePage />} />
           </Route>
         </Route>
 

@@ -78,11 +78,11 @@ export function AdminSettingsPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: 'var(--accent-brand)' }} />
+            <CircularProgress sx={{ color: '#8B5CF6' }} />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => ('var(--bg-panel)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
               <TableRow>
                 <TableCell sx={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: '0.8rem' }}>SETTING KEY</TableCell>
                 <TableCell sx={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: '0.8rem' }}>CURRENT VALUE</TableCell>
@@ -98,11 +98,11 @@ export function AdminSettingsPage() {
                   <TableRow
                     key={setting.id || setting.key}
                     sx={{
-                      '&:hover': { bgcolor: 'rgba(255, 255, 255, 0.02)' },
-                      borderColor: 'var(--bg-surface)',
+                      '&:hover': { bgcolor: 'var(--hover-overlay)' },
+                      borderColor: 'var(--border-app)',
                     }}
                   >
-                    <TableCell sx={{ color: 'var(--accent-brand)', fontWeight: 750, fontSize: '0.88rem', fontFamily: 'monospace' }}>
+                    <TableCell sx={{ color: '#8B5CF6', fontWeight: 750, fontSize: '0.88rem', fontFamily: 'monospace' }}>
                       {setting.key}
                     </TableCell>
 
@@ -114,7 +114,7 @@ export function AdminSettingsPage() {
                       {setting.description || '—'}
                     </TableCell>
 
-                    <TableCell sx={{ color: '#8491AA', fontSize: '0.8rem' }}>
+                    <TableCell sx={{ color: 'var(--text-muted)', fontSize: '0.8rem' }}>
                       {new Date(setting.updatedAt).toLocaleDateString()}
                     </TableCell>
 
@@ -125,12 +125,12 @@ export function AdminSettingsPage() {
                         onClick={() => handleOpenEdit(setting)}
                         startIcon={<EditOutlinedIcon sx={{ fontSize: 14 }} />}
                         sx={{
-                          borderColor: 'var(--border-strong)',
+                          borderColor: 'var(--border-control)',
                           color: 'var(--text-secondary)',
                           textTransform: 'none',
                           fontSize: '0.78rem',
                           borderRadius: '8px',
-                          '&:hover': { borderColor: 'var(--accent-brand)', color: 'var(--accent-brand)' },
+                          '&:hover': { borderColor: '#8B5CF6', color: '#8B5CF6' },
                         }}
                       >
                         Edit
@@ -140,7 +140,7 @@ export function AdminSettingsPage() {
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} sx={{ textAlign: 'center', py: 6, color: '#8491AA' }}>
+                  <TableCell colSpan={5} sx={{ textAlign: 'center', py: 6, color: 'var(--text-muted)' }}>
                     No platform settings configured.
                   </TableCell>
                 </TableRow>
@@ -158,8 +158,8 @@ export function AdminSettingsPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-panel)',
-            border: '1px solid var(--border-strong)',
+            backgroundColor: 'var(--bg-surface)',
+            border: '1px solid var(--border-control)',
             borderRadius: '16px',
             color: 'var(--text-primary)',
           },
@@ -175,7 +175,7 @@ export function AdminSettingsPage() {
         </DialogTitle>
 
         <DialogContent sx={{ pt: 2, display: 'flex', flexDirection: 'column', gap: 2 }}>
-          <Typography sx={{ color: 'var(--accent-brand)', fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 700 }}>
+          <Typography sx={{ color: '#8B5CF6', fontFamily: 'monospace', fontSize: '0.9rem', fontWeight: 700 }}>
             {selectedSetting?.key}
           </Typography>
 
@@ -206,10 +206,10 @@ export function AdminSettingsPage() {
             variant="contained"
             disabled={updateMutation.isPending}
             sx={{
-              bgcolor: 'var(--accent-brand)',
-              color: 'var(--accent-brand-contrast)',
+              bgcolor: '#8B5CF6',
+              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: 'var(--accent-brand-hover)' },
+              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             {updateMutation.isPending ? <CircularProgress size={18} color="inherit" /> : 'Save Setting'}

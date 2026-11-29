@@ -88,7 +88,8 @@ export function useReviewVerification() {
 }
 
 export function useAdminAuditLogs(params?: {
-  userEmail?: string
+  userId?: string
+  entityName?: string
   pageNumber?: number
   pageSize?: number
 }) {
@@ -194,3 +195,174 @@ export function useDeleteSkill() {
     },
   })
 }
+
+// -------------------------------------------------------------
+// Report Moderation Hooks
+// -------------------------------------------------------------
+
+export function useAdminReports(params?: import('../types/admin.types').ReportFilterParams) {
+  return useQuery({
+    queryKey: ['adminReports', params],
+    queryFn: async () => {
+      const res = await adminApi.getReports(params)
+      return res.data?.data || res.data
+    },
+  })
+}
+
+export function useReportDetail(id?: string) {
+  return useQuery({
+    queryKey: ['adminReportDetail', id],
+    queryFn: async () => {
+      if (!id) return null
+      const res = await adminApi.getReportById(id)
+      return res.data?.data || res.data
+    },
+    enabled: !!id,
+  })
+}
+
+export function useUpdateReportStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: string
+      request: import('../types/admin.types').UpdateReportStatusRequest
+    }) => adminApi.updateReportStatus(id, request),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminReports'] })
+      queryClient.invalidateQueries({ queryKey: ['adminReportDetail'] })
+      queryClient.invalidateQueries({ queryKey: ['adminDashboard'] })
+    },
+  })
+}
+
+// -------------------------------------------------------------
+// Support Ticket Hooks
+// -------------------------------------------------------------
+
+export function useAdminTickets(params?: import('../types/admin.types').TicketFilterParams) {
+  return useQuery({
+    queryKey: ['adminTickets', params],
+    queryFn: async () => {
+      const res = await adminApi.getTickets(params)
+      return res.data?.data || res.data
+    },
+  })
+}
+
+export function useTicketDetail(id?: string) {
+  return useQuery({
+    queryKey: ['adminTicketDetail', id],
+    queryFn: async () => {
+      if (!id) return null
+      const res = await adminApi.getTicketById(id)
+      return res.data?.data || res.data
+    },
+    enabled: !!id,
+    refetchInterval: 10000,
+  })
+}
+
+export function useAddTicketMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: string
+      request: import('../types/admin.types').AddTicketMessageRequest
+    }) => adminApi.addTicketMessage(id, request),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['adminTicketDetail', variables.id] })
+      queryClient.invalidateQueries({ queryKey: ['adminTickets'] })
+    },
+  })
+}
+
+export function useUpdateTicketStatus() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: string
+      request: import('../types/admin.types').UpdateTicketStatusRequest
+    }) => adminApi.updateTicketStatus(id, request),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['adminTicketDetail', variables.id] })
+      queryClient.invalidateQueries({ queryKey: ['adminTickets'] })
+      queryClient.invalidateQueries({ queryKey: ['adminDashboard'] })
+    },
+  })
+}
+
+export function useAssignTicket() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      id,
+      request,
+    }: {
+      id: string
+      request: import('../types/admin.types').AssignTicketRequest
+    }) => adminApi.assignTicket(id, request),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['adminTicketDetail', variables.id] })
+      queryClient.invalidateQueries({ queryKey: ['adminTickets'] })
+    },
+  })
+}
+
+// -------------------------------------------------------------
+// Admin & User Profile Hooks
+// -------------------------------------------------------------
+
+export function useAdminProfile() {
+  return useQuery({
+    queryKey: ['adminProfileMe'],
+    queryFn: async () => {
+      const res = await adminApi.getMyProfile()
+      return res.data?.data || res.data
+    },
+  })
+}
+
+export function useUpdateAdminProfile() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: import('../types/admin.types').UpdateProfileRequest) =>
+      adminApi.updateMyProfile(request),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminProfileMe'] })
+    },
+  })
+}
+
+export function useUpdateAvatar() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (avatarUrl: string) => adminApi.updateAvatar(avatarUrl),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['adminProfileMe'] })
+    },
+  })
+}
+
+export function useUserDetail(userId?: string) {
+  return useQuery({
+    queryKey: ['adminUserDetail', userId],
+    queryFn: async () => {
+      if (!userId) return null
+      const res = await adminApi.getUserProfile(userId)
+      return res.data?.data || res.data
+    },
+    enabled: !!userId,
+  })
+}
+
