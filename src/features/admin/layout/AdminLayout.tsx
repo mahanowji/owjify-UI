@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import {
   AppBar,
@@ -84,7 +85,8 @@ export function AdminLayout() {
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        bgcolor: theme => (theme.palette.mode === 'dark' ? '#0D1528' : '#ffffff'),
+        bgcolor: theme =>
+          theme.palette.mode === 'dark' ? '#0D1528' : '#ffffff',
         borderRight: '1px solid',
         borderColor: 'divider',
         overflow: 'hidden',
@@ -118,21 +120,6 @@ export function AdminLayout() {
             >
               OWJIFY
             </Typography>
-
-            {/* <Chip
-              label="ADMIN CONSOLE"
-              size="small"
-              sx={{
-                mt: 0.5,
-                height: 18,
-                fontSize: '0.62rem',
-                fontWeight: 800,
-                bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.12)' : 'rgba(98, 87, 217, 0.12)'),
-                color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
-                border: '1px solid',
-                borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.25)'),
-              }}
-            /> */}
           </Box>
         )}
       </Box>
@@ -160,21 +147,37 @@ export function AdminLayout() {
                   justifyContent: compact ? 'center' : 'flex-start',
                   color: 'text.secondary',
                   transition: 'all 0.2s ease',
+
                   '&:hover': {
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.06)' : 'rgba(98, 87, 217, 0.08)'),
+                    bgcolor: theme =>
+                      theme.palette.mode === 'dark'
+                        ? 'rgba(155, 140, 255, 0.06)'
+                        : 'rgba(98, 87, 217, 0.08)',
                     color: 'text.primary',
+
                     '& .MuiListItemIcon-root': {
-                      color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
+                      color: theme =>
+                        theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8',
                     },
                   },
+
                   '&.active': {
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.12)' : 'rgba(98, 87, 217, 0.14)'),
-                    color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
+                    bgcolor: theme =>
+                      theme.palette.mode === 'dark'
+                        ? 'rgba(155, 140, 255, 0.12)'
+                        : 'rgba(98, 87, 217, 0.14)',
+                    color: theme =>
+                      theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8',
                     fontWeight: 700,
                     border: '1px solid',
-                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.25)' : 'rgba(98, 87, 217, 0.3)'),
+                    borderColor: theme =>
+                      theme.palette.mode === 'dark'
+                        ? 'rgba(155, 140, 255, 0.25)'
+                        : 'rgba(98, 87, 217, 0.3)',
+
                     '& .MuiListItemIcon-root': {
-                      color: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8'),
+                      color: theme =>
+                        theme.palette.mode === 'dark' ? '#9B8CFF' : '#5146B8',
                     },
                   },
                 }}
@@ -210,12 +213,13 @@ export function AdminLayout() {
       <Box
         sx={{
           p: compact ? 1.5 : 2,
-          bgcolor: theme => (theme.palette.mode === 'dark' ? '#0D1528' : '#F4F6FC'),
+          bgcolor: theme =>
+            theme.palette.mode === 'dark' ? '#0D1528' : '#F4F6FC',
           transition: 'background-color 0.2s ease',
         }}
       >
         <Tooltip
-          title={compact ? (user?.fullName || 'Administrator') : ''}
+          title={compact ? user?.fullName || 'Administrator' : ''}
           placement="right"
         >
           <Box
@@ -232,8 +236,10 @@ export function AdminLayout() {
               sx={{
                 width: 38,
                 height: 38,
-                bgcolor: theme => (theme.palette.mode === 'dark' ? '#9B8CFF' : '#6257D9'),
-                color: theme => (theme.palette.mode === 'dark' ? '#17152B' : '#ffffff'),
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark' ? '#9B8CFF' : '#6257D9',
+                color: theme =>
+                  theme.palette.mode === 'dark' ? '#17152B' : '#ffffff',
                 fontWeight: 800,
                 fontSize: '0.9rem',
                 flexShrink: 0,
@@ -289,11 +295,13 @@ export function AdminLayout() {
                 borderRadius: '8px',
                 border: '1px solid',
                 borderColor: 'divider',
-                bgcolor: theme => (theme.palette.mode === 'dark' ? '#172238' : '#ffffff'),
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark' ? '#172238' : '#ffffff',
                 color: 'text.secondary',
                 py: 0.8,
                 minWidth: 0,
                 justifyContent: 'center',
+
                 '&:hover': {
                   color: 'primary.main',
                   borderColor: 'primary.main',
@@ -311,13 +319,15 @@ export function AdminLayout() {
                 borderRadius: '8px',
                 border: '1px solid',
                 borderColor: 'divider',
-                bgcolor: theme => (theme.palette.mode === 'dark' ? '#172238' : '#ffffff'),
+                bgcolor: theme =>
+                  theme.palette.mode === 'dark' ? '#172238' : '#ffffff',
                 color: '#fb7185',
                 py: 0.8,
                 flex: compact ? 'none' : 1,
                 minWidth: 0,
                 justifyContent: 'center',
                 gap: 1,
+
                 '&:hover': {
                   bgcolor: 'rgba(251, 113, 133, 0.1)',
                   borderColor: '#fb7185',
@@ -341,7 +351,13 @@ export function AdminLayout() {
   const currentDrawerWidth = desktopOpen ? drawerWidth : collapsedWidth
 
   return (
-    <Box sx={{ display: 'flex', minHeight: '100vh', bgcolor: 'background.default' }}>
+    <Box
+      sx={{
+        display: 'flex',
+        minHeight: '100vh',
+        bgcolor: 'background.default',
+      }}
+    >
       <CssBaseline />
 
       {/* Top Bar */}
@@ -355,14 +371,23 @@ export function AdminLayout() {
           ml: {
             sm: `${currentDrawerWidth}px`,
           },
-          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(13, 21, 40, 0.88)' : 'rgba(255, 255, 255, 0.88)'),
+          bgcolor: theme =>
+            theme.palette.mode === 'dark'
+              ? 'rgba(13, 21, 40, 0.88)'
+              : 'rgba(255, 255, 255, 0.88)',
           backdropFilter: 'blur(12px)',
           borderBottom: '1px solid',
           borderColor: 'divider',
-          transition: 'width 0.25s ease, margin-left 0.25s ease, background-color 0.2s ease',
+          transition:
+            'width 0.25s ease, margin-left 0.25s ease, background-color 0.2s ease',
         }}
       >
-        <Toolbar sx={{ justifyContent: 'space-between', minHeight: 64 }}>
+        <Toolbar
+          sx={{
+            justifyContent: 'space-between',
+            minHeight: 64,
+          }}
+        >
           <Box sx={{ display: 'flex', alignItems: 'center' }}>
             {/* Mobile Toggle */}
             <IconButton
@@ -388,9 +413,13 @@ export function AdminLayout() {
                 mr: 2,
                 display: { xs: 'none', sm: 'inline-flex' },
                 color: 'text.secondary',
+
                 '&:hover': {
                   color: 'primary.main',
-                  bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(155, 140, 255, 0.08)' : 'rgba(98, 87, 217, 0.08)'),
+                  bgcolor: theme =>
+                    theme.palette.mode === 'dark'
+                      ? 'rgba(155, 140, 255, 0.08)'
+                      : 'rgba(98, 87, 217, 0.08)',
                 },
               }}
             >
@@ -411,29 +440,14 @@ export function AdminLayout() {
             </Typography>
           </Box>
 
-          <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-              <Box
-                sx={{
-                  width: 8,
-                  height: 8,
-                  borderRadius: '50%',
-                  bgcolor: '#9B8CFF',
-                  boxShadow: '0 0 8px #9B8CFF',
-                }}
-              />
-
-              <Typography
-                sx={{
-                  fontSize: '0.78rem',
-                  color: 'text.secondary',
-                  fontWeight: 600,
-                }}
-              >
-                Server Online
-              </Typography>
-            </Box>
-
+          {/* Right Side Actions */}
+          <Box
+            sx={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: 2,
+            }}
+          >
             <ThemeToggleButton size="small" />
           </Box>
         </Toolbar>
@@ -447,6 +461,7 @@ export function AdminLayout() {
         ModalProps={{ keepMounted: true }}
         sx={{
           display: { xs: 'block', sm: 'none' },
+
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: drawerWidth,
@@ -464,6 +479,7 @@ export function AdminLayout() {
           display: { xs: 'none', sm: 'block' },
           width: currentDrawerWidth,
           flexShrink: 0,
+
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: currentDrawerWidth,
