@@ -93,12 +93,12 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
     >
       <DialogTitle sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', pb: 1 }}>
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <WorkspacePremiumOutlinedIcon sx={{ color: '#8B5CF6' }} />
+          <WorkspacePremiumOutlinedIcon sx={{ color: 'primary.main' }} />
           <Typography variant="h6" fontWeight={750}>
             Become an OWJIFY Professional
           </Typography>
         </Box>
-        <IconButton onClick={handleReset} size="small" sx={{ color: '#899287' }}>
+        <IconButton onClick={handleReset} size="small" sx={{ color: 'text.secondary' }}>
           <CloseIcon fontSize="small" />
         </IconButton>
       </DialogTitle>
@@ -106,11 +106,11 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
       <DialogContent sx={{ pt: 1 }}>
         {success ? (
           <Box sx={{ py: 4, textAlign: 'center' }}>
-            <CheckCircleOutlineIcon sx={{ fontSize: 56, color: '#8B5CF6', mb: 1.5 }} />
-            <Typography variant="h5" sx={{ color: '#8B5CF6', fontWeight: 700 }}>
+            <CheckCircleOutlineIcon sx={{ fontSize: 56, color: 'primary.main', mb: 1.5 }} />
+            <Typography variant="h5" sx={{ color: 'primary.main', fontWeight: 700 }}>
               Welcome as a Professional!
             </Typography>
-            <Typography sx={{ color: '#899287', fontSize: '0.95rem', mt: 1 }}>
+            <Typography sx={{ color: 'text.secondary', fontSize: '0.95rem', mt: 1 }}>
               Your account has been converted to a Professional profile. You can now publish service advertisements and receive client inquiries.
             </Typography>
           </Box>
@@ -188,15 +188,13 @@ export function ConvertToProfessionalModal({ open, onClose }: ConvertToProfessio
             <Button
               type="submit"
               variant="contained"
+              color="primary"
               fullWidth
               disabled={convertMutation.isPending || !headline.trim()}
               sx={{
                 mt: 1,
                 minHeight: 48,
-                bgcolor: '#8B5CF6',
-                color: '#FFFFFF',
                 fontWeight: 750,
-                '&:hover': { bgcolor: '#A78BFA' },
               }}
             >
               {convertMutation.isPending ? <CircularProgress size={20} color="inherit" /> : 'Convert Account to Professional'}

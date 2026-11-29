@@ -26,7 +26,7 @@ export function AdminDashboardPage() {
   if (isLoading) {
     return (
       <Box sx={{ py: 10, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress sx={{ color: '#8B5CF6' }} />
+        <CircularProgress color="primary" />
       </Box>
     )
   }
@@ -37,7 +37,7 @@ export function AdminDashboardPage() {
         <Typography color="error" variant="h6" gutterBottom>
           Unable to load dashboard metrics
         </Typography>
-        <Button onClick={() => refetch()} variant="outlined" sx={{ color: '#8B5CF6', borderColor: '#8B5CF6' }}>
+        <Button onClick={() => refetch()} variant="outlined" color="primary">
           Retry
         </Button>
       </Box>
@@ -50,7 +50,7 @@ export function AdminDashboardPage() {
       value: stats.totalUsers ?? 0,
       sub: `${stats.activeUsers ?? 0} active accounts`,
       icon: <PeopleAltOutlinedIcon />,
-      color: '#8B5CF6',
+      color: '#a855f7',
       actionUrl: '/admin/users',
     },
     {
@@ -150,7 +150,7 @@ export function AdminDashboardPage() {
               color: 'text.primary',
               borderRadius: '10px',
               fontWeight: 650,
-              '&:hover': { borderColor: '#8B5CF6', color: '#8B5CF6' },
+              '&:hover': { borderColor: 'primary.main', color: 'primary.main' },
             }}
           >
             Admin Profile
@@ -160,13 +160,11 @@ export function AdminDashboardPage() {
             component={Link}
             to="/admin/users"
             variant="contained"
+            color="primary"
             sx={{
-              bgcolor: '#8B5CF6',
-              color: '#FFFFFF',
               fontWeight: 750,
               borderRadius: '10px',
               px: 2.5,
-              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Manage Users
@@ -224,7 +222,7 @@ export function AdminDashboardPage() {
                 </Typography>
 
                 <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary', display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: '#8B5CF6' }} />
+                  <TrendingUpOutlinedIcon sx={{ fontSize: 16, color: 'primary.main' }} />
                   {card.sub}
                 </Typography>
 
@@ -249,7 +247,7 @@ export function AdminDashboardPage() {
       <Box sx={{ mt: 4, p: 3, bgcolor: 'background.paper', borderRadius: '16px', border: '1px solid', borderColor: 'divider', boxShadow: 'var(--card-shadow)', display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
           <Typography sx={{ fontWeight: 750, color: 'text.primary', fontSize: '1rem' }}>
-            Registrations this month: <span style={{ color: '#8B5CF6' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
+            Registrations this month: <span style={{ color: 'var(--accent-purple)' }}>+{stats.newRegistrationsThisMonth ?? 0}</span>
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.3 }}>
             Pending user moderation reports: {stats.pendingReports ?? 0} | Operators assigned: {stats.totalOperators ?? 0}

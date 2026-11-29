@@ -145,18 +145,18 @@ export function AdminCategoriesPage() {
             color: 'primary.contrastText',
             fontWeight: 750,
             borderRadius: '10px',
-            '&:hover': { bgcolor: '#A78BFA' },
+            '&:hover': { bgcolor: 'primary.dark' },
           }}
         >
           Add Category
         </Button>
       </Box>
 
-      {isLoading ? (
-        <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-          <CircularProgress sx={{ color: '#8B5CF6' }} />
-        </Box>
-      ) : (
+        {isLoading ? (
+          <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+            <CircularProgress color="primary" />
+          </Box>
+        ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
           {categories && categories.length > 0 ? (
             categories.map(cat => (
@@ -185,14 +185,14 @@ export function AdminCategoriesPage() {
                       <Chip
                         label={cat.slug}
                         size="small"
-                        sx={{ bgcolor: 'rgba(255, 255, 255, 0.05)', color: 'var(--text-secondary)', fontSize: '0.72rem' }}
+                        sx={{ bgcolor: 'rgba(255, 255, 255, 0.05)', color: '#899287', fontSize: '0.72rem' }}
                       />
                       <Chip
                         label={cat.isActive ? 'Active' : 'Hidden'}
                         size="small"
                         sx={{
-                          bgcolor: cat.isActive ? 'rgba(139, 92, 246, 0.12)' : 'rgba(251, 113, 133, 0.12)',
-                          color: cat.isActive ? '#8B5CF6' : '#fb7185',
+                          bgcolor: cat.isActive ? 'rgba(52, 211, 153, 0.12)' : 'rgba(251, 113, 133, 0.12)',
+                          color: cat.isActive ? '#34d399' : '#fb7185',
                           fontSize: '0.7rem',
                           fontWeight: 700,
                         }}
@@ -204,11 +204,11 @@ export function AdminCategoriesPage() {
                         size="small"
                         onClick={() => handleOpenAddSkill(cat.id)}
                         startIcon={<AddIcon sx={{ fontSize: 14 }} />}
-                        sx={{ color: '#8B5CF6', fontSize: '0.76rem', textTransform: 'none' }}
+                        sx={{ color: 'primary.main', fontSize: '0.76rem', textTransform: 'none' }}
                       >
                         Add Skill
                       </Button>
-                      <IconButton size="small" onClick={() => handleOpenEditCat(cat)} sx={{ color: 'var(--text-secondary)' }}>
+                      <IconButton size="small" onClick={() => handleOpenEditCat(cat)} sx={{ color: '#899287' }}>
                         <EditOutlinedIcon fontSize="small" />
                       </IconButton>
                       <IconButton size="small" onClick={() => handleDeleteCat(cat.id)} sx={{ color: '#fb7185' }}>
@@ -220,7 +220,7 @@ export function AdminCategoriesPage() {
 
                 <AccordionDetails sx={{ px: 3, pt: 0, pb: 2.5, borderTop: '1px solid #1a221a' }}>
                   {cat.description && (
-                    <Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.84rem', mb: 2 }}>
+                    <Typography sx={{ color: '#899287', fontSize: '0.84rem', mb: 2 }}>
                       {cat.description}
                     </Typography>
                   )}
@@ -238,14 +238,14 @@ export function AdminCategoriesPage() {
                           onDelete={() => handleDeleteSkill(skill.id)}
                           sx={{
                             bgcolor: '#161c16',
-                            color: 'var(--text-secondary)',
-                            border: '1px solid var(--border-control)',
-                            '& .MuiChip-deleteIcon': { color: 'var(--text-secondary)', '&:hover': { color: '#fb7185' } },
+                            color: '#cfd7cb',
+                            border: '1px solid #29312a',
+                            '& .MuiChip-deleteIcon': { color: '#899287', '&:hover': { color: '#fb7185' } },
                           }}
                         />
                       ))
                     ) : (
-                      <Typography sx={{ color: 'var(--text-muted)', fontSize: '0.82rem' }}>
+                      <Typography sx={{ color: '#747f72', fontSize: '0.82rem' }}>
                         No skills attached yet. Click "+ Add Skill" to define taggable capabilities.
                       </Typography>
                     )}
@@ -254,8 +254,8 @@ export function AdminCategoriesPage() {
               </Accordion>
             ))
           ) : (
-            <Box sx={{ p: 6, textAlign: 'center', bgcolor: 'var(--bg-surface)', borderRadius: '16px', border: '1px solid var(--border-app)' }}>
-              <Typography sx={{ color: 'var(--text-muted)' }}>No categories created yet.</Typography>
+            <Box sx={{ p: 6, textAlign: 'center', bgcolor: '#111511', borderRadius: '16px', border: '1px solid #1f271e' }}>
+              <Typography sx={{ color: '#747f72' }}>No categories created yet.</Typography>
             </Box>
           )}
         </Box>
@@ -269,10 +269,10 @@ export function AdminCategoriesPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-control)',
+            backgroundColor: '#111511',
+            border: '1px solid #29312a',
             borderRadius: '16px',
-            color: 'var(--text-primary)',
+            color: '#f2f5ef',
           },
         }}
       >
@@ -280,7 +280,7 @@ export function AdminCategoriesPage() {
           <Typography variant="h6" fontWeight={750}>
             {editingCatId ? 'Edit Category' : 'Create Category'}
           </Typography>
-          <IconButton onClick={() => setOpenCatModal(false)} size="small" sx={{ color: 'var(--text-secondary)' }}>
+          <IconButton onClick={() => setOpenCatModal(false)} size="small" sx={{ color: '#899287' }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -324,29 +324,24 @@ export function AdminCategoriesPage() {
               <Switch
                 checked={catForm.isActive}
                 onChange={e => setCatForm(c => ({ ...c, isActive: e.target.checked }))}
-                sx={{
-                  '& .MuiSwitch-switchBase.Mui-checked': { color: '#8B5CF6' },
-                  '& .MuiSwitch-switchBase.Mui-checked + .MuiSwitch-track': { backgroundColor: '#8B5CF6' },
-                }}
+                color="primary"
               />
             }
-            label={<Typography sx={{ color: 'var(--text-secondary)', fontSize: '0.88rem' }}>Visible in marketplace</Typography>}
+            label={<Typography sx={{ color: 'text.secondary', fontSize: '0.88rem' }}>Visible in marketplace</Typography>}
           />
         </DialogContent>
 
         <DialogActions sx={{ p: 2.5, pt: 1 }}>
-          <Button onClick={() => setOpenCatModal(false)} sx={{ color: 'var(--text-secondary)' }}>
+          <Button onClick={() => setOpenCatModal(false)} sx={{ color: 'text.secondary' }}>
             Cancel
           </Button>
           <Button
             onClick={handleSaveCat}
             variant="contained"
+            color="primary"
             disabled={!catForm.name.trim()}
             sx={{
-              bgcolor: '#8B5CF6',
-              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Save Category
@@ -362,10 +357,10 @@ export function AdminCategoriesPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: 'var(--bg-surface)',
-            border: '1px solid var(--border-control)',
+            backgroundColor: '#111511',
+            border: '1px solid #29312a',
             borderRadius: '16px',
-            color: 'var(--text-primary)',
+            color: '#f2f5ef',
           },
         }}
       >
@@ -373,7 +368,7 @@ export function AdminCategoriesPage() {
           <Typography variant="h6" fontWeight={750}>
             Add Skill to Category
           </Typography>
-          <IconButton onClick={() => setOpenSkillModal(false)} size="small" sx={{ color: 'var(--text-secondary)' }}>
+          <IconButton onClick={() => setOpenSkillModal(false)} size="small" sx={{ color: '#899287' }}>
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -391,18 +386,16 @@ export function AdminCategoriesPage() {
         </DialogContent>
 
         <DialogActions sx={{ p: 2.5, pt: 1 }}>
-          <Button onClick={() => setOpenSkillModal(false)} sx={{ color: 'var(--text-secondary)' }}>
+          <Button onClick={() => setOpenSkillModal(false)} sx={{ color: '#899287' }}>
             Cancel
           </Button>
           <Button
             onClick={handleSaveSkill}
             variant="contained"
+            color="primary"
             disabled={!skillName.trim()}
             sx={{
-              bgcolor: '#8B5CF6',
-              color: '#FFFFFF',
               fontWeight: 750,
-              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Add Skill

@@ -9,23 +9,42 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
     palette: {
       mode,
       primary: {
-        main: isDark ? '#8B5CF6' : '#6D28D9',
-        contrastText: isDark ? '#FFFFFF' : '#ffffff',
+        main: isDark ? '#a855f7' : '#7c3aed',
+        light: isDark ? '#c084fc' : '#8b5cf6',
+        dark: isDark ? '#7c3aed' : '#6d28d9',
+        contrastText: '#ffffff',
       },
       secondary: {
-        main: isDark ? '#38BDF8' : '#0284C7',
+        main: isDark ? '#c084fc' : '#a855f7',
+        light: isDark ? '#e9d5ff' : '#c084fc',
+        dark: isDark ? '#9333ea' : '#7e22ce',
+        contrastText: '#ffffff',
       },
       background: {
-        default: isDark ? '#080D25' : '#F5F5FF',
-        paper: isDark ? '#101936' : '#ffffff',
+        default: isDark ? '#080c18' : '#f8fafc',
+        paper: isDark ? '#0f172a' : '#ffffff',
       },
       text: {
-        primary: isDark ? '#F5F6FF' : '#111936',
-        secondary: isDark ? '#A6B0D0' : '#596582',
+        primary: isDark ? '#f8fafc' : '#0f172a',
+        secondary: isDark ? '#94a3b8' : '#475569',
       },
-      divider: isDark ? '#202B50' : '#DCE1F5',
-      error: { main: '#fb7185' },
-      success: { main: '#16A34A' },
+      divider: isDark ? '#1e293b' : '#e2e8f0',
+      error: {
+        main: '#fb7185',
+        contrastText: '#ffffff',
+      },
+      warning: {
+        main: '#fb923c',
+        contrastText: '#ffffff',
+      },
+      info: {
+        main: '#38bdf8',
+        contrastText: '#ffffff',
+      },
+      success: {
+        main: isDark ? '#34d399' : '#10b981',
+        contrastText: '#ffffff',
+      },
     },
     typography: {
       fontFamily: 'Inter, "Segoe UI", Arial, sans-serif',
@@ -35,10 +54,13 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
     components: {
       MuiCssBaseline: {
         styleOverrides: {
+          '*, *::before, *::after': {
+            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+          },
           body: {
-            backgroundColor: isDark ? '#080D25' : '#F5F5FF',
-            color: isDark ? '#F5F6FF' : '#111936',
-            transition: 'background-color 420ms ease, color 420ms ease',
+            backgroundColor: isDark ? '#080c18' : '#f8fafc',
+            color: isDark ? '#f8fafc' : '#0f172a',
+            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           },
         },
       },
@@ -49,11 +71,11 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
         styleOverrides: {
           root: {
             borderRadius: 10,
-            backgroundColor: isDark ? '#0B1230' : '#ffffff',
-            '& fieldset': { borderColor: isDark ? '#303B63' : '#D0D7EF' },
-            '&:hover fieldset': { borderColor: isDark ? '#59658F' : '#8B96BD' },
+            backgroundColor: isDark ? '#0b1120' : '#ffffff',
+            '& fieldset': { borderColor: isDark ? '#1e293b' : '#cbd5e1' },
+            '&:hover fieldset': { borderColor: isDark ? '#334155' : '#94a3b8' },
             '&.Mui-focused fieldset': {
-              borderColor: isDark ? '#8B5CF6' : '#6D28D9',
+              borderColor: isDark ? '#a855f7' : '#7c3aed',
               borderWidth: 1.5,
             },
           },
@@ -62,13 +84,13 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
       },
       MuiInputLabel: {
         styleOverrides: {
-          root: { color: isDark ? '#A6B0D0' : '#596582' },
+          root: { color: isDark ? '#94a3b8' : '#64748b' },
         },
       },
       MuiFormLabel: {
         styleOverrides: {
           root: {
-            color: isDark ? '#D5D9F0' : '#373451',
+            color: isDark ? '#cbd5e1' : '#334155',
             fontSize: '0.86rem',
             fontWeight: 600,
           },
@@ -77,8 +99,8 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
       MuiRadio: {
         styleOverrides: {
           root: {
-            color: isDark ? '#737FA8' : '#8B96BD',
-            '&.Mui-checked': { color: isDark ? '#8B5CF6' : '#6D28D9' },
+            color: isDark ? '#475569' : '#94a3b8',
+            '&.Mui-checked': { color: isDark ? '#a855f7' : '#7c3aed' },
           },
         },
       },
@@ -86,14 +108,14 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
         styleOverrides: {
           root: { borderRadius: 10, minHeight: 48, fontWeight: 750 },
           containedPrimary: {
-            backgroundColor: isDark ? '#8B5CF6' : '#6D28D9',
-            color: isDark ? '#FFFFFF' : '#ffffff',
+            backgroundColor: isDark ? '#a855f7' : '#7c3aed',
+            color: '#ffffff',
             '&:hover': {
-              backgroundColor: isDark ? '#A78BFA' : '#6D28D9',
+              backgroundColor: isDark ? '#9333ea' : '#6d28d9',
             },
             '&.Mui-disabled': {
-              backgroundColor: isDark ? '#3C3260' : '#E5DDF8',
-              color: isDark ? '#C8B8F5' : '#77708E',
+              backgroundColor: isDark ? '#3b2164' : '#ddd6fe',
+              color: isDark ? '#7e64a8' : '#8b5cf6',
             },
           },
         },
@@ -101,8 +123,9 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
       MuiCard: {
         styleOverrides: {
           root: {
-            backgroundColor: isDark ? '#101936' : '#ffffff',
-            border: `1px solid ${isDark ? '#202B50' : '#DCE1F5'}`,
+            backgroundColor: isDark ? '#0f172a' : '#ffffff',
+            border: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`,
+            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
           },
         },
       },

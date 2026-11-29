@@ -63,8 +63,8 @@ const statusColorMap: Record<string, { bg: string; color: string; border: string
   2: { bg: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: 'rgba(56, 189, 248, 0.3)' },
   WaitingForUser: { bg: 'rgba(192, 132, 252, 0.12)', color: '#c084fc', border: 'rgba(192, 132, 252, 0.3)' },
   3: { bg: 'rgba(192, 132, 252, 0.12)', color: '#c084fc', border: 'rgba(192, 132, 252, 0.3)' },
-  Resolved: { bg: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6', border: 'rgba(139, 92, 246, 0.3)' },
-  4: { bg: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6', border: 'rgba(139, 92, 246, 0.3)' },
+  Resolved: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)' },
+  4: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)' },
   Closed: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)' },
   5: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)' },
 }
@@ -258,7 +258,7 @@ export function AdminSupportPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: '#8B5CF6' }} />
+            <CircularProgress color="primary" />
           </Box>
         ) : filteredTickets.length === 0 ? (
           <Box sx={{ py: 8, textAlign: 'center' }}>
@@ -272,7 +272,7 @@ export function AdminSupportPage() {
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? '#0c100d' : '#f0f4ee') }}>
               <TableRow>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TICKET</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CUSTOMER / USER</TableCell>
@@ -300,7 +300,7 @@ export function AdminSupportPage() {
                   >
                     {/* Ticket # */}
                     <TableCell>
-                      <Typography sx={{ fontFamily: 'monospace', fontWeight: 750, fontSize: '0.86rem', color: '#8B5CF6' }}>
+                      <Typography sx={{ fontFamily: 'monospace', fontWeight: 750, fontSize: '0.86rem', color: 'primary.main' }}>
                         {ticket.ticketNumber || `#${ticket.id.slice(0, 8)}`}
                       </Typography>
                     </TableCell>
@@ -500,8 +500,8 @@ export function AdminSupportPage() {
                       height: 24,
                       fontSize: '0.72rem',
                       fontWeight: 800,
-                      bgcolor: msg.isStaffReply ? '#8B5CF6' : '#38bdf8',
-                      color: '#FFFFFF',
+                      bgcolor: msg.isStaffReply ? 'primary.main' : '#38bdf8',
+                      color: '#ffffff',
                     }}
                   >
                     {msg.senderName?.charAt(0) || (msg.isStaffReply ? 'S' : 'U')}
@@ -520,12 +520,12 @@ export function AdminSupportPage() {
                     borderRadius: '12px',
                     bgcolor: theme =>
                       msg.isStaffReply
-                        ? theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.12)' : 'rgba(109, 40, 217, 0.1)'
-                        : theme.palette.mode === 'dark' ? '#141814' : '#f1f5f9',
+                        ? theme.palette.mode === 'dark' ? 'rgba(168, 85, 247, 0.16)' : 'rgba(124, 58, 237, 0.1)'
+                        : theme.palette.mode === 'dark' ? '#0f172a' : '#f1f5f9',
                     border: '1px solid',
                     borderColor: theme =>
                       msg.isStaffReply
-                        ? theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.25)' : 'rgba(109, 40, 217, 0.25)'
+                        ? theme.palette.mode === 'dark' ? 'rgba(168, 85, 247, 0.35)' : 'rgba(124, 58, 237, 0.25)'
                         : 'divider',
                   }}
                 >
@@ -559,17 +559,15 @@ export function AdminSupportPage() {
 
           <Button
             variant="contained"
+            color="primary"
             onClick={handleSendReply}
             disabled={!replyContent.trim() || addMessageMutation.isPending}
             startIcon={<SendIcon />}
             sx={{
-              bgcolor: '#8B5CF6',
-              color: '#FFFFFF',
               fontWeight: 750,
               borderRadius: '8px',
               px: 2.5,
               whiteSpace: 'nowrap',
-              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Reply

@@ -46,8 +46,8 @@ const statusColorMap: Record<string, { bg: string; color: string; border: string
   0: { bg: 'rgba(251, 146, 60, 0.12)', color: '#fb923c', border: 'rgba(251, 146, 60, 0.3)' },
   UnderReview: { bg: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: 'rgba(56, 189, 248, 0.3)' },
   1: { bg: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: 'rgba(56, 189, 248, 0.3)' },
-  Resolved: { bg: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6', border: 'rgba(139, 92, 246, 0.3)' },
-  2: { bg: 'rgba(139, 92, 246, 0.12)', color: '#8B5CF6', border: 'rgba(139, 92, 246, 0.3)' },
+  Resolved: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)' },
+  2: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)' },
   Rejected: { bg: 'rgba(251, 113, 133, 0.12)', color: '#fb7185', border: 'rgba(251, 113, 133, 0.3)' },
   3: { bg: 'rgba(251, 113, 133, 0.12)', color: '#fb7185', border: 'rgba(251, 113, 133, 0.3)' },
 }
@@ -65,7 +65,7 @@ function getTargetTypeLabel(targetType: ReportTargetType): { label: string; icon
     return { label: 'User', icon: <PersonOutlineIcon fontSize="small" />, color: '#38bdf8' }
   }
   if (targetType === 2 || targetType === 'Professional') {
-    return { label: 'Professional', icon: <EngineeringOutlinedIcon fontSize="small" />, color: '#8B5CF6' }
+    return { label: 'Professional', icon: <EngineeringOutlinedIcon fontSize="small" />, color: '#a855f7' }
   }
   if (targetType === 3 || targetType === 'Advertisement') {
     return { label: 'Advertisement', icon: <CampaignOutlinedIcon fontSize="small" />, color: '#facc15' }
@@ -245,7 +245,7 @@ export function AdminReportsPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: '#8B5CF6' }} />
+            <CircularProgress color="primary" />
           </Box>
         ) : filteredReports.length === 0 ? (
           <Box sx={{ py: 8, textAlign: 'center' }}>
@@ -259,7 +259,7 @@ export function AdminReportsPage() {
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? '#0c100d' : '#f0f4ee') }}>
               <TableRow>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TARGET</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>REPORTER</TableCell>
@@ -382,9 +382,9 @@ export function AdminReportsPage() {
                           borderColor: 'divider',
                           color: 'text.primary',
                           '&:hover': {
-                            borderColor: '#8B5CF6',
-                            bgcolor: 'rgba(139, 92, 246, 0.08)',
-                            color: '#8B5CF6',
+                            borderColor: 'primary.main',
+                            bgcolor: 'rgba(168, 85, 247, 0.08)',
+                            color: 'primary.main',
                           },
                         }}
                       >
@@ -446,7 +446,7 @@ export function AdminReportsPage() {
               <Box
                 sx={{
                   p: 2,
-                  bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--bg-panel)'),
+                  bgcolor: theme => (theme.palette.mode === 'dark' ? '#0c100d' : '#f8faf7'),
                   borderRadius: '12px',
                   border: '1px solid',
                   borderColor: 'divider',
@@ -530,7 +530,7 @@ export function AdminReportsPage() {
                 <Box
                   sx={{
                     p: 2,
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-app)' : 'var(--bg-surface)'),
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? '#090c09' : '#ffffff'),
                     borderRadius: '10px',
                     border: '1px solid',
                     borderColor: 'divider',
@@ -600,15 +600,13 @@ export function AdminReportsPage() {
 
             <Button
               variant="contained"
+              color="primary"
               onClick={() => handleApplyStatus(2)} // Resolved
               disabled={updateStatusMutation.isPending}
               startIcon={<CheckCircleOutlineIcon />}
               sx={{
-                bgcolor: '#8B5CF6',
-                color: '#FFFFFF',
                 fontWeight: 750,
                 borderRadius: '8px',
-                '&:hover': { bgcolor: '#A78BFA' },
               }}
             >
               Resolve Violation

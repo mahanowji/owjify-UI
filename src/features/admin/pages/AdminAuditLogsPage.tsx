@@ -61,17 +61,17 @@ export function AdminAuditLogsPage() {
       >
         {isLoading ? (
           <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress sx={{ color: '#8B5CF6' }} />
+            <CircularProgress color="primary" />
           </Box>
         ) : (
           <Table>
-            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--text-primary)') }}>
+            <TableHead sx={{ bgcolor: theme => (theme.palette.mode === 'dark' ? '#0f172a' : '#f8fafc') }}>
               <TableRow>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TIMESTAMP</TableCell>
                 <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PERFORMED BY</TableCell>
-                <TableCell sx={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: '0.8rem' }}>ACTION</TableCell>
-                <TableCell sx={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: '0.8rem' }}>TARGET ENTITY</TableCell>
-                <TableCell sx={{ color: 'var(--text-secondary)', fontWeight: 700, fontSize: '0.8rem' }}>IP ADDRESS</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTION</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TARGET ENTITY</TableCell>
+                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>IP ADDRESS</TableCell>
               </TableRow>
             </TableHead>
 
@@ -81,34 +81,34 @@ export function AdminAuditLogsPage() {
                   <TableRow
                     key={log.id}
                     sx={{
-                      '&:hover': { bgcolor: 'var(--hover-overlay)' },
-                      borderColor: 'var(--border-app)',
+                      '&:hover': { bgcolor: 'action.hover' },
+                      borderColor: 'divider',
                     }}
                   >
-                    <TableCell sx={{ color: 'var(--text-secondary)', fontSize: '0.82rem' }}>
+                    <TableCell sx={{ color: 'text.secondary', fontSize: '0.82rem' }}>
                       {new Date(log.timestamp).toLocaleString()}
                     </TableCell>
 
-                    <TableCell sx={{ color: 'var(--text-primary)', fontWeight: 650, fontSize: '0.86rem' }}>
+                    <TableCell sx={{ color: 'text.primary', fontWeight: 650, fontSize: '0.86rem' }}>
                       {log.userEmail || (log.userId ? `User: ${log.userId.substring(0, 8)}...` : 'System Daemon')}
                     </TableCell>
 
-                    <TableCell sx={{ color: '#8B5CF6', fontWeight: 700, fontSize: '0.85rem' }}>
+                    <TableCell sx={{ color: 'primary.main', fontWeight: 700, fontSize: '0.85rem' }}>
                       {log.action}
                     </TableCell>
 
-                    <TableCell sx={{ color: 'var(--text-secondary)', fontSize: '0.85rem' }}>
-                      {log.entityName} <span style={{ color: 'var(--text-muted)' }}>#{log.entityId?.substring(0, 8)}</span>
+                    <TableCell sx={{ color: 'text.primary', fontSize: '0.85rem' }}>
+                      {log.entityName} <span style={{ color: 'text.secondary' }}>#{log.entityId?.substring(0, 8)}</span>
                     </TableCell>
 
-                    <TableCell sx={{ color: 'var(--text-muted)', fontSize: '0.8rem', fontFamily: 'monospace' }}>
+                    <TableCell sx={{ color: 'text.secondary', fontSize: '0.8rem', fontFamily: 'monospace' }}>
                       {log.ipAddress || '127.0.0.1'}
                     </TableCell>
                   </TableRow>
                 ))
               ) : (
                 <TableRow>
-                  <TableCell colSpan={5} sx={{ textAlign: 'center', py: 6, color: 'var(--text-muted)' }}>
+                  <TableCell colSpan={5} sx={{ textAlign: 'center', py: 6, color: 'text.secondary' }}>
                     No audit records registered yet.
                   </TableCell>
                 </TableRow>
@@ -124,12 +124,7 @@ export function AdminAuditLogsPage() {
             count={data.totalPages}
             page={page}
             onChange={(_, val) => setPage(val)}
-            sx={{
-              '& .MuiPaginationItem-root': {
-                color: 'var(--text-secondary)',
-                '&.Mui-selected': { bgcolor: '#8B5CF6', color: '#FFFFFF', fontWeight: 750 },
-              },
-            }}
+            color="primary"
           />
         </Box>
       )}

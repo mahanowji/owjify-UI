@@ -30,10 +30,9 @@ import { useAdminProfile, useUpdateAdminProfile, useUpdateAvatar } from '../hook
 import { useAuth } from '../../auth/context/AuthContext'
 import { useChangePassword } from '../../auth/hooks/authHooks'
 import { adminApi } from '../api/adminApi'
-import { resolveMediaUrl } from '../../../lib/media'
 
 export function AdminProfilePage() {
-  const { user: authUser, refreshUserProfile, updateCachedUser } = useAuth()
+  const { user: authUser } = useAuth()
   const { data: profileData, isLoading, refetch } = useAdminProfile()
 
   const updateProfileMutation = useUpdateAdminProfile()
@@ -71,11 +70,11 @@ export function AdminProfilePage() {
       setPhoneNumber(profileData.phoneNumber || '')
       setLocation(profileData.location || '')
       setBio(profileData.bio || '')
-      setAvatarUrl(resolveMediaUrl(profileData.avatarUrl) || '')
+      setAvatarUrl(profileData.avatarUrl || '')
     } else if (authUser) {
       setFullName(authUser.fullName || '')
       setPhoneNumber(authUser.phoneNumber || '')
-      setAvatarUrl(resolveMediaUrl(authUser.avatarUrl) || '')
+      setAvatarUrl(authUser.avatarUrl || '')
     }
   }, [profileData, authUser])
 
@@ -107,38 +106,20 @@ export function AdminProfilePage() {
     const file = e.target.files?.[0]
     if (!file) return
 
-    if (!file.type.startsWith('image/')) {
-      setToast({ open: true, message: 'Please select a valid image file.', severity: 'error' })
-      e.target.value = ''
-      return
-    }
-
-    if (file.size > 5 * 1024 * 1024) {
-      setToast({ open: true, message: 'Image size must be 5 MB or less.', severity: 'error' })
-      e.target.value = ''
-      return
-    }
-
     setIsUploadingAvatar(true)
     try {
       const res = await adminApi.uploadFile(file, 'avatars')
-      const payload = res.data?.data as { fileUrl?: string; url?: string } | undefined
-      const uploadedUrl = payload?.fileUrl || payload?.url || (res.data as any)?.fileUrl || (res.data as any)?.url
-
-      if (!uploadedUrl) {
-        throw new Error('The upload response did not contain a file URL.')
+      const uploadedUrl = res.data?.data?.fileUrl || res.data?.data?.url || (res.data as any)?.url
+      if (uploadedUrl) {
+        setAvatarUrl(uploadedUrl)
+        await updateAvatarMutation.mutateAsync(uploadedUrl)
+        setToast({ open: true, message: 'Profile photo uploaded and updated!', severity: 'success' })
+        refetch()
+      } else {
+        setToast({ open: true, message: 'Uploaded file URL was not returned by server.', severity: 'error' })
       }
-
-      // Show the new image immediately, then persist it as the administrator avatar.
-      const displayUrl = resolveMediaUrl(uploadedUrl) || uploadedUrl
-      setAvatarUrl(displayUrl)
-      await updateAvatarMutation.mutateAsync(uploadedUrl)
-      updateCachedUser({ avatarUrl: uploadedUrl })
-      await Promise.all([refetch(), refreshUserProfile()])
-      setToast({ open: true, message: 'Profile photo uploaded and updated!', severity: 'success' })
-    } catch (error: any) {
-      const message = error?.response?.data?.message || error?.message || 'Failed to upload photo. Please check server connection.'
-      setToast({ open: true, message, severity: 'error' })
+    } catch {
+      setToast({ open: true, message: 'Failed to upload photo. Please check server connection.', severity: 'error' })
     } finally {
       setIsUploadingAvatar(false)
       if (fileInputRef.current) fileInputRef.current.value = ''
@@ -183,7 +164,7 @@ export function AdminProfilePage() {
   if (isLoading) {
     return (
       <Box sx={{ py: 10, display: 'flex', justifyContent: 'center' }}>
-        <CircularProgress sx={{ color: '#8B5CF6' }} />
+        <CircularProgress color="primary" />
       </Box>
     )
   }
@@ -227,11 +208,11 @@ export function AdminProfilePage() {
                 sx={{
                   width: 110,
                   height: 110,
-                  bgcolor: theme => (theme.palette.mode === 'dark' ? '#8B5CF6' : '#6D28D9'),
-                  color: '#FFFFFF',
+                  bgcolor: theme => (theme.palette.mode === 'dark' ? '#a855f7' : '#7c3aed'),
+                  color: '#ffffff',
                   fontSize: '2.5rem',
                   fontWeight: 800,
-                  boxShadow: '0 8px 24px rgba(139, 92, 246, 0.25)',
+                  boxShadow: '0 8px 24px rgba(168, 85, 247, 0.3)',
                   border: '3px solid',
                   borderColor: 'background.paper',
                 }}
@@ -246,16 +227,16 @@ export function AdminProfilePage() {
                   position: 'absolute',
                   bottom: 2,
                   right: 2,
-                  bgcolor: '#8B5CF6',
-                  color: '#FFFFFF',
+                  bgcolor: 'primary.main',
+                  color: '#ffffff',
                   border: '2px solid',
                   borderColor: 'background.paper',
                   p: 0.8,
-                  '&:hover': { bgcolor: '#A78BFA' },
+                  '&:hover': { bgcolor: 'primary.dark' },
                 }}
               >
                 {isUploadingAvatar ? (
-                  <CircularProgress size={16} sx={{ color: '#FFFFFF' }} />
+                  <CircularProgress size={16} sx={{ color: '#ffffff' }} />
                 ) : (
                   <PhotoCameraIcon sx={{ fontSize: 16 }} />
                 )}
@@ -291,14 +272,14 @@ export function AdminProfilePage() {
               />
 
               <Chip
-                icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: '#8B5CF6' }} />}
+                icon={<CheckCircleIcon sx={{ fontSize: '14px !important', color: '#38bdf8' }} />}
                 label="Verified"
                 size="small"
                 sx={{
-                  bgcolor: 'rgba(139, 92, 246, 0.12)',
-                  color: '#8B5CF6',
+                  bgcolor: 'rgba(56, 189, 248, 0.12)',
+                  color: '#38bdf8',
                   fontWeight: 700,
-                  border: '1px solid rgba(139, 92, 246, 0.3)',
+                  border: '1px solid rgba(56, 189, 248, 0.3)',
                 }}
               />
             </Box>
@@ -329,7 +310,7 @@ export function AdminProfilePage() {
               </Box>
 
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2 }}>
-                <SecurityOutlinedIcon sx={{ fontSize: 18, color: '#8B5CF6' }} />
+                <SecurityOutlinedIcon sx={{ fontSize: 18, color: 'primary.main' }} />
                 <Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>
                   Full Platform Authority
                 </Typography>
@@ -352,7 +333,7 @@ export function AdminProfilePage() {
             }}
           >
             <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 2.5 }}>
-              <PersonOutlineIcon sx={{ color: '#8B5CF6' }} />
+              <PersonOutlineIcon sx={{ color: 'primary.main' }} />
               <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary' }}>
                 Personal Information
               </Typography>
@@ -465,15 +446,13 @@ export function AdminProfilePage() {
                 <Button
                   type="submit"
                   variant="contained"
+                  color="primary"
                   disabled={updateProfileMutation.isPending}
                   sx={{
-                    bgcolor: '#8B5CF6',
-                    color: '#FFFFFF',
                     fontWeight: 750,
                     borderRadius: '10px',
                     px: 3.5,
                     py: 1,
-                    '&:hover': { bgcolor: '#A78BFA' },
                   }}
                 >
                   {updateProfileMutation.isPending ? 'Saving...' : 'Save Profile Changes'}

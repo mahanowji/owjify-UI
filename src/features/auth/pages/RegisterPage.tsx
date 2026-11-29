@@ -5,7 +5,6 @@ import {
   CircularProgress,
   Dialog,
   DialogContent,
-  Checkbox,
   FormControl,
   FormControlLabel,
   FormLabel,
@@ -82,7 +81,6 @@ export function RegisterPage() {
 
   const [showPassword, setShowPassword] = useState(false)
   const [showConfirmPassword, setShowConfirmPassword] = useState(false)
-  const [rememberMe, setRememberMe] = useState(localStorage.getItem('owjify_remember_preference') === 'true')
 
   const [form, setForm] = useState<RegisterRequest>({
     fullName: '',
@@ -127,7 +125,6 @@ export function RegisterPage() {
       onSuccess: () => {
     
         localStorage.setItem('pendingVerificationEmail', form.email)
-        localStorage.setItem('owjify_remember_preference', String(rememberMe))
 
         navigate('/verify-email', {
           state: { email: form.email },
@@ -367,12 +364,6 @@ export function RegisterPage() {
 
             </FormControl>
 
-            <FormControlLabel
-              control={<Checkbox checked={rememberMe} onChange={e => setRememberMe(e.target.checked)} sx={{ color: '#737FA8', '&.Mui-checked': { color: '#8B5CF6' } }} />}
-              label={<Typography sx={{ fontSize: '0.84rem', color: 'text.secondary' }}>Remember me on this browser</Typography>}
-              sx={{ mt: -1 }}
-            />
-
             <Button
               type="submit"
               variant="contained"
@@ -423,9 +414,9 @@ export function RegisterPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#101936',
+            backgroundColor: '#131612',
             backgroundImage: 'none',
-            border: '1px solid rgba(139, 92, 246, 0.2)',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -476,13 +467,13 @@ export function RegisterPage() {
             variant="contained"
             fullWidth
             sx={{
-              backgroundColor: '#8B5CF6',
-              color: '#FFFFFF',
+              backgroundColor: '#A3E635',
+              color: '#10140E',
               fontWeight: 600,
               textTransform: 'none',
               borderRadius: '8px',
               '&:hover': {
-                backgroundColor: '#7C3AED',
+                backgroundColor: '#8bcc2b',
               }
             }}
           >

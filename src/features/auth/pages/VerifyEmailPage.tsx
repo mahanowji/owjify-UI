@@ -191,7 +191,7 @@ export function VerifyEmailPage() {
             <Typography component="h1">Check your inbox.</Typography>
             
             <Typography className="verify-description" sx={{ mb: 1 }}>
-              We sent a 6-digit code to <strong style={{ color: '#8B5CF6' }}>{email || 'your email'}</strong>
+              We sent a 6-digit code to <strong style={{ color: '#A3E635' }}>{email || 'your email'}</strong>
             </Typography>
 
             <Box sx={{ 
@@ -260,9 +260,9 @@ export function VerifyEmailPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#101936',
+            backgroundColor: '#131612',
             backgroundImage: 'none',
-            border: '1px solid rgba(139, 92, 246, 0.2)',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -295,7 +295,7 @@ export function VerifyEmailPage() {
             onClick={handleCloseModal}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#8B5CF6', color: '#FFFFFF', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#7C3AED' } }}
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
           >
             Try Again
           </Button>
@@ -309,9 +309,9 @@ export function VerifyEmailPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#101936',
+            backgroundColor: '#131612',
             backgroundImage: 'none',
-            border: '1px solid rgba(139, 92, 246, 0.2)',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -336,7 +336,7 @@ export function VerifyEmailPage() {
             onClick={handleTimeoutClose}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#8B5CF6', color: '#FFFFFF', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#7C3AED' } }}
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
           >
             OK, Go to Register
           </Button>

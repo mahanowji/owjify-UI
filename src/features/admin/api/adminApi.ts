@@ -71,8 +71,7 @@ export const adminApi = {
     formData.append('file', file)
     formData.append('category', category)
     return apiClient.post<ApiResponse<{ fileUrl?: string; url?: string }>>('/files/upload', formData, {
-      // Let the browser/Axios generate the multipart boundary.
-      headers: { 'Content-Type': undefined },
+      headers: { 'Content-Type': 'multipart/form-data' },
     })
   },
 

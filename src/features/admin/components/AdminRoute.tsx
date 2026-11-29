@@ -13,10 +13,10 @@ export function AdminRoute() {
           minHeight: '100vh',
           display: 'grid',
           placeItems: 'center',
-          bgcolor: 'var(--bg-app)',
+          bgcolor: 'background.default',
         }}
       >
-        <CircularProgress sx={{ color: '#8B5CF6' }} />
+        <CircularProgress color="primary" />
       </Box>
     )
   }
@@ -34,8 +34,8 @@ export function AdminRoute() {
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          bgcolor: 'var(--bg-app)',
-          color: 'var(--text-primary)',
+          bgcolor: 'background.default',
+          color: 'text.primary',
           p: 3,
           textAlign: 'center',
         }}
@@ -59,21 +59,19 @@ export function AdminRoute() {
           Access Denied
         </Typography>
 
-        <Typography sx={{ color: 'var(--text-secondary)', maxWidth: 480, mb: 4, lineHeight: 1.7 }}>
+        <Typography sx={{ color: 'text.secondary', maxWidth: 480, mb: 4, lineHeight: 1.7 }}>
           This administrative control center requires elevated administrator credentials. Your current account role does not possess the necessary administrative permissions.
         </Typography>
 
         <Link to="/">
           <Button
             variant="contained"
+            color="primary"
             sx={{
-              bgcolor: '#8B5CF6',
-              color: '#FFFFFF',
               fontWeight: 750,
               px: 4,
               py: 1.5,
               borderRadius: '10px',
-              '&:hover': { bgcolor: '#A78BFA' },
             }}
           >
             Return to Marketplace

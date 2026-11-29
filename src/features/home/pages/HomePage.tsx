@@ -81,7 +81,7 @@ export function HomePage() {
                       color: 'primary.contrastText',
                       fontWeight: 750,
                       borderRadius: '10px',
-                      '&:hover': { bgcolor: '#A78BFA' },
+                      '&:hover': { bgcolor: 'primary.dark' },
                     }}
                   >
                     Admin Control Center
@@ -128,7 +128,7 @@ export function HomePage() {
                     color: 'primary.contrastText',
                     fontWeight: 750,
                     borderRadius: '10px',
-                    '&:hover': { bgcolor: '#A78BFA' },
+                    '&:hover': { bgcolor: 'primary.dark' },
                   }}
                 >
                   Create Account
@@ -141,13 +141,13 @@ export function HomePage() {
         {/* Hero Section */}
         <Box sx={{ textAlign: 'center', maxWidth: 720, mx: 'auto', mb: 8 }}>
           <Chip
-            icon={<VerifiedUserOutlinedIcon style={{ color: '#8B5CF6', fontSize: 16 }} />}
+            icon={<VerifiedUserOutlinedIcon style={{ color: 'var(--accent-cyan)', fontSize: 16 }} />}
             label="OWJIFY UNIFIED PLATFORM & ADMIN SUITE"
             sx={{
-              bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.1)' : 'rgba(109, 40, 217, 0.1)'),
+              bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(56, 189, 248, 0.12)' : 'rgba(124, 58, 237, 0.08)'),
               color: 'primary.main',
               border: '1px solid',
-              borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.25)' : 'rgba(109, 40, 217, 0.25)'),
+              borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(56, 189, 248, 0.3)' : 'rgba(124, 58, 237, 0.2)'),
               fontWeight: 750,
               fontSize: '0.75rem',
               mb: 3,
@@ -156,7 +156,7 @@ export function HomePage() {
 
           <Typography variant="h2" sx={{ fontWeight: 850, letterSpacing: '-0.04em', lineHeight: 1.15, mb: 2, color: 'text.primary' }}>
             Next-Generation Marketplace <br />
-            <span style={{ color: '#8B5CF6' }}>for Verified Professionals.</span>
+            <span style={{ color: 'var(--accent-purple)' }}>for Verified Professionals.</span>
           </Typography>
 
           <Typography sx={{ color: 'text.secondary', fontSize: '1.1rem', maxWidth: 650, mx: 'auto', lineHeight: 1.7, mb: 4 }}>
@@ -185,10 +185,10 @@ export function HomePage() {
                 <Chip
                   label={role}
                   sx={{
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.12)' : 'rgba(109, 40, 217, 0.12)'),
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(163, 230, 53, 0.12)' : 'rgba(101, 163, 13, 0.12)'),
                     color: 'primary.main',
                     border: '1px solid',
-                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.25)' : 'rgba(109, 40, 217, 0.25)'),
+                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(163, 230, 53, 0.25)' : 'rgba(101, 163, 13, 0.25)'),
                     fontWeight: 750,
                   }}
                 />
@@ -244,7 +244,7 @@ export function HomePage() {
                   px: 4,
                   py: 1.5,
                   borderRadius: '12px',
-                  '&:hover': { bgcolor: '#A78BFA' },
+                  '&:hover': { bgcolor: 'primary.dark' },
                 }}
               >
                 Join Marketplace
@@ -279,7 +279,7 @@ export function HomePage() {
           <Box>
             <Card sx={{ bgcolor: 'background.paper', border: '1px solid', borderColor: 'divider', borderRadius: '16px', height: '100%', boxShadow: 'var(--card-shadow)' }}>
               <CardContent sx={{ p: 3.5 }}>
-                <CheckCircleOutlineIcon sx={{ color: '#8B5CF6', fontSize: 32, mb: 1.5 }} />
+                <CheckCircleOutlineIcon sx={{ color: 'primary.main', fontSize: 32, mb: 1.5 }} />
                 <Typography variant="h6" fontWeight={750} gutterBottom color="text.primary">
                   Full Identity Suite
                 </Typography>

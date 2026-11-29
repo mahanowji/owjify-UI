@@ -36,7 +36,6 @@ export function ThemeModeProvider({ children }: { children: ReactNode }) {
       // ignore
     }
     document.documentElement.setAttribute('data-theme', mode)
-    document.documentElement.style.colorScheme = mode
     if (mode === 'light') {
       document.body.classList.add('light-mode')
       document.body.classList.remove('dark-mode')

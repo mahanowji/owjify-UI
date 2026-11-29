@@ -77,7 +77,7 @@ export function ForgotPasswordPage() {
           <>
             <Typography component="h1">Check your email</Typography>
             <Typography className="verify-description">
-              If an account with <strong style={{ color: '#8B5CF6' }}>{email}</strong> exists, we have sent instructions to reset your password.
+              If an account with <strong style={{ color: '#A3E635' }}>{email}</strong> exists, we have sent instructions to reset your password.
             </Typography>
 
             <div className="success-state">
@@ -148,9 +148,9 @@ export function ForgotPasswordPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#101936',
+            backgroundColor: '#131612',
             backgroundImage: 'none',
-            border: '1px solid rgba(139, 92, 246, 0.2)',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -182,7 +182,7 @@ export function ForgotPasswordPage() {
             onClick={() => setOpenErrorModal(false)}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#8B5CF6', color: '#FFFFFF', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#7C3AED' } }}
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
           >
             OK
           </Button>

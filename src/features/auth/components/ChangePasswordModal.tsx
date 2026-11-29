@@ -100,11 +100,11 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
       <DialogContent sx={{ pt: 1 }}>
         {success ? (
           <Box sx={{ py: 3, textAlign: 'center' }}>
-            <CheckCircleOutlineIcon sx={{ fontSize: 48, color: '#8B5CF6', mb: 1 }} />
-            <Typography variant="h6" sx={{ color: '#8B5CF6', fontWeight: 600 }}>
+            <CheckCircleOutlineIcon sx={{ fontSize: 48, color: 'primary.main', mb: 1 }} />
+            <Typography variant="h6" sx={{ color: 'primary.main', fontWeight: 600 }}>
               Password Changed
             </Typography>
-            <Typography sx={{ color: '#899287', fontSize: '0.88rem', mt: 1 }}>
+            <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mt: 1 }}>
               Your password has been updated securely.
             </Typography>
           </Box>
@@ -173,14 +173,12 @@ export function ChangePasswordModal({ open, onClose }: ChangePasswordModalProps)
             <Button
               type="submit"
               variant="contained"
+              color="primary"
               fullWidth
               disabled={changeMutation.isPending || !currentPassword || !newPassword}
               sx={{
                 mt: 1,
-                bgcolor: '#8B5CF6',
-                color: '#FFFFFF',
                 fontWeight: 700,
-                '&:hover': { bgcolor: '#A78BFA' },
               }}
             >
               {changeMutation.isPending ? <CircularProgress size={20} color="inherit" /> : 'Save Password'}

@@ -224,9 +224,9 @@ export function ResetPasswordPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#101936',
+            backgroundColor: '#131612',
             backgroundImage: 'none',
-            border: '1px solid rgba(139, 92, 246, 0.2)',
+            border: '1px solid rgba(163, 230, 53, 0.2)',
             borderRadius: '16px',
             color: '#fff',
             padding: '8px',
@@ -256,7 +256,7 @@ export function ResetPasswordPage() {
             onClick={() => setOpenErrorModal(false)}
             variant="contained"
             fullWidth
-            sx={{ backgroundColor: '#8B5CF6', color: '#FFFFFF', fontWeight: 600, borderRadius: '8px' }}
+            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, borderRadius: '8px' }}
           >
             Try Again
           </Button>
