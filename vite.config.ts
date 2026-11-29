@@ -1,6 +1,14 @@
 import { defineConfig, loadEnv } from 'vite'
 import react from '@vitejs/plugin-react'
 import basicSsl from '@vitejs/plugin-basic-ssl'
+import dns from 'node:dns'
+
+// Node 18+ defaults to IPv6 (::1). This ensures localhost resolves to IPv4 (127.0.0.1) first
+// which avoids ECONNREFUSED when Kestrel binds to 127.0.0.1
+dns.setDefaultResultOrder('ipv4first')
+
+// Trust ASP.NET Core self-signed development certificates in local proxy
+process.env.NODE_TLS_REJECT_UNAUTHORIZED = '0'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
@@ -51,6 +59,17 @@ export default defineConfig(({ mode }) => {
               console.log(`[Vite Proxy <- Backend] ${req.method} ${req.url} -> Status ${proxyRes.statusCode}`)
             })
           },
+        },
+        '/hubs': {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
+          ws: true,
+        },
+        '/uploads': {
+          target: backendTarget,
+          changeOrigin: true,
+          secure: false,
         },
         '/swagger': {
           target: backendTarget,

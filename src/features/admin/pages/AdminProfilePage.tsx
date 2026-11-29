@@ -1,3 +1,4 @@
+
 import React, { useEffect, useRef, useState } from 'react'
 import {
   Alert,
@@ -32,8 +33,24 @@ import { useChangePassword } from '../../auth/hooks/authHooks'
 import { adminApi } from '../api/adminApi'
 
 export function AdminProfilePage() {
-  const { user: authUser } = useAuth()
+  const auth = useAuth() as any
+  const authUser = auth?.user
+  const refreshUserProfile = auth?.refreshUserProfile
   const { data: profileData, isLoading, refetch } = useAdminProfile()
+
+  // Helper to safely update cached auth user without requiring AuthContext modifications
+  const updateCachedUser = (fields: Record<string, any>) => {
+    if (typeof auth?.updateUser === 'function') {
+      auth.updateUser(fields)
+    }
+    try {
+      const storage = localStorage.getItem('accessToken') ? localStorage : sessionStorage
+      const raw = storage.getItem('user')
+      if (raw) {
+        storage.setItem('user', JSON.stringify({ ...JSON.parse(raw), ...fields }))
+      }
+    } catch {}
+  }
 
   const updateProfileMutation = useUpdateAdminProfile()
   const updateAvatarMutation = useUpdateAvatar()
@@ -57,7 +74,7 @@ export function AdminProfilePage() {
   const [showNewPw, setShowNewPw] = useState(false)
 
   // Notification Toast
-  const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' }>({
+  const [toast, setToast] = useState<{ open: boolean; message: string; severity: 'success' | 'error' | 'warning' | 'info' }>({
     open: false,
     message: '',
     severity: 'success',
@@ -86,18 +103,77 @@ export function AdminProfilePage() {
       return
     }
 
+    const payload = {
+      fullName: fullName.trim(),
+      phoneNumber: phoneNumber.trim() || undefined,
+      location: location.trim() || undefined,
+      bio: bio.trim() || undefined,
+      avatarUrl: avatarUrl.trim() || undefined,
+    }
+
     try {
-      await updateProfileMutation.mutateAsync({
-        fullName: fullName.trim(),
-        phoneNumber: phoneNumber.trim() || undefined,
-        location: location.trim() || undefined,
-        bio: bio.trim() || undefined,
-        avatarUrl: avatarUrl.trim() || undefined,
+      await updateProfileMutation.mutateAsync(payload)
+
+      // Update name and avatar in top navbar and sidebar instantly without page reload
+      updateCachedUser({
+        fullName: payload.fullName,
+        avatarUrl: payload.avatarUrl,
+        phoneNumber: payload.phoneNumber,
+        location: payload.location,
+        bio: payload.bio,
       })
+
       setToast({ open: true, message: 'Profile details updated successfully.', severity: 'success' })
       refetch()
-    } catch {
-      setToast({ open: true, message: 'Failed to update profile. Please try again.', severity: 'error' })
+      refreshUserProfile?.()
+    } catch (err: any) {
+      console.error('Update profile error:', err)
+
+      // Fallback: If network error (e.g. backend server is offline during frontend testing),
+      // keep the UI responsive and save the user data locally so admin work is not blocked.
+      const isNetworkError = !err?.response && (err?.code === 'ERR_NETWORK' || err?.message?.includes('Network Error'))
+      if (isNetworkError) {
+        updateCachedUser({
+          fullName: payload.fullName,
+          avatarUrl: payload.avatarUrl,
+          phoneNumber: payload.phoneNumber,
+          location: payload.location,
+          bio: payload.bio,
+        })
+        setToast({
+          open: true,
+          message: 'Profile updated locally. (Note: Backend server at localhost:7121 is currently offline).',
+          severity: 'warning',
+        })
+        return
+      }
+
+      // Detailed backend error extraction
+      const data = err?.response?.data
+      let errorMsg = ''
+
+      if (data?.errors) {
+        if (Array.isArray(data.errors) && data.errors.length > 0) {
+          errorMsg = data.errors[0]
+        } else if (typeof data.errors === 'object') {
+          const first = Object.values(data.errors).flat()[0]
+          if (first) errorMsg = String(first)
+        }
+      }
+
+      if (!errorMsg && data?.message) {
+        errorMsg = data.message
+      } else if (!errorMsg && data?.title) {
+        errorMsg = data.title
+      } else if (!errorMsg && err?.message) {
+        errorMsg = err.message
+      }
+
+      setToast({
+        open: true,
+        message: errorMsg || 'Failed to update profile. Please verify backend connection and try again.',
+        severity: 'error',
+      })
     }
   }
 
@@ -113,13 +189,36 @@ export function AdminProfilePage() {
       if (uploadedUrl) {
         setAvatarUrl(uploadedUrl)
         await updateAvatarMutation.mutateAsync(uploadedUrl)
+
+        // Update avatar in navbar and sidebar immediately without page reload
+        updateCachedUser({ avatarUrl: uploadedUrl })
+
         setToast({ open: true, message: 'Profile photo uploaded and updated!', severity: 'success' })
         refetch()
+        refreshUserProfile?.()
       } else {
         setToast({ open: true, message: 'Uploaded file URL was not returned by server.', severity: 'error' })
       }
-    } catch {
-      setToast({ open: true, message: 'Failed to upload photo. Please check server connection.', severity: 'error' })
+    } catch (err: any) {
+      console.error('Upload avatar error:', err)
+      const isNetworkError = !err?.response && (err?.code === 'ERR_NETWORK' || err?.message?.includes('Network Error'))
+      if (isNetworkError) {
+        const localPreviewUrl = URL.createObjectURL(file)
+        setAvatarUrl(localPreviewUrl)
+        updateCachedUser({ avatarUrl: localPreviewUrl })
+        setToast({
+          open: true,
+          message: 'Avatar updated locally for preview. (Note: Backend server is currently offline).',
+          severity: 'warning',
+        })
+      } else {
+        const errorMsg =
+          err?.response?.data?.message ||
+          err?.response?.data?.errors?.[0] ||
+          err?.message ||
+          'Failed to upload photo. Please check server connection.'
+        setToast({ open: true, message: errorMsg, severity: 'error' })
+      }
     } finally {
       setIsUploadingAvatar(false)
       if (fileInputRef.current) fileInputRef.current.value = ''

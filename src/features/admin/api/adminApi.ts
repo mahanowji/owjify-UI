@@ -62,7 +62,7 @@ export const adminApi = {
     apiClient.put<ApiResponse<UserProfileDto>>('/profiles/me', request),
 
   updateAvatar: (avatarUrl: string) =>
-    apiClient.post<ApiResponse<{ avatarUrl: string }>>('/profiles/avatar', avatarUrl, {
+    apiClient.post<ApiResponse<{ avatarUrl: string }>>('/profiles/avatar', JSON.stringify(avatarUrl), {
       headers: { 'Content-Type': 'application/json' },
     }),
 
@@ -122,8 +122,7 @@ export const adminApi = {
   // Audit Logs & Settings
   // -----------------------------------------------------------
   getAuditLogs: (params?: {
-    userId?: string
-    entityName?: string
+    userEmail?: string
     pageNumber?: number
     pageSize?: number
   }) =>

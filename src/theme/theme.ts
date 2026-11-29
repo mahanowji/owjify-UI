@@ -9,32 +9,32 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
     palette: {
       mode,
       primary: {
-        main: isDark ? '#a855f7' : '#7c3aed',
-        light: isDark ? '#c084fc' : '#8b5cf6',
-        dark: isDark ? '#7c3aed' : '#6d28d9',
+        main: isDark ? '#8b5cf6' : '#6d28d9',
+        light: isDark ? '#a78bfa' : '#8b5cf6',
+        dark: isDark ? '#7c3aed' : '#5b21b6',
         contrastText: '#ffffff',
       },
       secondary: {
-        main: isDark ? '#c084fc' : '#a855f7',
-        light: isDark ? '#e9d5ff' : '#c084fc',
-        dark: isDark ? '#9333ea' : '#7e22ce',
+        main: isDark ? '#a78bfa' : '#7c3aed',
+        light: isDark ? '#c4b5fd' : '#a78bfa',
+        dark: isDark ? '#6d28d9' : '#5b21b6',
         contrastText: '#ffffff',
       },
       background: {
-        default: isDark ? '#080c18' : '#f8fafc',
-        paper: isDark ? '#0f172a' : '#ffffff',
+        default: isDark ? '#070b14' : '#f8fafc',
+        paper: isDark ? '#0d1527' : '#ffffff',
       },
       text: {
         primary: isDark ? '#f8fafc' : '#0f172a',
         secondary: isDark ? '#94a3b8' : '#475569',
       },
-      divider: isDark ? '#1e293b' : '#e2e8f0',
+      divider: isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0',
       error: {
-        main: '#fb7185',
+        main: '#f43f5e',
         contrastText: '#ffffff',
       },
       warning: {
-        main: '#fb923c',
+        main: '#f59e0b',
         contrastText: '#ffffff',
       },
       info: {
@@ -42,25 +42,32 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
         contrastText: '#ffffff',
       },
       success: {
-        main: isDark ? '#34d399' : '#10b981',
+        main: '#10b981',
         contrastText: '#ffffff',
       },
     },
     typography: {
-      fontFamily: 'Inter, "Segoe UI", Arial, sans-serif',
-      button: { textTransform: 'none', fontWeight: 700 },
+      fontFamily: '"Plus Jakarta Sans", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif',
+      h1: { fontWeight: 800, letterSpacing: '-0.03em' },
+      h2: { fontWeight: 800, letterSpacing: '-0.025em' },
+      h3: { fontWeight: 750, letterSpacing: '-0.02em' },
+      h4: { fontWeight: 750, letterSpacing: '-0.02em' },
+      h5: { fontWeight: 700, letterSpacing: '-0.015em' },
+      h6: { fontWeight: 700, letterSpacing: '-0.01em' },
+      subtitle1: { fontWeight: 600, letterSpacing: '-0.01em' },
+      subtitle2: { fontWeight: 600 },
+      body1: { letterSpacing: '-0.005em' },
+      body2: { letterSpacing: '-0.005em' },
+      button: { textTransform: 'none', fontWeight: 700, letterSpacing: '0.01em' },
     },
     shape: { borderRadius: 12 },
     components: {
       MuiCssBaseline: {
         styleOverrides: {
-          '*, *::before, *::after': {
-            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
-          },
           body: {
-            backgroundColor: isDark ? '#080c18' : '#f8fafc',
+            backgroundColor: isDark ? '#070b14' : '#f8fafc',
             color: isDark ? '#f8fafc' : '#0f172a',
-            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
+            transition: 'background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s cubic-bezier(0.4, 0, 0.2, 1)',
           },
         },
       },
@@ -71,11 +78,11 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
         styleOverrides: {
           root: {
             borderRadius: 10,
-            backgroundColor: isDark ? '#0b1120' : '#ffffff',
-            '& fieldset': { borderColor: isDark ? '#1e293b' : '#cbd5e1' },
-            '&:hover fieldset': { borderColor: isDark ? '#334155' : '#94a3b8' },
+            backgroundColor: isDark ? '#090e1b' : '#ffffff',
+            '& fieldset': { borderColor: isDark ? 'rgba(255, 255, 255, 0.1)' : '#cbd5e1' },
+            '&:hover fieldset': { borderColor: isDark ? 'rgba(255, 255, 255, 0.25)' : '#94a3b8' },
             '&.Mui-focused fieldset': {
-              borderColor: isDark ? '#a855f7' : '#7c3aed',
+              borderColor: isDark ? '#8b5cf6' : '#6d28d9',
               borderWidth: 1.5,
             },
           },
@@ -100,22 +107,37 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
         styleOverrides: {
           root: {
             color: isDark ? '#475569' : '#94a3b8',
-            '&.Mui-checked': { color: isDark ? '#a855f7' : '#7c3aed' },
+            '&.Mui-checked': { color: isDark ? '#8b5cf6' : '#6d28d9' },
           },
         },
       },
       MuiButton: {
         styleOverrides: {
-          root: { borderRadius: 10, minHeight: 48, fontWeight: 750 },
+          root: {
+            borderRadius: 10,
+            minHeight: 44,
+            fontWeight: 700,
+            letterSpacing: '0.01em',
+            boxShadow: 'none',
+            '&:hover': { boxShadow: 'none' },
+          },
           containedPrimary: {
-            backgroundColor: isDark ? '#a855f7' : '#7c3aed',
+            backgroundColor: isDark ? '#7c3aed' : '#6d28d9',
+            backgroundImage: isDark
+              ? 'linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)'
+              : 'linear-gradient(135deg, #7c3aed 0%, #6d28d9 100%)',
             color: '#ffffff',
+            boxShadow: isDark ? '0 4px 14px 0 rgba(124, 58, 237, 0.35)' : '0 4px 12px 0 rgba(109, 40, 217, 0.25)',
             '&:hover': {
-              backgroundColor: isDark ? '#9333ea' : '#6d28d9',
+              backgroundColor: isDark ? '#6d28d9' : '#5b21b6',
+              backgroundImage: 'none',
+              boxShadow: isDark ? '0 6px 20px 0 rgba(124, 58, 237, 0.45)' : '0 6px 16px 0 rgba(109, 40, 217, 0.35)',
             },
             '&.Mui-disabled': {
-              backgroundColor: isDark ? '#3b2164' : '#ddd6fe',
-              color: isDark ? '#7e64a8' : '#8b5cf6',
+              backgroundColor: isDark ? '#261a3d' : '#ede9fe',
+              color: isDark ? '#6b5490' : '#a78bfa',
+              backgroundImage: 'none',
+              boxShadow: 'none',
             },
           },
         },
@@ -123,9 +145,38 @@ export function getTheme(mode: ThemeMode = 'dark'): Theme {
       MuiCard: {
         styleOverrides: {
           root: {
-            backgroundColor: isDark ? '#0f172a' : '#ffffff',
-            border: `1px solid ${isDark ? '#1e293b' : '#e2e8f0'}`,
-            transition: 'background-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s cubic-bezier(0.4, 0, 0.2, 1)',
+            backgroundColor: isDark ? '#0d1527' : '#ffffff',
+            border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0'}`,
+            borderRadius: 16,
+            boxShadow: isDark
+              ? '0 4px 20px -2px rgba(0, 0, 0, 0.4), 0 2px 6px -1px rgba(0, 0, 0, 0.2)'
+              : '0 1px 3px 0 rgba(15, 23, 42, 0.06), 0 1px 2px -1px rgba(15, 23, 42, 0.04)',
+            transition: 'background-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.25s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+          },
+        },
+      },
+      MuiTableContainer: {
+        styleOverrides: {
+          root: {
+            borderRadius: 16,
+            border: `1px solid ${isDark ? 'rgba(255, 255, 255, 0.08)' : '#e2e8f0'}`,
+            backgroundColor: isDark ? '#0d1527' : '#ffffff',
+          },
+        },
+      },
+      MuiTableCell: {
+        styleOverrides: {
+          root: {
+            borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : '#f1f5f9',
+            padding: '14px 18px',
+          },
+          head: {
+            backgroundColor: isDark ? '#090e1b' : '#f8fafc',
+            fontWeight: 750,
+            fontSize: '0.78rem',
+            letterSpacing: '0.04em',
+            textTransform: 'uppercase',
+            color: isDark ? '#94a3b8' : '#64748b',
           },
         },
       },

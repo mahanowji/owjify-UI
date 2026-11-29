@@ -189,11 +189,22 @@ export function AdminDashboardPage() {
                 borderColor: 'divider',
                 borderRadius: '16px',
                 height: '100%',
-                boxShadow: 'var(--card-shadow)',
-                transition: 'all 0.2s ease',
+                position: 'relative',
+                overflow: 'hidden',
+                transition: 'all 0.25s cubic-bezier(0.4, 0, 0.2, 1)',
+                '&::before': {
+                  content: '""',
+                  position: 'absolute',
+                  top: 0,
+                  left: 0,
+                  right: 0,
+                  height: '3px',
+                  background: `linear-gradient(90deg, ${card.color}, transparent)`,
+                },
                 '&:hover': {
                   borderColor: 'primary.main',
-                  transform: 'translateY(-2px)',
+                  transform: 'translateY(-3px)',
+                  boxShadow: '0 10px 28px -4px rgba(0, 0, 0, 0.25)',
                 },
               }}
             >

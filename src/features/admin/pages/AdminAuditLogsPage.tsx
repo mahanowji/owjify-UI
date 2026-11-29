@@ -20,7 +20,7 @@ export function AdminAuditLogsPage() {
   const [page, setPage] = useState(1)
 
   const { data, isLoading } = useAdminAuditLogs({
-    entityName: entityFilter || undefined,
+    userEmail: entityFilter,
     pageNumber: page,
     pageSize: 15,
   })
@@ -39,7 +39,7 @@ export function AdminAuditLogsPage() {
 
         <TextField
           size="small"
-          placeholder="Filter by entity (e.g. User, Category)..."
+          placeholder="Filter by email"
           value={entityFilter}
           onChange={e => {
             setEntityFilter(e.target.value)

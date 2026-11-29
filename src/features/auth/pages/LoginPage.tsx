@@ -108,11 +108,12 @@ export function LoginPage() {
   const navigate = useNavigate()
   const loginMutation = useLogin()
 
+  const savedEmail = localStorage.getItem('owjify_remember_email') || ''
   const [showPassword, setShowPassword] = useState(false)
   const [form, setForm] = useState<LoginRequest>({
-    email: '',
+    email: savedEmail,
     password: '',
-    rememberMe: false,
+    rememberMe: !!savedEmail,
   })
 
   const [formError, setFormError] = useState('')
@@ -138,6 +139,13 @@ export function LoginPage() {
 
     loginMutation.mutate(form, {
       onSuccess: (authData) => {
+        // Handle Remember Me in browser
+        if (form.rememberMe) {
+          localStorage.setItem('owjify_remember_email', form.email.trim())
+        } else {
+          localStorage.removeItem('owjify_remember_email')
+        }
+
         // If user is Admin, direct to the Admin Panel immediately!
         if (authData.role === 'Admin') {
           navigate('/admin')
@@ -316,11 +324,12 @@ export function LoginPage() {
         fullWidth
         PaperProps={{
           sx: {
-            backgroundColor: '#131612',
+            backgroundColor: 'background.paper',
             backgroundImage: 'none',
-            border: '1px solid rgba(163, 230, 53, 0.2)',
+            border: '1px solid',
+            borderColor: 'divider',
             borderRadius: '16px',
-            color: '#fff',
+            color: 'text.primary',
             padding: '8px',
           },
         }}
@@ -329,7 +338,7 @@ export function LoginPage() {
           <IconButton
             aria-label="close"
             onClick={handleCloseModal}
-            sx={{ position: 'absolute', right: 8, top: 8, color: 'rgba(255, 255, 255, 0.5)', '&:hover': { color: '#fff' } }}
+            sx={{ position: 'absolute', right: 8, top: 8, color: 'text.secondary', '&:hover': { color: 'text.primary' } }}
           >
             <CloseIcon fontSize="small" />
           </IconButton>
@@ -338,19 +347,20 @@ export function LoginPage() {
             <ErrorOutlineIcon sx={{ fontSize: 32, color: '#ef4444' }} />
           </Box>
 
-          <Typography variant="h6" sx={{ fontWeight: 600, mb: 1, fontSize: '1.2rem' }}>
+          <Typography variant="h6" sx={{ fontWeight: 700, mb: 1, fontSize: '1.2rem', color: 'text.primary' }}>
             Login Failed
           </Typography>
 
-          <Typography sx={{ color: 'rgba(255, 255, 255, 0.6)', fontSize: '0.9rem', mb: 3 }}>
+          <Typography sx={{ color: 'text.secondary', fontSize: '0.9rem', mb: 3 }}>
             {currentErrorMessage}
           </Typography>
 
           <Button
             onClick={handleCloseModal}
             variant="contained"
+            color="primary"
             fullWidth
-            sx={{ backgroundColor: '#A3E635', color: '#10140E', fontWeight: 600, textTransform: 'none', borderRadius: '8px', '&:hover': { backgroundColor: '#8bcc2b' } }}
+            sx={{ fontWeight: 700, borderRadius: '10px' }}
           >
             Try Again
           </Button>

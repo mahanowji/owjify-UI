@@ -12,7 +12,10 @@ export const apiClient = axios.create({
 
 // Request Interceptor: Attach Access Token
 apiClient.interceptors.request.use((config) => {
-  const token = localStorage.getItem('accessToken') || localStorage.getItem('owjify_token')
+  const token =
+    localStorage.getItem('accessToken') ||
+    sessionStorage.getItem('accessToken') ||
+    localStorage.getItem('owjify_token')
   if (token && config.headers) {
     config.headers.Authorization = `Bearer ${token}`
   }
@@ -64,13 +67,18 @@ apiClient.interceptors.response.use(
       originalRequest._retry = true
       isRefreshing = true
 
-      const accessToken = localStorage.getItem('accessToken')
-      const refreshToken = localStorage.getItem('refreshToken')
+      const isLocalStorage = !!localStorage.getItem('accessToken')
+      const storage = isLocalStorage ? localStorage : sessionStorage
+      const accessToken = storage.getItem('accessToken')
+      const refreshToken = storage.getItem('refreshToken')
 
       if (!refreshToken || !accessToken) {
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
         localStorage.removeItem('user')
+        sessionStorage.removeItem('accessToken')
+        sessionStorage.removeItem('refreshToken')
+        sessionStorage.removeItem('user')
         isRefreshing = false
         return Promise.reject(error)
       }
@@ -86,8 +94,10 @@ apiClient.interceptors.response.use(
         const newRefreshToken = data.refreshToken
 
         if (newAccessToken) {
-          localStorage.setItem('accessToken', newAccessToken)
-          localStorage.setItem('refreshToken', newRefreshToken)
+          storage.setItem('accessToken', newAccessToken)
+          if (newRefreshToken) {
+            storage.setItem('refreshToken', newRefreshToken)
+          }
 
           if (originalRequest.headers) {
             originalRequest.headers.Authorization = `Bearer ${newAccessToken}`
@@ -101,6 +111,9 @@ apiClient.interceptors.response.use(
         localStorage.removeItem('accessToken')
         localStorage.removeItem('refreshToken')
         localStorage.removeItem('user')
+        sessionStorage.removeItem('accessToken')
+        sessionStorage.removeItem('refreshToken')
+        sessionStorage.removeItem('user')
         return Promise.reject(refreshErr)
       } finally {
         isRefreshing = false
