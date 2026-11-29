@@ -3,7 +3,6 @@ import {
   AppBar,
   Avatar,
   Box,
-  Chip,
   CssBaseline,
   Divider,
   Drawer,
@@ -92,11 +91,11 @@ export function AdminLayout() {
         display: 'flex',
         flexDirection: 'column',
         height: '100%',
-        bgcolor: '#0B1230',
-        color: '#E9ECFF',
-        borderRight: '1px solid rgba(139, 92, 246, 0.18)',
+        bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-panel)' : 'var(--bg-surface)'),
+        borderRight: '1px solid',
+        borderColor: 'divider',
         overflow: 'hidden',
-        transition: 'background-color 420ms ease, color 420ms ease, border-color 420ms ease',
+        transition: 'background-color 0.2s ease',
       }}
     >
       {/* Brand Header */}
@@ -120,7 +119,7 @@ export function AdminLayout() {
                 fontWeight: 850,
                 fontSize: '1.1rem',
                 letterSpacing: '0.12em',
-                color: '#FFFFFF',
+                color: 'text.primary',
                 lineHeight: 1.1,
               }}
             >
@@ -151,8 +150,8 @@ export function AdminLayout() {
                   py: 1.2,
                   px: compact ? 0 : 1.8,
                   justifyContent: compact ? 'center' : 'flex-start',
-                  color: '#AAB4D6',
-                  transition: 'all 420ms ease',
+                  color: 'text.secondary',
+                  transition: 'all 0.2s ease',
                   '&:hover': {
                     bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(139, 92, 246, 0.06)' : 'rgba(109, 40, 217, 0.08)'),
                     color: 'text.primary',
@@ -203,8 +202,8 @@ export function AdminLayout() {
       <Box
         sx={{
           p: compact ? 1.5 : 2,
-          bgcolor: '#080E26',
-          transition: 'background-color 420ms ease',
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'var(--bg-app)' : 'var(--bg-panel)'),
+          transition: 'background-color 0.2s ease',
         }}
       >
         <Tooltip
@@ -251,7 +250,7 @@ export function AdminLayout() {
                   sx={{
                     fontSize: '0.86rem',
                     fontWeight: 700,
-                    color: '#FFFFFF',
+                    color: 'text.primary',
                     whiteSpace: 'nowrap',
                     textOverflow: 'ellipsis',
                     overflow: 'hidden',
@@ -263,7 +262,7 @@ export function AdminLayout() {
                 <Typography
                   sx={{
                     fontSize: '0.74rem',
-                    color: '#AAB4D6',
+                    color: 'text.secondary',
                     whiteSpace: 'nowrap',
                     textOverflow: 'ellipsis',
                     overflow: 'hidden',
@@ -365,7 +364,7 @@ export function AdminLayout() {
           borderBottom: '1px solid',
           borderColor: 'rgba(167, 139, 250, 0.35)',
           color: '#FFFFFF',
-          transition: 'width 0.25s ease, margin-left 0.25s ease, background 420ms ease, color 420ms ease',
+          transition: 'width 0.25s ease, margin-left 0.25s ease, background 0.3s ease, color 0.3s ease',
         }}
       >
         <Toolbar sx={{ justifyContent: 'space-between', minHeight: 64 }}>
@@ -434,7 +433,7 @@ export function AdminLayout() {
           '& .MuiDrawer-paper': {
             boxSizing: 'border-box',
             width: drawerWidth,
-            bgcolor: '#0B1230',
+            bgcolor: 'background.paper',
           },
         }}
       >
@@ -452,8 +451,8 @@ export function AdminLayout() {
             boxSizing: 'border-box',
             width: currentDrawerWidth,
             overflowX: 'hidden',
-            bgcolor: '#0B1230',
-            transition: 'width 0.25s ease, background-color 420ms ease',
+            bgcolor: 'background.paper',
+            transition: 'width 0.25s ease',
           },
         }}
       >
