@@ -44,10 +44,7 @@ import {
   useOperatorAddTicketMessage,
   useOperatorDeleteTicketMessage,
   useOperatorUpdateTicketStatus,
-  useOperatorAssignTicket,
-  useOperatorUnassignTicket,
 } from '../hooks/useOperator'
-import { useAdminUsers } from '../../admin/hooks/useAdmin'
 
 import type {
   TicketPriorityType,
@@ -109,11 +106,6 @@ export function OperatorSupportPage() {
   const [replyContent, setReplyContent] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
 
-  // Fetch operators list for the assignment dropdown
-  const { data: operatorsData } = useAdminUsers({ role: 'Operator', pageSize: 100 })
-  const assignTicketMutation = useOperatorAssignTicket()
-  const unassignTicketMutation = useOperatorUnassignTicket()
-
   const statusParam =
     statusFilter === 'All'
       ? undefined
@@ -173,28 +165,6 @@ export function OperatorSupportPage() {
           t.assignedOperatorName?.toLowerCase().includes(searchTerm.toLowerCase())
       )
     : ticketsList
-
-  // Handle assigning or unassigning ticket
-  const handleAssignOperator = async (operatorId: string) => {
-    if (!activeTicketId) return
-
-    try {
-      if (!operatorId) {
-        await unassignTicketMutation.mutateAsync(activeTicketId)
-        setToastMessage('Ticket successfully unassigned.')
-      } else {
-        await assignTicketMutation.mutateAsync({
-          id: activeTicketId,
-          request: { operatorId },
-        })
-        setToastMessage('Ticket successfully assigned.')
-      }
-
-      await Promise.all([refetch(), refetchTicketDetail()])
-    } catch (err: any) {
-      setToastMessage(err?.response?.data?.message || 'Failed to update ticket assignment.')
-    }
-  }
 
   const handleSendReply = async () => {
     if (!activeTicketId || !replyContent.trim()) return
@@ -627,40 +597,28 @@ export function OperatorSupportPage() {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap' }}>
-            {/* Operator Assignment Dropdown */}
+            {/* Operator Assignment Badge (Read-only for Operators; Only Admin can assign/reassign) */}
             {ticketDetail && (
-              <FormControl size="small" sx={{ minWidth: 170 }}>
-                <Select
-                  value={ticketDetail.assignedOperatorId || ''}
-                  displayEmpty
-                  onChange={e => handleAssignOperator(e.target.value)}
-                  disabled={assignTicketMutation.isPending || unassignTicketMutation.isPending}
-                  sx={{
-                    height: 36,
-                    fontSize: '0.82rem',
-                    fontWeight: 700,
-                    borderRadius: '8px',
-                    bgcolor: 'background.paper',
-                    color: 'text.primary',
-                    '& .MuiSelect-select': {
-                      display: 'flex',
-                      alignItems: 'center',
-                      py: 0.8,
-                    },
-                  }}
-                >
-                  <MenuItem value="">
-                    <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontStyle: 'italic' }}>
-                      Unassigned (All Staff)
-                    </Typography>
-                  </MenuItem>
-                  {operatorsData?.items?.map(op => (
-                    <MenuItem key={op.id} value={op.id} sx={{ fontSize: '0.82rem', fontWeight: 600 }}>
-                      {op.fullName || op.email}
-                    </MenuItem>
-                  ))}
-                </Select>
-              </FormControl>
+              <Chip
+                icon={<AssignmentIndOutlinedIcon sx={{ fontSize: '14px !important', color: ticketDetail.assignedOperatorId ? '#38bdf8' : 'inherit' }} />}
+                label={
+                  ticketDetail.assignedOperatorName
+                    ? (ticketDetail.assignedOperatorId?.toLowerCase() === currentUserId?.toLowerCase()
+                        ? 'Assigned to You'
+                        : `Assigned: ${ticketDetail.assignedOperatorName}`)
+                    : 'Unassigned Pool'
+                }
+                size="small"
+                sx={{
+                  bgcolor: ticketDetail.assignedOperatorId ? 'rgba(56, 189, 248, 0.12)' : 'rgba(148, 163, 184, 0.12)',
+                  color: ticketDetail.assignedOperatorId ? '#38bdf8' : 'text.secondary',
+                  border: '1px solid',
+                  borderColor: ticketDetail.assignedOperatorId ? 'rgba(56, 189, 248, 0.3)' : 'divider',
+                  fontWeight: 750,
+                  fontSize: '0.78rem',
+                  height: 34,
+                }}
+              />
             )}
 
             {/* Status Dropdown */}
