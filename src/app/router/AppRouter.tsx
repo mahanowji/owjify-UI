@@ -26,6 +26,12 @@ import { OperatorSupportPage } from '../../features/operator/pages/OperatorSuppo
 import { OperatorReportsPage } from '../../features/operator/pages/OperatorReportsPage'
 import { OperatorProfilePage } from '../../features/operator/pages/OperatorProfilePage'
 
+import { CustomerRoute } from '../../features/customer/components/CustomerRoute'
+import { CustomerLayout } from '../../features/customer/layout/CustomerLayout'
+import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
+import { CustomerSupportPage } from '../../features/customer/pages/CustomerSupportPage'
+import { CustomerProfilePage } from '../../features/customer/pages/CustomerProfilePage'
+
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -37,6 +43,15 @@ export function AppRouter() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        {/* Protected Customer / Client Portal Routes */}
+        <Route path="/dashboard" element={<CustomerRoute />}>
+          <Route element={<CustomerLayout />}>
+            <Route index element={<CustomerDashboardPage />} />
+            <Route path="support" element={<CustomerSupportPage />} />
+            <Route path="profile" element={<CustomerProfilePage />} />
+          </Route>
+        </Route>
 
         {/* Protected Operator Helpdesk Routes */}
         <Route path="/operator" element={<OperatorRoute />}>

@@ -146,13 +146,13 @@ export function LoginPage() {
           localStorage.removeItem('owjify_remember_email')
         }
 
-        // If user is Admin, direct to Admin Panel; if Operator, direct to Operator Console!
+        // Route users according to role: Admin -> /admin, Operator -> /operator, Customer -> /dashboard
         if (authData.role === 'Admin') {
           navigate('/admin')
         } else if (authData.role === 'Operator') {
           navigate('/operator')
         } else {
-          navigate('/')
+          navigate('/dashboard')
         }
       },
       onError: () => {

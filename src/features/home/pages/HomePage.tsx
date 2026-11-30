@@ -13,6 +13,7 @@ import {
 
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
+import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined'
 import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
@@ -104,6 +105,24 @@ export function HomePage() {
                     }}
                   >
                     Operator Workspace
+                  </Button>
+                )}
+
+                {role !== 'Admin' && role !== 'Operator' && (
+                  <Button
+                    component={Link}
+                    to="/dashboard"
+                    variant="contained"
+                    startIcon={<DashboardOutlinedIcon />}
+                    sx={{
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      fontWeight: 750,
+                      borderRadius: '10px',
+                      '&:hover': { bgcolor: 'primary.dark' },
+                    }}
+                  >
+                    Client Dashboard
                   </Button>
                 )}
 
@@ -202,13 +221,15 @@ export function HomePage() {
                 </Box>
 
                 <Chip
-                  label={role}
+                  label={role || 'Customer'}
                   sx={{
-                    bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(163, 230, 53, 0.12)' : 'rgba(101, 163, 13, 0.12)'),
-                    color: 'primary.main',
-                    border: '1px solid',
-                    borderColor: theme => (theme.palette.mode === 'dark' ? 'rgba(163, 230, 53, 0.25)' : 'rgba(101, 163, 13, 0.25)'),
-                    fontWeight: 750,
+                    bgcolor: 'rgba(56, 189, 248, 0.12)',
+                    color: '#38bdf8',
+                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                    fontWeight: 800,
+                    fontSize: '0.78rem',
+                    letterSpacing: '0.04em',
+                    textTransform: 'uppercase',
                   }}
                 />
               </Box>
@@ -237,6 +258,19 @@ export function HomePage() {
                     sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 750 }}
                   >
                     Operator Helpdesk
+                  </Button>
+                )}
+
+                {role !== 'Admin' && role !== 'Operator' && (
+                  <Button
+                    component={Link}
+                    to="/dashboard"
+                    variant="contained"
+                    size="small"
+                    startIcon={<DashboardOutlinedIcon />}
+                    sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 750 }}
+                  >
+                    Client Dashboard
                   </Button>
                 )}
 
