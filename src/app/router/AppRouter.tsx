@@ -19,6 +19,13 @@ import { AdminReportsPage } from '../../features/admin/pages/AdminReportsPage'
 import { AdminSupportPage } from '../../features/admin/pages/AdminSupportPage'
 import { AdminProfilePage } from '../../features/admin/pages/AdminProfilePage'
 
+import { OperatorRoute } from '../../features/operator/components/OperatorRoute'
+import { OperatorLayout } from '../../features/operator/layout/OperatorLayout'
+import { OperatorDashboardPage } from '../../features/operator/pages/OperatorDashboardPage'
+import { OperatorSupportPage } from '../../features/operator/pages/OperatorSupportPage'
+import { OperatorReportsPage } from '../../features/operator/pages/OperatorReportsPage'
+import { OperatorProfilePage } from '../../features/operator/pages/OperatorProfilePage'
+
 export function AppRouter() {
   return (
     <BrowserRouter>
@@ -30,6 +37,16 @@ export function AppRouter() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
+
+        {/* Protected Operator Helpdesk Routes */}
+        <Route path="/operator" element={<OperatorRoute />}>
+          <Route element={<OperatorLayout />}>
+            <Route index element={<OperatorDashboardPage />} />
+            <Route path="support" element={<OperatorSupportPage />} />
+            <Route path="reports" element={<OperatorReportsPage />} />
+            <Route path="profile" element={<OperatorProfilePage />} />
+          </Route>
+        </Route>
 
         {/* Protected Admin Console Routes */}
         <Route path="/admin" element={<AdminRoute />}>

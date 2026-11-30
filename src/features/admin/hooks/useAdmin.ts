@@ -88,7 +88,8 @@ export function useReviewVerification() {
 }
 
 export function useAdminAuditLogs(params?: {
-  userEmail?: string
+  userId?: string
+  entityName?: string
   pageNumber?: number
   pageSize?: number
 }) {
@@ -283,6 +284,23 @@ export function useAddTicketMessage() {
   })
 }
 
+export function useDeleteTicketMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: ({
+      ticketId,
+      messageId,
+    }: {
+      ticketId: string
+      messageId: string
+    }) => adminApi.deleteTicketMessage(ticketId, messageId),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['adminTicketDetail', variables.ticketId] })
+      queryClient.invalidateQueries({ queryKey: ['adminTickets'] })
+    },
+  })
+}
+
 export function useUpdateTicketStatus() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -318,7 +336,6 @@ export function useAssignTicket() {
   })
 }
 
-
 export function useUnassignTicket() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -329,7 +346,6 @@ export function useUnassignTicket() {
     },
   })
 }
-
 
 // -------------------------------------------------------------
 // Admin & User Profile Hooks

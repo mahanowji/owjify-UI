@@ -99,15 +99,18 @@ export const adminApi = {
   addTicketMessage: (id: string, request: AddTicketMessageRequest) =>
     apiClient.post<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/messages`, request),
 
+  deleteTicketMessage: (ticketId: string, messageId: string) =>
+    apiClient.delete<ApiResponse<string>>(`/support/tickets/${ticketId}/messages/${messageId}`),
+
   updateTicketStatus: (id: string, request: UpdateTicketStatusRequest) =>
     apiClient.patch<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/status`, request),
 
   assignTicket: (id: string, request: AssignTicketRequest) =>
     apiClient.patch<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/assign`, request),
 
-
   unassignTicket: (id: string) =>
     apiClient.patch<ApiResponse<SupportTicketDto>>(`/support/tickets/${id}/unassign`),
+
   // -----------------------------------------------------------
   // Verifications
   // -----------------------------------------------------------
@@ -125,7 +128,8 @@ export const adminApi = {
   // Audit Logs & Settings
   // -----------------------------------------------------------
   getAuditLogs: (params?: {
-    userEmail?: string
+    userId?: string
+    entityName?: string
     pageNumber?: number
     pageSize?: number
   }) =>

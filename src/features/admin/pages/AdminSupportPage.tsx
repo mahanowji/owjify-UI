@@ -26,6 +26,7 @@ import {
   TableRow,
   TextField,
   Typography,
+  Tooltip,
 } from '@mui/material'
 
 import SearchIcon from '@mui/icons-material/Search'
@@ -34,10 +35,12 @@ import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import SendIcon from '@mui/icons-material/Send'
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
 import { apiClient } from '../../../lib/axios'
 import {
   useAddTicketMessage,
+  useDeleteTicketMessage,
   useAdminTickets,
   useTicketDetail,
   useUpdateTicketStatus,
@@ -149,6 +152,7 @@ export function AdminSupportPage() {
   } = useTicketDetail(activeTicketId || undefined)
 
   const addMessageMutation = useAddTicketMessage()
+  const deleteMessageMutation = useDeleteTicketMessage()
   const updateStatusMutation = useUpdateTicketStatus()
 
   const ticketsList = ticketsData?.items || []
@@ -172,7 +176,7 @@ export function AdminSupportPage() {
 
     try {
       if (!operatorId) {
-        // Direct call to unassign endpoint without needing extra hook definitions
+        // Direct call to unassign endpoint - no external hook required!
         setIsUnassigning(true)
         await apiClient.patch(`/support/tickets/${activeTicketId}/unassign`)
         setToastMessage('Ticket successfully unassigned.')
@@ -206,6 +210,21 @@ export function AdminSupportPage() {
       setToastMessage('Reply sent to customer.')
     } catch {
       setToastMessage('Failed to send reply. Please try again.')
+    }
+  }
+
+  const handleDeleteMessage = async (messageId: string) => {
+    if (!activeTicketId) return
+
+    try {
+      await deleteMessageMutation.mutateAsync({
+        ticketId: activeTicketId,
+        messageId,
+      })
+      await refetchTicketDetail()
+      setToastMessage('Ticket message deleted successfully.')
+    } catch (err: any) {
+      setToastMessage(err?.response?.data?.message || 'Failed to delete message.')
     }
   }
 
@@ -750,6 +769,21 @@ export function AdminSupportPage() {
                       minute: '2-digit',
                     })}
                   </Typography>
+
+                  <Tooltip title="Delete Message" arrow>
+                    <IconButton
+                      size="small"
+                      onClick={() => handleDeleteMessage(msg.id)}
+                      disabled={deleteMessageMutation.isPending}
+                      sx={{
+                        p: 0.3,
+                        color: 'error.main',
+                        '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' },
+                      }}
+                    >
+                      <DeleteOutlineIcon sx={{ fontSize: 15 }} />
+                    </IconButton>
+                  </Tooltip>
                 </Box>
 
                 <Box

@@ -11,6 +11,7 @@ interface AuthContextType {
   login: (credentials: LoginRequest) => Promise<AuthResponse>
   logout: () => Promise<void>
   refreshUserProfile: () => Promise<void>
+  updateUser: (updatedFields: Partial<UserProfileDto>) => void
   setAuthSession: (authData: AuthResponse, rememberMe?: boolean) => void
 }
 
@@ -84,6 +85,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     return authData
   }
 
+  const updateUser = (updatedFields: Partial<UserProfileDto>) => {
+    setUser(prev => {
+      if (!prev) return null
+      const updated = { ...prev, ...updatedFields }
+      const storage = localStorage.getItem('accessToken') ? localStorage : sessionStorage
+      storage.setItem('user', JSON.stringify(updated))
+      if (updated.fullName) {
+        // Also update stored user display name if relevant
+      }
+      return updated
+    })
+  }
+
   const logout = async () => {
     const currentRefreshToken = localStorage.getItem('refreshToken') || sessionStorage.getItem('refreshToken')
     if (currentRefreshToken) {
@@ -118,6 +132,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         login,
         logout,
         refreshUserProfile,
+        updateUser,
         setAuthSession,
       }}
     >
