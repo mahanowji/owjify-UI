@@ -1,3 +1,4 @@
+
 import { useState } from 'react'
 import {
   Alert,
@@ -106,7 +107,6 @@ export function AdminSupportPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [isUnassigning, setIsUnassigning] = useState(false)
 
-  // Fetch operators list for the assignment dropdown
   const { data: operatorsData } = useAdminUsers({ role: 'Operator', pageSize: 100 })
   const assignTicketMutation = useAssignTicket()
 
@@ -170,13 +170,11 @@ export function AdminSupportPage() {
       )
     : ticketsList
 
-  // Handle assigning or unassigning ticket
   const handleAssignOperator = async (operatorId: string) => {
     if (!activeTicketId) return
 
     try {
       if (!operatorId) {
-        // Direct call to unassign endpoint - no external hook required!
         setIsUnassigning(true)
         await apiClient.patch(`/support/tickets/${activeTicketId}/unassign`)
         setToastMessage('Ticket successfully unassigned.')
@@ -457,7 +455,6 @@ export function AdminSupportPage() {
                       </Typography>
                     </TableCell>
 
-                    {/* Assigned Operator Column */}
                     <TableCell>
                       {ticket.assignedOperatorName ? (
                         <Chip
@@ -627,7 +624,6 @@ export function AdminSupportPage() {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap' }}>
-            {/* Operator Assignment Dropdown */}
             {ticketDetail && (
               <FormControl size="small" sx={{ minWidth: 170 }}>
                 <Select
@@ -663,7 +659,6 @@ export function AdminSupportPage() {
               </FormControl>
             )}
 
-            {/* Status Dropdown */}
             {ticketDetail && (
               <FormControl size="small" sx={{ minWidth: 140 }}>
                 <Select
@@ -770,20 +765,23 @@ export function AdminSupportPage() {
                     })}
                   </Typography>
 
-                  <Tooltip title="Delete Message" arrow>
-                    <IconButton
-                      size="small"
-                      onClick={() => handleDeleteMessage(msg.id)}
-                      disabled={deleteMessageMutation.isPending}
-                      sx={{
-                        p: 0.3,
-                        color: 'error.main',
-                        '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' },
-                      }}
-                    >
-                      <DeleteOutlineIcon sx={{ fontSize: 15 }} />
-                    </IconButton>
-                  </Tooltip>
+                  {/* Delete button only for staff messages */}
+                  {msg.isStaffReply && (
+                    <Tooltip title="Delete Message" arrow>
+                      <IconButton
+                        size="small"
+                        onClick={() => handleDeleteMessage(msg.id)}
+                        disabled={deleteMessageMutation.isPending}
+                        sx={{
+                          p: 0.3,
+                          color: 'error.main',
+                          '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' },
+                        }}
+                      >
+                        <DeleteOutlineIcon sx={{ fontSize: 15 }} />
+                      </IconButton>
+                    </Tooltip>
+                  )}
                 </Box>
 
                 <Box
