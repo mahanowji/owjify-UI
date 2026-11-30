@@ -12,6 +12,7 @@ import {
 } from '@mui/material'
 
 import AdminPanelSettingsOutlinedIcon from '@mui/icons-material/AdminPanelSettingsOutlined'
+import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import WorkspacePremiumOutlinedIcon from '@mui/icons-material/WorkspacePremiumOutlined'
 import LockResetOutlinedIcon from '@mui/icons-material/LockResetOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
@@ -85,6 +86,24 @@ export function HomePage() {
                     }}
                   >
                     Admin Control Center
+                  </Button>
+                )}
+
+                {role === 'Operator' && (
+                  <Button
+                    component={Link}
+                    to="/operator"
+                    variant="contained"
+                    startIcon={<SupportAgentOutlinedIcon />}
+                    sx={{
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      fontWeight: 750,
+                      borderRadius: '10px',
+                      '&:hover': { bgcolor: 'primary.dark' },
+                    }}
+                  >
+                    Operator Workspace
                   </Button>
                 )}
 
@@ -205,6 +224,19 @@ export function HomePage() {
                     sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 750 }}
                   >
                     Admin Dashboard
+                  </Button>
+                )}
+
+                {role === 'Operator' && (
+                  <Button
+                    component={Link}
+                    to="/operator"
+                    variant="contained"
+                    size="small"
+                    startIcon={<SupportAgentOutlinedIcon />}
+                    sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 750 }}
+                  >
+                    Operator Helpdesk
                   </Button>
                 )}
 

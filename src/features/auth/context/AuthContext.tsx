@@ -27,16 +27,16 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [isLoading, setIsLoading] = useState(true)
 
   const setAuthSession = (authData: AuthResponse, rememberMe = true) => {
-    const primaryStorage = rememberMe ? localStorage : sessionStorage
-    const secondaryStorage = rememberMe ? sessionStorage : localStorage
+    // Always persist in localStorage to ensure all tabs and navigations retain the session
+    localStorage.setItem('accessToken', authData.accessToken)
+    localStorage.setItem('refreshToken', authData.refreshToken)
+    localStorage.setItem('user_role', authData.role)
 
-    primaryStorage.setItem('accessToken', authData.accessToken)
-    primaryStorage.setItem('refreshToken', authData.refreshToken)
-    primaryStorage.setItem('user_role', authData.role)
-
-    secondaryStorage.removeItem('accessToken')
-    secondaryStorage.removeItem('refreshToken')
-    secondaryStorage.removeItem('user_role')
+    if (!rememberMe) {
+      sessionStorage.setItem('accessToken', authData.accessToken)
+      sessionStorage.setItem('refreshToken', authData.refreshToken)
+      sessionStorage.setItem('user_role', authData.role)
+    }
 
     setToken(authData.accessToken)
     setRole(authData.role)
@@ -50,16 +50,26 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         setUser(profile)
         const storage = localStorage.getItem('accessToken') ? localStorage : sessionStorage
         storage.setItem('user', JSON.stringify(profile))
-        if (profile.accountType) {
-          setRole(profile.accountType)
-          storage.setItem('user_role', profile.accountType)
+
+        // Preserve administrative / staff roles from being downgraded by basic profile accountType
+        const existingRole = localStorage.getItem('user_role') || sessionStorage.getItem('user_role')
+        const roleToSet =
+          existingRole === 'Admin' || existingRole === 'Operator'
+            ? existingRole
+            : profile.accountType || existingRole
+
+        if (roleToSet) {
+          setRole(roleToSet)
+          localStorage.setItem('user_role', roleToSet)
+          sessionStorage.setItem('user_role', roleToSet)
         }
       }
     } catch {
-      // If fetching me fails and there's no valid session, clear
-      setUser(null)
-      localStorage.removeItem('user')
-      sessionStorage.removeItem('user')
+      // Keep cached session intact; only clear if token does not exist
+      const storedToken = localStorage.getItem('accessToken') || sessionStorage.getItem('accessToken')
+      if (!storedToken) {
+        setUser(null)
+      }
     }
   }
 

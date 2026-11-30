@@ -288,7 +288,6 @@ export function AdminLayout() {
             <ListItemButton
               component={Link}
               to="/"
-              target="_blank"
               sx={{
                 borderRadius: '8px',
                 border: '1px solid',

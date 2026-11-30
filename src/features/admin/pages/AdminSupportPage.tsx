@@ -1,4 +1,3 @@
-
 import { useState } from 'react'
 import {
   Alert,
@@ -38,6 +37,7 @@ import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
 import AssignmentIndOutlinedIcon from '@mui/icons-material/AssignmentIndOutlined'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
+import { useAuth } from '../../auth/context/AuthContext'
 import { apiClient } from '../../../lib/axios'
 import {
   useAddTicketMessage,
@@ -97,6 +97,9 @@ function getStatusLabel(status: TicketStatusType): string {
 }
 
 export function AdminSupportPage() {
+  const { user } = useAuth()
+  const currentUserId = user?.userId || (user as any)?.id
+
   const [statusFilter, setStatusFilter] = useState<string>('All')
   const [priorityFilter, setPriorityFilter] = useState<string>('All')
   const [searchTerm, setSearchTerm] = useState('')
@@ -107,6 +110,7 @@ export function AdminSupportPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [isUnassigning, setIsUnassigning] = useState(false)
 
+  // Fetch operators list for the assignment dropdown
   const { data: operatorsData } = useAdminUsers({ role: 'Operator', pageSize: 100 })
   const assignTicketMutation = useAssignTicket()
 
@@ -170,11 +174,13 @@ export function AdminSupportPage() {
       )
     : ticketsList
 
+  // Handle assigning or unassigning ticket
   const handleAssignOperator = async (operatorId: string) => {
     if (!activeTicketId) return
 
     try {
       if (!operatorId) {
+        // Direct call to unassign endpoint - no external hook required!
         setIsUnassigning(true)
         await apiClient.patch(`/support/tickets/${activeTicketId}/unassign`)
         setToastMessage('Ticket successfully unassigned.')
@@ -455,6 +461,7 @@ export function AdminSupportPage() {
                       </Typography>
                     </TableCell>
 
+                    {/* Assigned Operator Column */}
                     <TableCell>
                       {ticket.assignedOperatorName ? (
                         <Chip
@@ -624,6 +631,7 @@ export function AdminSupportPage() {
           </Box>
 
           <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.2, flexWrap: 'wrap' }}>
+            {/* Operator Assignment Dropdown */}
             {ticketDetail && (
               <FormControl size="small" sx={{ minWidth: 170 }}>
                 <Select
@@ -659,6 +667,7 @@ export function AdminSupportPage() {
               </FormControl>
             )}
 
+            {/* Status Dropdown */}
             {ticketDetail && (
               <FormControl size="small" sx={{ minWidth: 140 }}>
                 <Select
@@ -722,102 +731,108 @@ export function AdminSupportPage() {
               </Typography>
             </Box>
           ) : (
-            ticketDetail.messages.map(msg => (
-              <Box
-                key={msg.id}
-                sx={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignSelf: msg.isStaffReply ? 'flex-end' : 'flex-start',
-                  maxWidth: '78%',
-                }}
-              >
+            ticketDetail.messages.map(msg => {
+              const isMyMessage = Boolean(
+                (currentUserId && msg.senderId && currentUserId.toLowerCase() === msg.senderId.toLowerCase()) ||
+                (user?.fullName && msg.senderName && user.fullName.trim().toLowerCase() === msg.senderName.trim().toLowerCase())
+              )
+
+              return (
                 <Box
+                  key={msg.id}
                   sx={{
                     display: 'flex',
-                    alignItems: 'center',
-                    gap: 1,
-                    mb: 0.5,
+                    flexDirection: 'column',
                     alignSelf: msg.isStaffReply ? 'flex-end' : 'flex-start',
+                    maxWidth: '78%',
                   }}
                 >
-                  <Avatar
+                  <Box
                     sx={{
-                      width: 24,
-                      height: 24,
-                      fontSize: '0.72rem',
-                      fontWeight: 800,
-                      bgcolor: msg.isStaffReply ? 'primary.main' : '#38bdf8',
-                      color: '#ffffff',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 1,
+                      mb: 0.5,
+                      alignSelf: msg.isStaffReply ? 'flex-end' : 'flex-start',
                     }}
                   >
-                    {msg.senderName?.charAt(0) || (msg.isStaffReply ? 'S' : 'U')}
-                  </Avatar>
+                    <Avatar
+                      sx={{
+                        width: 24,
+                        height: 24,
+                        fontSize: '0.72rem',
+                        fontWeight: 800,
+                        bgcolor: msg.isStaffReply ? 'primary.main' : '#38bdf8',
+                        color: '#ffffff',
+                      }}
+                    >
+                      {msg.senderName?.charAt(0) || (msg.isStaffReply ? 'S' : 'U')}
+                    </Avatar>
 
-                  <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: 'text.primary' }}>
-                    {msg.senderName} {msg.isStaffReply && '(Staff / Admin)'}
-                  </Typography>
+                    <Typography sx={{ fontSize: '0.78rem', fontWeight: 700, color: 'text.primary' }}>
+                      {msg.senderName} {msg.isStaffReply && '(Staff / Admin)'}
+                    </Typography>
 
-                  <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
-                    {new Date(msg.createdAt).toLocaleTimeString([], {
-                      hour: '2-digit',
-                      minute: '2-digit',
-                    })}
-                  </Typography>
+                    <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                      {new Date(msg.createdAt).toLocaleTimeString([], {
+                        hour: '2-digit',
+                        minute: '2-digit',
+                      })}
+                    </Typography>
 
-                  {/* Delete button only for staff messages */}
-                  {msg.isStaffReply && (
-                    <Tooltip title="Delete Message" arrow>
-                      <IconButton
-                        size="small"
-                        onClick={() => handleDeleteMessage(msg.id)}
-                        disabled={deleteMessageMutation.isPending}
-                        sx={{
-                          p: 0.3,
-                          color: 'error.main',
-                          '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' },
-                        }}
-                      >
-                        <DeleteOutlineIcon sx={{ fontSize: 15 }} />
-                      </IconButton>
-                    </Tooltip>
-                  )}
-                </Box>
+                    {isMyMessage && (
+                      <Tooltip title="Delete Message" arrow>
+                        <IconButton
+                          size="small"
+                          onClick={() => handleDeleteMessage(msg.id)}
+                          disabled={deleteMessageMutation.isPending}
+                          sx={{
+                            p: 0.3,
+                            color: 'error.main',
+                            '&:hover': { bgcolor: 'rgba(239, 68, 68, 0.1)' },
+                          }}
+                        >
+                          <DeleteOutlineIcon sx={{ fontSize: 15 }} />
+                        </IconButton>
+                      </Tooltip>
+                    )}
+                  </Box>
 
-                <Box
-                  sx={{
-                    p: 2,
-                    borderRadius: '12px',
-                    bgcolor: theme =>
-                      msg.isStaffReply
-                        ? theme.palette.mode === 'dark'
-                          ? 'rgba(168, 85, 247, 0.16)'
-                          : 'rgba(124, 58, 237, 0.1)'
-                        : theme.palette.mode === 'dark'
-                          ? '#0f172a'
-                          : '#f1f5f9',
-                    border: '1px solid',
-                    borderColor: theme =>
-                      msg.isStaffReply
-                        ? theme.palette.mode === 'dark'
-                          ? 'rgba(168, 85, 247, 0.35)'
-                          : 'rgba(124, 58, 237, 0.25)'
-                        : 'divider',
-                  }}
-                >
-                  <Typography
+                  <Box
                     sx={{
-                      fontSize: '0.88rem',
-                      color: 'text.primary',
-                      whiteSpace: 'pre-wrap',
-                      lineHeight: 1.45,
+                      p: 2,
+                      borderRadius: '12px',
+                      bgcolor: theme =>
+                        msg.isStaffReply
+                          ? theme.palette.mode === 'dark'
+                            ? 'rgba(168, 85, 247, 0.16)'
+                            : 'rgba(124, 58, 237, 0.1)'
+                          : theme.palette.mode === 'dark'
+                            ? '#0f172a'
+                            : '#f1f5f9',
+                      border: '1px solid',
+                      borderColor: theme =>
+                        msg.isStaffReply
+                          ? theme.palette.mode === 'dark'
+                            ? 'rgba(168, 85, 247, 0.35)'
+                            : 'rgba(124, 58, 237, 0.25)'
+                          : 'divider',
                     }}
                   >
-                    {msg.content}
-                  </Typography>
+                    <Typography
+                      sx={{
+                        fontSize: '0.88rem',
+                        color: 'text.primary',
+                        whiteSpace: 'pre-wrap',
+                        lineHeight: 1.45,
+                      }}
+                    >
+                      {msg.content}
+                    </Typography>
+                  </Box>
                 </Box>
-              </Box>
-            ))
+              )
+            })
           )}
         </DialogContent>
 

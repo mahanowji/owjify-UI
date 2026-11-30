@@ -370,7 +370,6 @@ export function OperatorLayout() {
               <IconButton
                 component={Link}
                 to="/"
-                target="_blank"
                 size="small"
                 sx={{
                   color: 'text.secondary',
