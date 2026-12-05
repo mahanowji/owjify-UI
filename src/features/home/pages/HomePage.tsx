@@ -108,7 +108,25 @@ export function HomePage() {
                   </Button>
                 )}
 
-                {role !== 'Admin' && role !== 'Operator' && (
+                {role === 'Professional' && (
+                  <Button
+                    component={Link}
+                    to="/pro"
+                    variant="contained"
+                    startIcon={<WorkspacePremiumOutlinedIcon />}
+                    sx={{
+                      bgcolor: 'primary.main',
+                      color: 'primary.contrastText',
+                      fontWeight: 750,
+                      borderRadius: '10px',
+                      '&:hover': { bgcolor: 'primary.dark' },
+                    }}
+                  >
+                    Specialist Studio
+                  </Button>
+                )}
+
+                {role === 'Customer' && (
                   <Button
                     component={Link}
                     to="/dashboard"
@@ -261,7 +279,20 @@ export function HomePage() {
                   </Button>
                 )}
 
-                {role !== 'Admin' && role !== 'Operator' && (
+                {role === 'Professional' && (
+                  <Button
+                    component={Link}
+                    to="/pro"
+                    variant="contained"
+                    size="small"
+                    startIcon={<WorkspacePremiumOutlinedIcon />}
+                    sx={{ bgcolor: 'primary.main', color: 'primary.contrastText', fontWeight: 750 }}
+                  >
+                    Specialist Studio
+                  </Button>
+                )}
+
+                {role === 'Customer' && (
                   <Button
                     component={Link}
                     to="/dashboard"

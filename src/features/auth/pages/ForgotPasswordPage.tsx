@@ -77,15 +77,15 @@ export function ForgotPasswordPage() {
           <>
             <Typography component="h1">Check your email</Typography>
             <Typography className="verify-description">
-              If an account with <strong style={{ color: '#A3E635' }}>{email}</strong> exists, we have sent instructions to reset your password.
+              We have generated a temporary password and sent it to <strong style={{ color: '#38bdf8' }}>{email}</strong>. Use it to log in and change your password in your settings.
             </Typography>
 
-            <div className="success-state">
-              <CheckCircleOutlineIcon sx={{ fontSize: 21 }} /> Instructions dispatched
+            <div className="success-state" style={{ color: '#38bdf8' }}>
+              <CheckCircleOutlineIcon sx={{ fontSize: 21, color: '#38bdf8' }} /> Temporary password dispatched
             </div>
 
             <Link to="/login">
-              <Button variant="contained" fullWidth className="submit-button" sx={{ mt: 2 }}>
+              <Button variant="contained" color="primary" fullWidth className="submit-button" sx={{ mt: 2, fontWeight: 750 }}>
                 Return to Login
               </Button>
             </Link>

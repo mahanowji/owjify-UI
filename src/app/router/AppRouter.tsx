@@ -22,6 +22,7 @@ import { AdminProfilePage } from '../../features/admin/pages/AdminProfilePage'
 import { OperatorRoute } from '../../features/operator/components/OperatorRoute'
 import { OperatorLayout } from '../../features/operator/layout/OperatorLayout'
 import { OperatorDashboardPage } from '../../features/operator/pages/OperatorDashboardPage'
+import { OperatorAdvertisementsPage } from '../../features/operator/pages/OperatorAdvertisementsPage'
 import { OperatorSupportPage } from '../../features/operator/pages/OperatorSupportPage'
 import { OperatorReportsPage } from '../../features/operator/pages/OperatorReportsPage'
 import { OperatorProfilePage } from '../../features/operator/pages/OperatorProfilePage'
@@ -31,6 +32,14 @@ import { CustomerLayout } from '../../features/customer/layout/CustomerLayout'
 import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
 import { CustomerSupportPage } from '../../features/customer/pages/CustomerSupportPage'
 import { CustomerProfilePage } from '../../features/customer/pages/CustomerProfilePage'
+
+import { ProfessionalRoute } from '../../features/professional/components/ProfessionalRoute'
+import { ProfessionalLayout } from '../../features/professional/layout/ProfessionalLayout'
+import { ProfessionalDashboardPage } from '../../features/professional/pages/ProfessionalDashboardPage'
+import { ProfessionalAdvertisementsPage } from '../../features/professional/pages/ProfessionalAdvertisementsPage'
+import { ProfessionalRequestsPage } from '../../features/professional/pages/ProfessionalRequestsPage'
+import { ProfessionalVerificationPage } from '../../features/professional/pages/ProfessionalVerificationPage'
+import { ProfessionalProfilePage } from '../../features/professional/pages/ProfessionalProfilePage'
 
 export function AppRouter() {
   return (
@@ -53,10 +62,22 @@ export function AppRouter() {
           </Route>
         </Route>
 
+        {/* Protected Professional Studio Routes */}
+        <Route path="/pro" element={<ProfessionalRoute />}>
+          <Route element={<ProfessionalLayout />}>
+            <Route index element={<ProfessionalDashboardPage />} />
+            <Route path="advertisements" element={<ProfessionalAdvertisementsPage />} />
+            <Route path="requests" element={<ProfessionalRequestsPage />} />
+            <Route path="verification" element={<ProfessionalVerificationPage />} />
+            <Route path="profile" element={<ProfessionalProfilePage />} />
+          </Route>
+        </Route>
+
         {/* Protected Operator Helpdesk Routes */}
         <Route path="/operator" element={<OperatorRoute />}>
           <Route element={<OperatorLayout />}>
             <Route index element={<OperatorDashboardPage />} />
+            <Route path="advertisements" element={<OperatorAdvertisementsPage />} />
             <Route path="support" element={<OperatorSupportPage />} />
             <Route path="reports" element={<OperatorReportsPage />} />
             <Route path="profile" element={<OperatorProfilePage />} />

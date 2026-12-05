@@ -146,11 +146,13 @@ export function LoginPage() {
           localStorage.removeItem('owjify_remember_email')
         }
 
-        // Route users according to role: Admin -> /admin, Operator -> /operator, Customer -> /dashboard
+        // Route users according to role: Admin -> /admin, Operator -> /operator, Professional -> /pro, Customer -> /dashboard
         if (authData.role === 'Admin') {
           navigate('/admin')
         } else if (authData.role === 'Operator') {
           navigate('/operator')
+        } else if (authData.role === 'Professional') {
+          navigate('/pro')
         } else {
           navigate('/dashboard')
         }

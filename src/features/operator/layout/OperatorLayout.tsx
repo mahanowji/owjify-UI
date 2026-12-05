@@ -20,6 +20,7 @@ import {
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined'
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
@@ -50,6 +51,7 @@ function OwjifyLogo() {
 
 const navItems = [
   { label: 'Operations Overview', path: '/operator', icon: <DashboardOutlinedIcon />, end: true },
+  { label: 'Ad Moderation', path: '/operator/advertisements', icon: <CampaignOutlinedIcon /> },
   { label: 'Support Helpdesk', path: '/operator/support', icon: <SupportAgentOutlinedIcon /> },
   { label: 'Reports Moderation', path: '/operator/reports', icon: <ReportProblemOutlinedIcon /> },
   { label: 'Operator Profile', path: '/operator/profile', icon: <AccountCircleOutlinedIcon /> },
