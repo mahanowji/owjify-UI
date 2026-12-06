@@ -7,6 +7,13 @@ import type {
   CreateCustomerTicketRequest,
   UserProfileDto,
   UpdateProfileRequest,
+  ConversationDto,
+  MessageDto,
+  SendMessageRequest,
+  CreateConversationRequest,
+  ServiceRequestDto,
+  CreateServiceRequestRequest,
+  FavoriteAdvertisementDto,
 } from '../types/customer.types'
 
 export const customerApi = {
@@ -26,15 +33,65 @@ export const customerApi = {
   deleteTicketMessage: (ticketId: string, messageId: string) =>
     apiClient.delete<ApiResponse<boolean>>(`/support/tickets/${ticketId}/messages/${messageId}`),
 
+  // Conversations & Direct Messaging with Specialists
+  getMyConversations: () =>
+    apiClient.get<ApiResponse<ConversationDto[]>>('/conversations'),
+
+  getConversationById: (id: string) =>
+    apiClient.get<ApiResponse<ConversationDto>>(`/conversations/${id}`),
+
+  createOrGetConversation: (request: CreateConversationRequest) =>
+    apiClient.post<ApiResponse<ConversationDto>>('/conversations', request),
+
+  getConversationMessages: (conversationId: string, params?: { pageNumber?: number; pageSize?: number }) =>
+    apiClient.get<ApiResponse<PagedResult<MessageDto>>>(`/conversations/${conversationId}/messages`, { params }),
+
+  markConversationAsRead: (conversationId: string) =>
+    apiClient.post<ApiResponse<string>>(`/conversations/${conversationId}/read`),
+
+  sendMessage: (request: SendMessageRequest) =>
+    apiClient.post<ApiResponse<MessageDto>>('/messages', request),
+
+  getUnreadMessageCount: () =>
+    apiClient.get<ApiResponse<{ unreadCount: number }>>('/messages/unread-count'),
+
+  // Service Requests / Bookings
+  getCustomerRequests: (params?: { status?: number; pageNumber?: number; pageSize?: number }) =>
+    apiClient.get<ApiResponse<PagedResult<ServiceRequestDto>>>('/servicerequests/customer', { params }),
+
+  getServiceRequestById: (id: string) =>
+    apiClient.get<ApiResponse<ServiceRequestDto>>(`/servicerequests/${id}`),
+
+  createServiceRequest: (request: CreateServiceRequestRequest) =>
+    apiClient.post<ApiResponse<ServiceRequestDto>>('/servicerequests', request),
+
+  cancelServiceRequest: (id: string, reason?: string) =>
+    apiClient.patch<ApiResponse<ServiceRequestDto>>(`/servicerequests/${id}/status`, {
+      newStatus: 4, // Cancelled
+      reason: reason || 'Cancelled by client',
+    }),
+
+  // Favorites / Bookmarks
+  getFavoriteAdvertisements: () =>
+    apiClient.get<ApiResponse<FavoriteAdvertisementDto[]>>('/favorites/advertisements'),
+
+  toggleFavoriteAdvertisement: (advertisementId: string) =>
+    apiClient.post<ApiResponse<{ isFavorited: boolean }>>(`/favorites/advertisements/${advertisementId}`),
+
+  checkFavoriteAdvertisement: (advertisementId: string) =>
+    apiClient.get<ApiResponse<{ isFavorited: boolean }>>(`/favorites/advertisements/${advertisementId}/check`),
+
   // Profile & Settings
   getMyProfile: () =>
-    apiClient.get<ApiResponse<UserProfileDto>>('/auth/me'),
+    apiClient.get<ApiResponse<UserProfileDto>>('/profiles/me'),
 
   updateProfile: (request: UpdateProfileRequest) =>
-    apiClient.put<ApiResponse<UserProfileDto>>('/users/profile', request),
+    apiClient.put<ApiResponse<UserProfileDto>>('/profiles/me', request),
 
   updateAvatar: (avatarUrl: string) =>
-    apiClient.put<ApiResponse<string>>('/users/avatar', { avatarUrl }),
+    apiClient.post<ApiResponse<{ avatarUrl: string }>>('/profiles/avatar', avatarUrl, {
+      headers: { 'Content-Type': 'application/json' },
+    }),
 
   uploadFile: (file: File, folder = 'general') => {
     const formData = new FormData()

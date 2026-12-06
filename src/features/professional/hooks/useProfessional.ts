@@ -151,3 +151,49 @@ export function useCategories() {
     },
   })
 }
+
+export function useProfessionalConversations() {
+  return useQuery({
+    queryKey: ['professionalConversations'],
+    queryFn: async () => {
+      const res = await professionalApi.getMyConversations()
+      return res.data?.data || res.data || []
+    },
+    refetchInterval: 5000,
+  })
+}
+
+export function useProfessionalConversationMessages(conversationId?: string) {
+  return useQuery({
+    queryKey: ['professionalMessages', conversationId],
+    queryFn: async () => {
+      if (!conversationId) return { items: [], totalCount: 0 }
+      const res = await professionalApi.getConversationMessages(conversationId, { pageSize: 50 })
+      return res.data?.data || res.data
+    },
+    enabled: !!conversationId,
+    refetchInterval: 3000,
+  })
+}
+
+export function useProfessionalSendMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: { conversationId: string; content: string; attachments?: any[] }) =>
+      professionalApi.sendMessage(request),
+    onSuccess: (_, variables) => {
+      queryClient.invalidateQueries({ queryKey: ['professionalMessages', variables.conversationId] })
+      queryClient.invalidateQueries({ queryKey: ['professionalConversations'] })
+    },
+  })
+}
+
+export function useProfessionalMarkRead() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (conversationId: string) => professionalApi.markConversationAsRead(conversationId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['professionalConversations'] })
+    },
+  })
+}

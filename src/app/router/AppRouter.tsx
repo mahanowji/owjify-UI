@@ -30,6 +30,9 @@ import { OperatorProfilePage } from '../../features/operator/pages/OperatorProfi
 import { CustomerRoute } from '../../features/customer/components/CustomerRoute'
 import { CustomerLayout } from '../../features/customer/layout/CustomerLayout'
 import { CustomerDashboardPage } from '../../features/customer/pages/CustomerDashboardPage'
+import { CustomerRequestsPage } from '../../features/customer/pages/CustomerRequestsPage'
+import { CustomerChatsPage } from '../../features/customer/pages/CustomerChatsPage'
+import { CustomerFavoritesPage } from '../../features/customer/pages/CustomerFavoritesPage'
 import { CustomerSupportPage } from '../../features/customer/pages/CustomerSupportPage'
 import { CustomerProfilePage } from '../../features/customer/pages/CustomerProfilePage'
 
@@ -38,6 +41,7 @@ import { ProfessionalLayout } from '../../features/professional/layout/Professio
 import { ProfessionalDashboardPage } from '../../features/professional/pages/ProfessionalDashboardPage'
 import { ProfessionalAdvertisementsPage } from '../../features/professional/pages/ProfessionalAdvertisementsPage'
 import { ProfessionalRequestsPage } from '../../features/professional/pages/ProfessionalRequestsPage'
+import { ProfessionalChatsPage } from '../../features/professional/pages/ProfessionalChatsPage'
 import { ProfessionalVerificationPage } from '../../features/professional/pages/ProfessionalVerificationPage'
 import { ProfessionalProfilePage } from '../../features/professional/pages/ProfessionalProfilePage'
 
@@ -57,6 +61,9 @@ export function AppRouter() {
         <Route path="/dashboard" element={<CustomerRoute />}>
           <Route element={<CustomerLayout />}>
             <Route index element={<CustomerDashboardPage />} />
+            <Route path="requests" element={<CustomerRequestsPage />} />
+            <Route path="chats" element={<CustomerChatsPage />} />
+            <Route path="favorites" element={<CustomerFavoritesPage />} />
             <Route path="support" element={<CustomerSupportPage />} />
             <Route path="profile" element={<CustomerProfilePage />} />
           </Route>
@@ -68,6 +75,7 @@ export function AppRouter() {
             <Route index element={<ProfessionalDashboardPage />} />
             <Route path="advertisements" element={<ProfessionalAdvertisementsPage />} />
             <Route path="requests" element={<ProfessionalRequestsPage />} />
+            <Route path="chats" element={<ProfessionalChatsPage />} />
             <Route path="verification" element={<ProfessionalVerificationPage />} />
             <Route path="profile" element={<ProfessionalProfilePage />} />
           </Route>

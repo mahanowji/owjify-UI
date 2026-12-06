@@ -65,6 +65,25 @@ export const professionalApi = {
   getCategories: () =>
     apiClient.get<ApiResponse<CategoryDto[]>>('/categories'),
 
+  // Conversations & Direct Client Inquiries
+  getMyConversations: () =>
+    apiClient.get<ApiResponse<any[]>>('/conversations'),
+
+  getConversationById: (id: string) =>
+    apiClient.get<ApiResponse<any>>(`/conversations/${id}`),
+
+  getConversationMessages: (conversationId: string, params?: { pageNumber?: number; pageSize?: number }) =>
+    apiClient.get<ApiResponse<any>>(`/conversations/${conversationId}/messages`, { params }),
+
+  markConversationAsRead: (conversationId: string) =>
+    apiClient.post<ApiResponse<string>>(`/conversations/${conversationId}/read`),
+
+  sendMessage: (request: { conversationId: string; content: string; attachments?: any[] }) =>
+    apiClient.post<ApiResponse<any>>('/messages', request),
+
+  getUnreadMessageCount: () =>
+    apiClient.get<ApiResponse<{ unreadCount: number }>>('/messages/unread-count'),
+
   // File upload
   uploadFile: (file: File, folder = 'advertisements') => {
     const formData = new FormData()

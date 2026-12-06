@@ -45,6 +45,23 @@ export interface AdvertisementDto {
   skills: string[]
 }
 
+export interface AdvertisementImageDto {
+  id: string
+  imageUrl: string
+  isPrimary: boolean
+  displayOrder: number
+}
+
+export interface AdvertisementSkillDto {
+  skillId: string
+  skillName: string
+}
+
+export interface AdvertisementDetailDto extends AdvertisementDto {
+  images?: AdvertisementImageDto[]
+  skillDetails?: AdvertisementSkillDto[]
+}
+
 export interface CreateAdvertisementRequest {
   title: string
   slug?: string

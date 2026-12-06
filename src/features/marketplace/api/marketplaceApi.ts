@@ -1,0 +1,48 @@
+import { apiClient } from '../../../lib/axios'
+import type { ApiResponse, PagedResult } from '../../../types/common'
+import type { AdvertisementDto, AdvertisementDetailDto, CategoryDto } from '../../professional/types/professional.types'
+
+export interface MarketplaceFilterParams {
+  searchTerm?: string
+  categoryId?: string
+  minPrice?: number
+  maxPrice?: number
+  priceType?: number
+  status?: number
+  isFeatured?: boolean
+  sortBy?: 'newest' | 'price_asc' | 'price_desc' | 'rating'
+  pageNumber?: number
+  pageSize?: number
+}
+
+export const marketplaceApi = {
+  // Advertisements
+  getAdvertisements: (params?: MarketplaceFilterParams) =>
+    apiClient.get<ApiResponse<PagedResult<AdvertisementDto>>>('/advertisements', { params }),
+
+  getAdvertisementById: (id: string) =>
+    apiClient.get<ApiResponse<AdvertisementDetailDto>>(`/advertisements/${id}`),
+
+  getAdvertisementBySlug: (slug: string) =>
+    apiClient.get<ApiResponse<AdvertisementDetailDto>>(`/advertisements/slug/${slug}`),
+
+  // Categories
+  getCategories: () =>
+    apiClient.get<ApiResponse<CategoryDto[]>>('/categories'),
+
+  // Featured Professionals
+  getFeaturedProfessionals: (count = 6) =>
+    apiClient.get<ApiResponse<any[]>>('/professionals/featured', { params: { count } }),
+
+  // Toggle favorite advertisement
+  toggleFavorite: (advertisementId: string) =>
+    apiClient.post<ApiResponse<{ isFavorited: boolean }>>(`/favorites/advertisements/${advertisementId}`),
+
+  // Start or get direct conversation
+  startConversation: (recipientUserId: string, advertisementId?: string, initialMessage?: string) =>
+    apiClient.post<ApiResponse<{ id: string }>>('/conversations', {
+      recipientUserId,
+      advertisementId,
+      initialMessage,
+    }),
+}

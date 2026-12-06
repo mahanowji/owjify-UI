@@ -21,6 +21,7 @@ import {
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
@@ -54,6 +55,7 @@ const navItems = [
   { label: 'Studio Overview', path: '/pro', icon: <DashboardOutlinedIcon />, end: true },
   { label: 'My Advertisements', path: '/pro/advertisements', icon: <CampaignOutlinedIcon /> },
   { label: 'Service Bookings', path: '/pro/requests', icon: <AssignmentOutlinedIcon /> },
+  { label: 'Client Inquiries & Chats', path: '/pro/chats', icon: <ChatOutlinedIcon /> },
   { label: 'Identity Verification', path: '/pro/verification', icon: <VerifiedUserOutlinedIcon /> },
   { label: 'Profile & Portfolio', path: '/pro/profile', icon: <AccountCircleOutlinedIcon /> },
 ]

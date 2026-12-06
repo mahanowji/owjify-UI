@@ -19,7 +19,9 @@ import {
 } from '@mui/material'
 
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
-import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined'
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined'
 import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import AccountCircleOutlinedIcon from '@mui/icons-material/AccountCircleOutlined'
 import MenuIcon from '@mui/icons-material/Menu'
@@ -52,9 +54,11 @@ function OwjifyLogo() {
 
 const navItems = [
   { label: 'Client Dashboard', path: '/dashboard', icon: <DashboardOutlinedIcon />, end: true },
-  { label: 'Explore Marketplace', path: '/', icon: <StorefrontOutlinedIcon /> },
-  { label: 'My Support Tickets', path: '/dashboard/support', icon: <SupportAgentOutlinedIcon /> },
-  { label: 'My Profile & Security', path: '/dashboard/profile', icon: <AccountCircleOutlinedIcon /> },
+  { label: 'My Bookings', path: '/dashboard/requests', icon: <AssignmentOutlinedIcon /> },
+  { label: 'Messages & Chats', path: '/dashboard/chats', icon: <ChatOutlinedIcon /> },
+  { label: 'Saved Services', path: '/dashboard/favorites', icon: <FavoriteBorderOutlinedIcon /> },
+  { label: 'Support Tickets', path: '/dashboard/support', icon: <SupportAgentOutlinedIcon /> },
+  { label: 'Profile & Security', path: '/dashboard/profile', icon: <AccountCircleOutlinedIcon /> },
 ]
 
 export function CustomerLayout() {
