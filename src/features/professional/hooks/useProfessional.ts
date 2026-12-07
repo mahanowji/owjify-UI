@@ -188,6 +188,17 @@ export function useProfessionalSendMessage() {
   })
 }
 
+export function useProfessionalDeleteMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) => professionalApi.deleteMessage(messageId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['professionalMessages'] })
+      queryClient.invalidateQueries({ queryKey: ['professionalConversations'] })
+    },
+  })
+}
+
 export function useProfessionalMarkRead() {
   const queryClient = useQueryClient()
   return useMutation({

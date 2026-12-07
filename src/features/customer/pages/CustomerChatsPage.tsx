@@ -21,23 +21,28 @@ import DoneAllIcon from '@mui/icons-material/DoneAll'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import RefreshIcon from '@mui/icons-material/Refresh'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
 import {
   useCustomerConversations,
   useCustomerConversationMessages,
   useSendMessage,
+  useDeleteMessage,
   useMarkConversationRead,
 } from '../hooks/useCustomer'
 import type { ConversationDto, MessageDto } from '../types/customer.types'
 
 export function CustomerChatsPage() {
   const { user } = useAuth()
-  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(null)
+  const [searchParams] = useSearchParams()
+  const targetConvId = searchParams.get('conversationId')
+
+  const [selectedConversationId, setSelectedConversationId] = useState<string | null>(targetConvId)
   const [searchTerm, setSearchTerm] = useState('')
   const [messageText, setMessageText] = useState('')
-  const [showMobileChat, setShowMobileChat] = useState(false)
+  const [showMobileChat, setShowMobileChat] = useState(Boolean(targetConvId))
 
   const messagesEndRef = useRef<HTMLDivElement>(null)
 
@@ -56,16 +61,28 @@ export function CustomerChatsPage() {
   } = useCustomerConversationMessages(selectedConversationId || undefined)
 
   const sendMessageMutation = useSendMessage()
+  const deleteMessageMutation = useDeleteMessage()
   const markReadMutation = useMarkConversationRead()
+
+  const handleDeleteMessage = async (messageId: string) => {
+    try {
+      await deleteMessageMutation.mutateAsync(messageId)
+    } catch {
+      // Handled
+    }
+  }
 
   const messagesList: MessageDto[] = messagesData?.items || []
 
-  // Auto-select first conversation on initial load if none selected
+  // Auto-select conversation
   useEffect(() => {
-    if (!selectedConversationId && conversations.length > 0) {
+    if (targetConvId) {
+      setSelectedConversationId(targetConvId)
+      setShowMobileChat(true)
+    } else if (!selectedConversationId && conversations.length > 0) {
       setSelectedConversationId(conversations[0].id)
     }
-  }, [conversations, selectedConversationId])
+  }, [conversations, targetConvId])
 
   // Mark as read when conversation is selected
   useEffect(() => {
@@ -496,12 +513,30 @@ export function CustomerChatsPage() {
                             {formatTime(msg.createdAt)}
                           </Typography>
                           {isMyMessage && (
-                            <DoneAllIcon
-                              sx={{
-                                fontSize: 13,
-                                color: msg.isRead ? '#38bdf8' : 'text.secondary',
-                              }}
-                            />
+                            <>
+                              <DoneAllIcon
+                                sx={{
+                                  fontSize: 13,
+                                  color: msg.isRead ? '#38bdf8' : 'text.secondary',
+                                }}
+                              />
+                              <Tooltip title="Delete message">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => handleDeleteMessage(msg.id)}
+                                  disabled={deleteMessageMutation.isPending}
+                                  sx={{
+                                    p: 0.2,
+                                    ml: 0.5,
+                                    color: 'text.secondary',
+                                    opacity: 0.7,
+                                    '&:hover': { color: '#fb7185', opacity: 1 },
+                                  }}
+                                >
+                                  <DeleteOutlineIcon sx={{ fontSize: 14 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </>
                           )}
                         </Box>
                       </Box>

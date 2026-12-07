@@ -63,7 +63,9 @@ export interface SendMessageRequest {
 }
 
 export interface CreateConversationRequest {
-  recipientUserId: string
+  recipientUserId?: string
+  professionalProfileId?: string
+  advertisementId?: string
   serviceRequestId?: string
   initialMessage?: string
 }

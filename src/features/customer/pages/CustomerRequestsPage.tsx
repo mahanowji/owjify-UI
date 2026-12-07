@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useMemo } from 'react'
 import {
   Avatar,
   Box,
@@ -12,150 +12,269 @@ import {
   DialogContent,
   DialogTitle,
   Divider,
-  MenuItem,
-  Select,
+  Rating,
+  Tab,
+  Tabs,
   TextField,
   Typography,
+  Alert,
+  MenuItem,
+  Select,
+  FormControl,
+  InputLabel,
+  Tooltip,
 } from '@mui/material'
 
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
-import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import CalendarMonthOutlinedIcon from '@mui/icons-material/CalendarMonthOutlined'
 import AttachMoneyOutlinedIcon from '@mui/icons-material/AttachMoneyOutlined'
 import LocationOnOutlinedIcon from '@mui/icons-material/LocationOnOutlined'
+import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined'
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined'
+import FavoriteBorderOutlinedIcon from '@mui/icons-material/FavoriteBorderOutlined'
 import CancelOutlinedIcon from '@mui/icons-material/CancelOutlined'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import HourglassEmptyIcon from '@mui/icons-material/HourglassEmpty'
+import StarIcon from '@mui/icons-material/Star'
 
-import { Link } from 'react-router-dom'
-import { useCustomerRequests, useCancelServiceRequest } from '../hooks/useCustomer'
+import { Link, useNavigate } from 'react-router-dom'
+import {
+  useCustomerRequests,
+  useCancelServiceRequest,
+  useDeleteServiceRequest,
+  useCustomerCreateReview,
+  useCustomerCreateReport,
+  useCreateOrGetConversation,
+} from '../hooks/useCustomer'
 import type { ServiceRequestDto } from '../types/customer.types'
 
 export function CustomerRequestsPage() {
-  const [statusFilter, setStatusFilter] = useState<string>('All')
-  const [cancelTarget, setCancelTarget] = useState<ServiceRequestDto | null>(null)
-  const [cancelReason, setCancelReason] = useState('')
-
+  const navigate = useNavigate()
   const { data: requestsData, isLoading, refetch } = useCustomerRequests()
-  const cancelRequestMutation = useCancelServiceRequest()
+  const cancelBookingMutation = useCancelServiceRequest()
+  const deleteBookingMutation = useDeleteServiceRequest()
+  const createReviewMutation = useCustomerCreateReview()
+  const createReportMutation = useCustomerCreateReport()
+  const createConversationMutation = useCreateOrGetConversation()
 
   const requests: ServiceRequestDto[] = requestsData?.items || []
 
-  const filteredRequests = requests.filter((req: ServiceRequestDto) => {
-    if (statusFilter === 'All') return true
-    if (statusFilter === 'Pending') return req.status === 'Pending' || req.status === 0
-    if (statusFilter === 'Accepted') return req.status === 'Accepted' || req.status === 1
-    if (statusFilter === 'InProgress') return req.status === 'InProgress' || req.status === 2
-    if (statusFilter === 'Completed') return req.status === 'Completed' || req.status === 3
-    if (statusFilter === 'Cancelled') return req.status === 'Cancelled' || req.status === 4
-    if (statusFilter === 'Rejected') return req.status === 'Rejected' || req.status === 5
-    return true
-  })
+  // Filter Tabs: 'all' | 'pending' | 'inprogress' | 'completed' | 'cancelled'
+  const [filterTab, setFilterTab] = useState<string>('all')
 
-  const getStatusBadge = (status: number | string) => {
-    let label = 'Pending'
-    let color = '#facc15'
-    let border = 'rgba(250, 204, 21, 0.4)'
+  // Review Modal State
+  const [reviewTarget, setReviewTarget] = useState<ServiceRequestDto | null>(null)
+  const [rating, setRating] = useState<number>(5)
+  const [comment, setComment] = useState('')
+  const [qualityRating, setQualityRating] = useState<number>(5)
+  const [communicationRating, setCommunicationRating] = useState<number>(5)
+  const [timelinessRating, setTimelinessRating] = useState<number>(5)
+  const [reviewSuccess, setReviewSuccess] = useState('')
+  const [reviewError, setReviewError] = useState('')
 
-    if (status === 'Accepted' || status === 1) {
-      label = 'Accepted'
-      color = '#38bdf8'
-      border = 'rgba(56, 189, 248, 0.4)'
-    } else if (status === 'InProgress' || status === 2) {
-      label = 'In Progress'
-      color = '#a855f7'
-      border = 'rgba(168, 85, 247, 0.4)'
-    } else if (status === 'Completed' || status === 3) {
-      label = 'Completed'
-      color = '#34d399'
-      border = 'rgba(52, 211, 153, 0.4)'
-    } else if (status === 'Cancelled' || status === 4) {
-      label = 'Cancelled'
-      color = '#94a3b8'
-      border = 'rgba(148, 163, 184, 0.4)'
-    } else if (status === 'Rejected' || status === 5) {
-      label = 'Declined'
-      color = '#fb7185'
-      border = 'rgba(251, 113, 133, 0.4)'
+  // Report Modal State
+  const [reportTarget, setReportTarget] = useState<ServiceRequestDto | null>(null)
+  const [reportReason, setReportReason] = useState('Unprofessional communication')
+  const [reportDetails, setReportDetails] = useState('')
+  const [reportSuccess, setReportSuccess] = useState('')
+  const [reportError, setReportError] = useState('')
+
+  // Cancel Booking Modal State
+  const [cancelTarget, setCancelTarget] = useState<ServiceRequestDto | null>(null)
+  const [cancelReason, setCancelReason] = useState('')
+  const [cancelError, setCancelError] = useState('')
+
+  // Delete Booking Modal State
+  const [deleteTarget, setDeleteTarget] = useState<ServiceRequestDto | null>(null)
+  const [deleteError, setDeleteError] = useState('')
+
+  const getStatusInfo = (status: any) => {
+    const s = String(status).toLowerCase()
+    if (s === '0' || s === 'pending') {
+      return { label: 'Pending Review', color: 'warning' as const, icon: <HourglassEmptyIcon sx={{ fontSize: 15 }} /> }
+    }
+    if (s === '1' || s === 'accepted') {
+      return { label: 'Accepted', color: 'info' as const, icon: <CheckCircleOutlineIcon sx={{ fontSize: 15 }} /> }
+    }
+    if (s === '2' || s === 'inprogress') {
+      return { label: 'In Progress', color: 'primary' as const, icon: <HourglassEmptyIcon sx={{ fontSize: 15 }} /> }
+    }
+    if (s === '3' || s === 'completed') {
+      return { label: 'Completed', color: 'success' as const, icon: <CheckCircleOutlineIcon sx={{ fontSize: 15 }} /> }
+    }
+    if (s === '4' || s === 'cancelled') {
+      return { label: 'Cancelled', color: 'default' as const, icon: <CancelOutlinedIcon sx={{ fontSize: 15 }} /> }
+    }
+    if (s === '5' || s === 'rejected') {
+      return { label: 'Declined', color: 'error' as const, icon: <CancelOutlinedIcon sx={{ fontSize: 15 }} /> }
+    }
+    return { label: String(status), color: 'default' as const, icon: null }
+  }
+
+  const filteredRequests = useMemo(() => {
+    if (filterTab === 'all') return requests
+    return requests.filter(r => {
+      const s = String(r.status).toLowerCase()
+      if (filterTab === 'pending') return s === '0' || s === 'pending'
+      if (filterTab === 'inprogress') return s === '1' || s === 'accepted' || s === '2' || s === 'inprogress'
+      if (filterTab === 'completed') return s === '3' || s === 'completed'
+      if (filterTab === 'cancelled') return s === '4' || s === 'cancelled' || s === '5' || s === 'rejected'
+      return true
+    })
+  }, [requests, filterTab])
+
+  const handleOpenReview = (req: ServiceRequestDto) => {
+    setReviewTarget(req)
+    setRating(5)
+    setComment('')
+    setQualityRating(5)
+    setCommunicationRating(5)
+    setTimelinessRating(5)
+    setReviewSuccess('')
+    setReviewError('')
+  }
+
+  const handleOpenReport = (req: ServiceRequestDto) => {
+    setReportTarget(req)
+    setReportReason('Unprofessional communication')
+    setReportDetails('')
+    setReportSuccess('')
+    setReportError('')
+  }
+
+  const handleOpenCancel = (req: ServiceRequestDto) => {
+    setCancelTarget(req)
+    setCancelReason('')
+    setCancelError('')
+  }
+
+  const handleChatWithSpecialist = async (req: ServiceRequestDto) => {
+    if (req.conversationId) {
+      navigate(`/dashboard/chats?conversationId=${req.conversationId}`)
+      return
     }
 
-    return (
-      <Box
-        sx={{
-          px: 1.5,
-          py: 0.5,
-          borderRadius: '8px',
-          bgcolor: '#090e17',
-          color: color,
-          border: '1.5px solid',
-          borderColor: border,
-          fontWeight: 800,
-          fontSize: '0.74rem',
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.8,
-          boxShadow: '0 2px 6px rgba(0,0,0,0.4)',
-        }}
-      >
-        <Box sx={{ width: 6, height: 6, borderRadius: '50%', bgcolor: color }} />
-        {label}
-      </Box>
-    )
+    try {
+      const conv = await createConversationMutation.mutateAsync({
+        recipientUserId: req.professionalUserId,
+        professionalProfileId: req.professionalProfileId,
+        serviceRequestId: req.id,
+        initialMessage: `Hi ${req.professionalName}, I am reaching out regarding booking #${req.requestNumber || req.title}.`,
+      })
+      navigate(`/dashboard/chats?conversationId=${conv.id}`)
+    } catch {
+      navigate('/dashboard/chats')
+    }
+  }
+
+  const handleSubmitReview = async () => {
+    if (!reviewTarget) return
+    if (!comment.trim()) {
+      setReviewError('Please write a brief feedback comment.')
+      return
+    }
+
+    try {
+      await createReviewMutation.mutateAsync({
+        serviceRequestId: reviewTarget.id,
+        professionalProfileId: reviewTarget.professionalProfileId,
+        rating,
+        comment: comment.trim(),
+        qualityRating,
+        communicationRating,
+        timelinessRating,
+      })
+      setReviewSuccess('Your review has been submitted successfully!')
+      setTimeout(() => {
+        setReviewTarget(null)
+        refetch()
+      }, 1200)
+    } catch (err: any) {
+      setReviewError(err?.response?.data?.message || 'Failed to submit review.')
+    }
+  }
+
+  const handleSubmitReport = async () => {
+    if (!reportTarget) return
+    if (!reportDetails.trim()) {
+      setReportError('Please describe the issue in detail.')
+      return
+    }
+
+    try {
+      await createReportMutation.mutateAsync({
+        targetType: 2, // Professional
+        targetId: reportTarget.professionalProfileId,
+        reason: reportReason,
+        details: reportDetails.trim(),
+      })
+      setReportSuccess('Report submitted to moderation operators.')
+      setTimeout(() => {
+        setReportTarget(null)
+      }, 1200)
+    } catch (err: any) {
+      setReportError(err?.response?.data?.message || 'Failed to submit report.')
+    }
   }
 
   const handleConfirmCancel = async () => {
     if (!cancelTarget) return
     try {
-      await cancelRequestMutation.mutateAsync({
+      await cancelBookingMutation.mutateAsync({
         id: cancelTarget.id,
-        reason: cancelReason.trim() || undefined,
+        reason: cancelReason.trim() || 'Cancelled by client',
       })
       setCancelTarget(null)
-      setCancelReason('')
       refetch()
-    } catch {
-      // Handled
+    } catch (err: any) {
+      setCancelError(err?.response?.data?.message || 'Failed to cancel booking.')
+    }
+  }
+
+  const handleConfirmDelete = async () => {
+    if (!deleteTarget) return
+    try {
+      await deleteBookingMutation.mutateAsync(deleteTarget.id)
+      setDeleteTarget(null)
+      refetch()
+    } catch (err: any) {
+      setDeleteError(err?.response?.data?.message || 'Failed to remove booking.')
     }
   }
 
   return (
     <Box>
       {/* Top Header */}
-      <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+      <Box sx={{ mb: 3.5, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
-            My Service Bookings
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+            <AssignmentOutlinedIcon sx={{ color: 'primary.main', fontSize: 32 }} />
+            <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
+              My Service Bookings
+            </Typography>
+          </Box>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-            Track project milestones, communicate with specialists, and manage service requests.
+            Track your scheduled appointments, active project milestones, and specialist deliverables.
           </Typography>
         </Box>
 
-        <Box sx={{ display: 'flex', gap: 1.5, alignItems: 'center' }}>
-          <Select
-            size="small"
-            value={statusFilter}
-            onChange={e => setStatusFilter(e.target.value)}
-            sx={{
-              borderRadius: '10px',
-              bgcolor: 'background.paper',
-              fontSize: '0.84rem',
-              fontWeight: 700,
-              minWidth: 140,
-            }}
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Button
+            component={Link}
+            to="/dashboard/favorites"
+            variant="outlined"
+            startIcon={<FavoriteBorderOutlinedIcon sx={{ color: '#fb7185' }} />}
+            sx={{ borderRadius: '10px', fontWeight: 750, borderColor: 'divider', color: 'text.primary' }}
           >
-            <MenuItem value="All">All Bookings</MenuItem>
-            <MenuItem value="Pending">Pending</MenuItem>
-            <MenuItem value="Accepted">Accepted</MenuItem>
-            <MenuItem value="InProgress">In Progress</MenuItem>
-            <MenuItem value="Completed">Completed</MenuItem>
-            <MenuItem value="Cancelled">Cancelled</MenuItem>
-          </Select>
+            Saved Favorites
+          </Button>
 
           <Button
             component={Link}
-            to="/"
+            to="/explore"
             variant="contained"
             color="primary"
             startIcon={<StorefrontOutlinedIcon />}
@@ -166,17 +285,51 @@ export function CustomerRequestsPage() {
               boxShadow: '0 4px 14px rgba(168, 85, 247, 0.35)',
             }}
           >
-            Hire Specialist
+            Book New Service
           </Button>
         </Box>
       </Box>
 
-      {/* Requests List */}
+      {/* Tabs Filter */}
+      <Box sx={{ mb: 3, borderBottom: '1px solid', borderColor: 'divider' }}>
+        <Tabs
+          value={filterTab}
+          onChange={(_, val) => setFilterTab(val)}
+          sx={{
+            '& .MuiTab-root': {
+              fontWeight: 750,
+              fontSize: '0.88rem',
+              textTransform: 'none',
+              minHeight: 44,
+            },
+          }}
+        >
+          <Tab value="all" label={`All Bookings (${requests.length})`} />
+          <Tab
+            value="inprogress"
+            label={`In Progress & Active (${requests.filter(r => ['1', '2', 'accepted', 'inprogress'].includes(String(r.status).toLowerCase())).length})`}
+          />
+          <Tab
+            value="pending"
+            label={`Pending Review (${requests.filter(r => ['0', 'pending'].includes(String(r.status).toLowerCase())).length})`}
+          />
+          <Tab
+            value="completed"
+            label={`Completed (${requests.filter(r => ['3', 'completed'].includes(String(r.status).toLowerCase())).length})`}
+          />
+          <Tab
+            value="cancelled"
+            label={`Cancelled (${requests.filter(r => ['4', '5', 'cancelled', 'rejected'].includes(String(r.status).toLowerCase())).length})`}
+          />
+        </Tabs>
+      </Box>
+
+      {/* Bookings List */}
       {isLoading ? (
         <Box sx={{ p: 8, textAlign: 'center' }}>
           <CircularProgress size={36} />
           <Typography sx={{ mt: 2, color: 'text.secondary', fontSize: '0.9rem' }}>
-            Loading your service requests...
+            Loading your service bookings...
           </Typography>
         </Box>
       ) : filteredRequests.length === 0 ? (
@@ -185,32 +338,43 @@ export function CustomerRequestsPage() {
             p: 6,
             textAlign: 'center',
             borderRadius: '16px',
-            border: '1px solid',
+            border: '1px dashed',
             borderColor: 'divider',
             bgcolor: 'background.paper',
           }}
         >
-          <AssignmentOutlinedIcon sx={{ fontSize: 56, color: 'text.secondary', opacity: 0.4, mb: 1.5 }} />
+          <AssignmentOutlinedIcon sx={{ fontSize: 56, color: 'text.secondary', opacity: 0.35, mb: 1.5 }} />
           <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', mb: 1 }}>
             No service bookings found
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', maxWidth: 440, mx: 'auto', mb: 3 }}>
-            You haven't initiated any service requests yet. Browse certified specialists on the marketplace and book a customized project.
+            You haven't placed any bookings in this category yet. Explore verified specialist advertisements or check your saved favorites!
           </Typography>
-          <Button
-            component={Link}
-            to="/"
-            variant="contained"
-            color="primary"
-            sx={{ borderRadius: '10px', fontWeight: 750, px: 3 }}
-          >
-            Browse Marketplace
-          </Button>
+          <Box sx={{ display: 'flex', gap: 1.5, justifyContent: 'center' }}>
+            <Button
+              component={Link}
+              to="/explore"
+              variant="contained"
+              color="primary"
+              sx={{ borderRadius: '10px', fontWeight: 750, px: 3 }}
+            >
+              Explore Marketplace
+            </Button>
+            <Button
+              component={Link}
+              to="/dashboard/favorites"
+              variant="outlined"
+              sx={{ borderRadius: '10px', fontWeight: 750, px: 2.5 }}
+            >
+              View Saved Favorites
+            </Button>
+          </Box>
         </Card>
       ) : (
         <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
           {filteredRequests.map((req: ServiceRequestDto) => {
-            const isCancellable = req.status === 'Pending' || req.status === 0 || req.status === 'Accepted' || req.status === 1
+            const statusInfo = getStatusInfo(req.status)
+            const isCancellable = ['0', '1', 'pending', 'accepted'].includes(String(req.status).toLowerCase())
 
             return (
               <Card
@@ -221,18 +385,17 @@ export function CustomerRequestsPage() {
                   borderColor: 'divider',
                   bgcolor: 'background.paper',
                   boxShadow: 'var(--card-shadow)',
-                  overflow: 'hidden',
-                  transition: 'border-color 0.2s ease',
+                  transition: 'border-color 0.2s ease, transform 0.2s ease',
                   '&:hover': {
                     borderColor: 'primary.main',
                   },
                 }}
               >
                 <CardContent sx={{ p: { xs: 2.5, md: 3 } }}>
-                  {/* Header Row: Tracking number & Status badge */}
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2 }}>
+                  {/* Top Line: Request Number, Title, Status Chip */}
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2, flexWrap: 'wrap', gap: 1.5 }}>
                     <Box>
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5, flexWrap: 'wrap' }}>
                         <Typography
                           variant="h6"
                           fontWeight={850}
@@ -240,17 +403,13 @@ export function CustomerRequestsPage() {
                         >
                           {req.title}
                         </Typography>
-                        <Chip
-                          label={req.requestNumber}
-                          size="small"
-                          sx={{
-                            fontFamily: 'monospace',
-                            fontWeight: 750,
-                            fontSize: '0.72rem',
-                            bgcolor: 'action.hover',
-                            color: 'text.secondary',
-                          }}
-                        />
+                        {req.requestNumber && (
+                          <Chip
+                            label={`#${req.requestNumber}`}
+                            size="small"
+                            sx={{ fontWeight: 800, fontSize: '0.72rem', bgcolor: 'action.hover' }}
+                          />
+                        )}
                       </Box>
                       {req.advertisementTitle && (
                         <Typography sx={{ fontSize: '0.8rem', color: 'primary.main', fontWeight: 650 }}>
@@ -259,17 +418,39 @@ export function CustomerRequestsPage() {
                       )}
                     </Box>
 
-                    {getStatusBadge(req.status)}
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                      {req.hasReview && (
+                        <Chip
+                          icon={<StarIcon sx={{ fontSize: '14px !important', color: '#facc15' }} />}
+                          label="Reviewed"
+                          size="small"
+                          sx={{
+                            fontWeight: 800,
+                            fontSize: '0.74rem',
+                            bgcolor: 'rgba(250, 204, 21, 0.12)',
+                            color: '#eab308',
+                            border: '1px solid rgba(250, 204, 21, 0.3)',
+                          }}
+                        />
+                      )}
+                      <Chip
+                        icon={statusInfo.icon || undefined}
+                        label={statusInfo.label}
+                        color={statusInfo.color}
+                        size="small"
+                        sx={{ fontWeight: 800, fontSize: '0.76rem', px: 0.8 }}
+                      />
+                    </Box>
                   </Box>
 
                   {/* Description */}
-                  <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', lineHeight: 1.6, mb: 3 }}>
+                  <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', lineHeight: 1.6, mb: 2.5 }}>
                     {req.description}
                   </Typography>
 
-                  <Divider sx={{ borderColor: 'divider', mb: 2.5 }} />
+                  <Divider sx={{ borderColor: 'divider', mb: 2 }} />
 
-                  {/* Footer Grid: Specialist info + Project specs + Action buttons */}
+                  {/* Specialist & Booking Meta + Action Buttons */}
                   <Box
                     sx={{
                       display: 'flex',
@@ -279,14 +460,14 @@ export function CustomerRequestsPage() {
                       gap: 2,
                     }}
                   >
-                    {/* Specialist Profile Details */}
+                    {/* Specialist Profile */}
                     <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                       <Avatar
                         src={req.professionalAvatarUrl}
                         alt={req.professionalName}
                         sx={{
-                          width: 44,
-                          height: 44,
+                          width: 42,
+                          height: 42,
                           bgcolor: 'primary.main',
                           color: '#ffffff',
                           fontWeight: 800,
@@ -298,33 +479,33 @@ export function CustomerRequestsPage() {
                         <Typography fontWeight={800} sx={{ fontSize: '0.9rem', color: 'text.primary' }}>
                           {req.professionalName}
                         </Typography>
-                        <Typography sx={{ fontSize: '0.76rem', color: 'text.secondary' }}>
-                          {req.professionalHeadline || 'Verified Specialist'}
+                        <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
+                          {req.professionalHeadline || 'Verified Marketplace Specialist'}
                         </Typography>
                       </Box>
                     </Box>
 
-                    {/* Meta Specs */}
-                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 3, flexWrap: 'wrap' }}>
-                      {req.budget && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                    {/* Meta: Budget, Location, Date */}
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 2.5, flexWrap: 'wrap' }}>
+                      {req.budget !== undefined && req.budget !== null && (
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <AttachMoneyOutlinedIcon sx={{ fontSize: 18, color: '#34d399' }} />
-                          <Typography fontWeight={750} sx={{ fontSize: '0.84rem', color: 'text.primary' }}>
+                          <Typography fontWeight={800} sx={{ fontSize: '0.86rem', color: 'text.primary' }}>
                             ${req.budget}
                           </Typography>
                         </Box>
                       )}
 
                       {req.location && (
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                           <LocationOnOutlinedIcon sx={{ fontSize: 18, color: '#38bdf8' }} />
-                          <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
+                          <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
                             {req.location}
                           </Typography>
                         </Box>
                       )}
 
-                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.6 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.5 }}>
                         <CalendarMonthOutlinedIcon sx={{ fontSize: 18, color: 'text.secondary' }} />
                         <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
                           {new Date(req.createdAt).toLocaleDateString()}
@@ -332,14 +513,13 @@ export function CustomerRequestsPage() {
                       </Box>
                     </Box>
 
-                    {/* Actions */}
-                    <Box sx={{ display: 'flex', gap: 1 }}>
+                    {/* Actions: Chat, Leave Review, Report, Cancel */}
+                    <Box sx={{ display: 'flex', gap: 1, alignItems: 'center', flexWrap: 'wrap' }}>
                       <Button
-                        component={Link}
-                        to="/dashboard/chats"
                         variant="outlined"
                         size="small"
                         startIcon={<ChatOutlinedIcon />}
+                        onClick={() => handleChatWithSpecialist(req)}
                         sx={{
                           borderRadius: '10px',
                           fontWeight: 750,
@@ -352,25 +532,82 @@ export function CustomerRequestsPage() {
                           },
                         }}
                       >
-                        Chat Specialist
+                        Chat
+                      </Button>
+
+                      <Button
+                        variant={req.hasReview ? 'outlined' : 'contained'}
+                        size="small"
+                        color="primary"
+                        startIcon={<RateReviewOutlinedIcon />}
+                        onClick={() => handleOpenReview(req)}
+                        sx={{
+                          borderRadius: '10px',
+                          fontWeight: 750,
+                          fontSize: '0.78rem',
+                          boxShadow: req.hasReview ? 'none' : '0 2px 8px rgba(168, 85, 247, 0.3)',
+                        }}
+                      >
+                        {req.hasReview ? 'Edit Review' : 'Review'}
+                      </Button>
+
+                      <Button
+                        variant="outlined"
+                        size="small"
+                        color="error"
+                        startIcon={<ReportProblemOutlinedIcon />}
+                        onClick={() => handleOpenReport(req)}
+                        sx={{
+                          borderRadius: '10px',
+                          fontWeight: 750,
+                          fontSize: '0.78rem',
+                        }}
+                      >
+                        Report
                       </Button>
 
                       {isCancellable && (
-                        <Button
-                          variant="outlined"
+                        <Tooltip title="Cancel Booking Request">
+                          <Button
+                            variant="text"
+                            size="small"
+                            color="inherit"
+                            onClick={() => handleOpenCancel(req)}
+                            sx={{
+                              color: 'text.secondary',
+                              fontWeight: 700,
+                              fontSize: '0.78rem',
+                              '&:hover': { color: 'error.main' },
+                            }}
+                          >
+                            Cancel
+                          </Button>
+                        </Tooltip>
+                      )}
+
+                      <Tooltip title="Remove booking from list">
+                        <IconButton
                           size="small"
                           color="error"
-                          startIcon={<CancelOutlinedIcon />}
-                          onClick={() => setCancelTarget(req)}
+                          onClick={() => {
+                            setDeleteTarget(req)
+                            setDeleteError('')
+                          }}
                           sx={{
-                            borderRadius: '10px',
-                            fontWeight: 750,
-                            fontSize: '0.78rem',
+                            border: '1px solid',
+                            borderColor: 'divider',
+                            borderRadius: '8px',
+                            color: '#fb7185',
+                            p: 0.7,
+                            '&:hover': {
+                              bgcolor: 'rgba(251, 113, 133, 0.1)',
+                              borderColor: '#fb7185',
+                            },
                           }}
                         >
-                          Cancel
-                        </Button>
-                      )}
+                          <DeleteOutlineIcon sx={{ fontSize: 18 }} />
+                        </IconButton>
+                      </Tooltip>
                     </Box>
                   </Box>
                 </CardContent>
@@ -380,7 +617,157 @@ export function CustomerRequestsPage() {
         </Box>
       )}
 
-      {/* Cancel Request Dialog */}
+      {/* Review Modal */}
+      <Dialog
+        open={Boolean(reviewTarget)}
+        onClose={() => setReviewTarget(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1 }}>
+          Leave Review & Rating
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 3 }}>
+            Share your feedback on specialist <strong>{reviewTarget?.professionalName}</strong> for booking "{reviewTarget?.title}".
+          </Typography>
+
+          {reviewSuccess && <Alert severity="success" sx={{ mb: 2 }}>{reviewSuccess}</Alert>}
+          {reviewError && <Alert severity="error" sx={{ mb: 2 }}>{reviewError}</Alert>}
+
+          {/* Overall Rating */}
+          <Box sx={{ mb: 2.5, textAlign: 'center', p: 2, bgcolor: 'action.hover', borderRadius: '12px' }}>
+            <Typography fontWeight={750} sx={{ fontSize: '0.88rem', mb: 1 }}>
+              Overall Experience Rating
+            </Typography>
+            <Rating
+              value={rating}
+              onChange={(_, val) => setRating(val || 5)}
+              size="large"
+              emptyIcon={<StarIcon style={{ opacity: 0.3 }} fontSize="inherit" />}
+            />
+          </Box>
+
+          {/* Sub Ratings */}
+          <Box sx={{ display: 'grid', gridTemplateColumns: 'repeat(3, 1fr)', gap: 1.5, mb: 3 }}>
+            <Box sx={{ textAlign: 'center', p: 1, border: '1px solid', borderColor: 'divider', borderRadius: '8px' }}>
+              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>Quality</Typography>
+              <Rating value={qualityRating} onChange={(_, v) => setQualityRating(v || 5)} size="small" />
+            </Box>
+            <Box sx={{ textAlign: 'center', p: 1, border: '1px solid', borderColor: 'divider', borderRadius: '8px' }}>
+              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>Communication</Typography>
+              <Rating value={communicationRating} onChange={(_, v) => setCommunicationRating(v || 5)} size="small" />
+            </Box>
+            <Box sx={{ textAlign: 'center', p: 1, border: '1px solid', borderColor: 'divider', borderRadius: '8px' }}>
+              <Typography sx={{ fontSize: '0.75rem', fontWeight: 700, mb: 0.5 }}>Timeliness</Typography>
+              <Rating value={timelinessRating} onChange={(_, v) => setTimelinessRating(v || 5)} size="small" />
+            </Box>
+          </Box>
+
+          <TextField
+            fullWidth
+            label="Review Feedback"
+            placeholder="Describe your collaboration, communication, and overall quality..."
+            multiline
+            rows={4}
+            value={comment}
+            onChange={e => setComment(e.target.value)}
+            size="small"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setReviewTarget(null)} sx={{ color: 'text.secondary' }}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleSubmitReview}
+            disabled={createReviewMutation.isPending}
+            sx={{ borderRadius: '10px', fontWeight: 750, px: 3 }}
+          >
+            {createReviewMutation.isPending ? <CircularProgress size={16} /> : 'Submit Review'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Report Specialist Modal */}
+      <Dialog
+        open={Boolean(reportTarget)}
+        onClose={() => setReportTarget(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1, color: '#fb7185' }}>
+          Report Specialist
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 3 }}>
+            Flag an issue regarding specialist <strong>{reportTarget?.professionalName}</strong>. Moderation operators review all reports.
+          </Typography>
+
+          {reportSuccess && <Alert severity="success" sx={{ mb: 2 }}>{reportSuccess}</Alert>}
+          {reportError && <Alert severity="error" sx={{ mb: 2 }}>{reportError}</Alert>}
+
+          <FormControl fullWidth size="small" sx={{ mb: 2.5 }}>
+            <InputLabel>Reason for Report</InputLabel>
+            <Select
+              value={reportReason}
+              label="Reason for Report"
+              onChange={e => setReportReason(e.target.value)}
+              sx={{ borderRadius: '10px' }}
+            >
+              <MenuItem value="Unprofessional communication">Unprofessional communication</MenuItem>
+              <MenuItem value="Failure to deliver agreed requirements">Failure to deliver agreed requirements</MenuItem>
+              <MenuItem value="Missed deadlines without notice">Missed deadlines without notice</MenuItem>
+              <MenuItem value="Attempting to solicit off-platform payment">Attempting to solicit off-platform payment</MenuItem>
+              <MenuItem value="Inappropriate behavior">Inappropriate behavior</MenuItem>
+              <MenuItem value="Other issue">Other issue</MenuItem>
+            </Select>
+          </FormControl>
+
+          <TextField
+            fullWidth
+            label="Details & Explanations"
+            placeholder="Please provide specific context, dates, or relevant details for operators..."
+            multiline
+            rows={4}
+            value={reportDetails}
+            onChange={e => setReportDetails(e.target.value)}
+            size="small"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setReportTarget(null)} sx={{ color: 'text.secondary' }}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleSubmitReport}
+            disabled={createReportMutation.isPending}
+            sx={{ borderRadius: '10px', fontWeight: 750, px: 3 }}
+          >
+            {createReportMutation.isPending ? <CircularProgress size={16} /> : 'Submit Report'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Cancel Booking Confirmation Modal */}
       <Dialog
         open={Boolean(cancelTarget)}
         onClose={() => setCancelTarget(null)}
@@ -388,40 +775,82 @@ export function CustomerRequestsPage() {
         fullWidth
         PaperProps={{
           sx: {
-            borderRadius: '16px',
+            borderRadius: '20px',
             bgcolor: 'background.paper',
             p: 1,
           },
         }}
       >
-        <DialogTitle sx={{ fontWeight: 800 }}>Cancel Service Request?</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.15rem', pb: 1 }}>
+          Cancel Booking Request?
+        </DialogTitle>
         <DialogContent>
-          <Typography sx={{ fontSize: '0.88rem', color: 'text.secondary', mb: 2 }}>
-            Are you sure you want to cancel booking <strong>{cancelTarget?.requestNumber}</strong>? The specialist will be notified.
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2 }}>
+            Are you sure you want to cancel booking "#{cancelTarget?.requestNumber || cancelTarget?.title}"?
           </Typography>
+
+          {cancelError && <Alert severity="error" sx={{ mb: 2 }}>{cancelError}</Alert>}
+
           <TextField
             fullWidth
-            label="Cancellation Reason (Optional)"
-            placeholder="e.g. Project scope changed or timeline adjusted..."
-            multiline
-            rows={3}
+            label="Reason for cancellation (optional)"
+            size="small"
             value={cancelReason}
             onChange={e => setCancelReason(e.target.value)}
-            size="small"
           />
         </DialogContent>
-        <DialogActions sx={{ px: 3, pb: 2 }}>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
           <Button onClick={() => setCancelTarget(null)} sx={{ color: 'text.secondary' }}>
-            Keep Request
+            Keep Booking
           </Button>
           <Button
             variant="contained"
             color="error"
             onClick={handleConfirmCancel}
-            disabled={cancelRequestMutation.isPending}
-            sx={{ borderRadius: '8px', fontWeight: 750 }}
+            disabled={cancelBookingMutation.isPending}
+            sx={{ borderRadius: '10px', fontWeight: 750 }}
           >
-            {cancelRequestMutation.isPending ? <CircularProgress size={16} /> : 'Confirm Cancel'}
+            {cancelBookingMutation.isPending ? <CircularProgress size={16} /> : 'Confirm Cancel'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete / Remove Booking Confirmation Modal */}
+      <Dialog
+        open={Boolean(deleteTarget)}
+        onClose={() => setDeleteTarget(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.15rem', pb: 1, color: '#fb7185' }}>
+          Remove Booking from List?
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2 }}>
+            Are you sure you want to remove booking "#{deleteTarget?.requestNumber || deleteTarget?.title}" with specialist <strong>{deleteTarget?.professionalName}</strong> from your records?
+          </Typography>
+
+          {deleteError && <Alert severity="error" sx={{ mb: 2 }}>{deleteError}</Alert>}
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setDeleteTarget(null)} sx={{ color: 'text.secondary' }}>
+            Keep
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleConfirmDelete}
+            disabled={deleteBookingMutation.isPending}
+            sx={{ borderRadius: '10px', fontWeight: 750 }}
+          >
+            {deleteBookingMutation.isPending ? <CircularProgress size={16} /> : 'Confirm Remove'}
           </Button>
         </DialogActions>
       </Dialog>

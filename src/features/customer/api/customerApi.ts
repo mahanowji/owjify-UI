@@ -52,6 +52,9 @@ export const customerApi = {
   sendMessage: (request: SendMessageRequest) =>
     apiClient.post<ApiResponse<MessageDto>>('/messages', request),
 
+  deleteMessage: (messageId: string) =>
+    apiClient.delete<ApiResponse<boolean>>(`/messages/${messageId}`),
+
   getUnreadMessageCount: () =>
     apiClient.get<ApiResponse<{ unreadCount: number }>>('/messages/unread-count'),
 
@@ -71,6 +74,9 @@ export const customerApi = {
       reason: reason || 'Cancelled by client',
     }),
 
+  deleteServiceRequest: (id: string) =>
+    apiClient.delete<ApiResponse<string>>(`/servicerequests/${id}`),
+
   // Favorites / Bookmarks
   getFavoriteAdvertisements: () =>
     apiClient.get<ApiResponse<FavoriteAdvertisementDto[]>>('/favorites/advertisements'),
@@ -80,6 +86,14 @@ export const customerApi = {
 
   checkFavoriteAdvertisement: (advertisementId: string) =>
     apiClient.get<ApiResponse<{ isFavorited: boolean }>>(`/favorites/advertisements/${advertisementId}/check`),
+
+  // Reviews & Feedback
+  createReview: (request: { serviceRequestId: string; rating: number; comment: string; qualityRating?: number; communicationRating?: number; timelinessRating?: number }) =>
+    apiClient.post<ApiResponse<any>>('/reviews', request),
+
+  // Reports & Moderation
+  createReport: (request: { targetType: number; targetId: string; reason: string; details: string }) =>
+    apiClient.post<ApiResponse<any>>('/reports', request),
 
   // Profile & Settings
   getMyProfile: () =>

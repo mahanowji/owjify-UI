@@ -102,6 +102,17 @@ export function useSendMessage() {
   })
 }
 
+export function useDeleteMessage() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (messageId: string) => customerApi.deleteMessage(messageId),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['customerMessages'] })
+      queryClient.invalidateQueries({ queryKey: ['customerConversations'] })
+    },
+  })
+}
+
 export function useCreateOrGetConversation() {
   const queryClient = useQueryClient()
   return useMutation({
@@ -154,6 +165,16 @@ export function useCancelServiceRequest() {
   })
 }
 
+export function useDeleteServiceRequest() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (id: string) => customerApi.deleteServiceRequest(id),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['customerRequests'] })
+    },
+  })
+}
+
 // Favorites
 export function useCustomerFavorites() {
   return useQuery({
@@ -172,6 +193,25 @@ export function useToggleFavorite() {
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['customerFavorites'] })
     },
+  })
+}
+
+// Reviews & Reports
+export function useCustomerCreateReview() {
+  const queryClient = useQueryClient()
+  return useMutation({
+    mutationFn: (request: { serviceRequestId: string; rating: number; comment: string; qualityRating?: number; communicationRating?: number; timelinessRating?: number }) =>
+      customerApi.createReview(request),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['customerRequests'] })
+    },
+  })
+}
+
+export function useCustomerCreateReport() {
+  return useMutation({
+    mutationFn: (request: { targetType: number; targetId: string; reason: string; details: string }) =>
+      customerApi.createReport(request),
   })
 }
 

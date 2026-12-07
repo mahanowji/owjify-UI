@@ -81,6 +81,9 @@ export const professionalApi = {
   sendMessage: (request: { conversationId: string; content: string; attachments?: any[] }) =>
     apiClient.post<ApiResponse<any>>('/messages', request),
 
+  deleteMessage: (messageId: string) =>
+    apiClient.delete<ApiResponse<boolean>>(`/messages/${messageId}`),
+
   getUnreadMessageCount: () =>
     apiClient.get<ApiResponse<{ unreadCount: number }>>('/messages/unread-count'),
 

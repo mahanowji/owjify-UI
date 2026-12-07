@@ -22,6 +22,10 @@ import {
   Tabs,
   TextField,
   Typography,
+  Alert,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
 } from '@mui/material'
 
 import SearchIcon from '@mui/icons-material/Search'
@@ -41,11 +45,14 @@ import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
 
 import { Link, useNavigate } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
 import { ThemeToggleButton } from '../../../components/common/ThemeToggleButton'
 import { marketplaceApi, type MarketplaceFilterParams } from '../../marketplace/api/marketplaceApi'
+import { AdvertisementReviewsList } from '../../marketplace/components/AdvertisementReviewsList'
+import { customerApi } from '../../customer/api/customerApi'
 import { useCustomerFavorites, useToggleFavorite } from '../../customer/hooks/useCustomer'
 import type { AdvertisementDto, AdvertisementDetailDto, CategoryDto } from '../../professional/types/professional.types'
 
@@ -157,7 +164,19 @@ export function HomePage() {
 
   const handleSearchSubmit = (e: React.FormEvent) => {
     e.preventDefault()
-    fetchAds()
+    const params = new URLSearchParams()
+    if (searchTerm.trim()) params.set('query', searchTerm.trim())
+    if (selectedCategory) params.set('categoryId', selectedCategory)
+    if (selectedPriceType !== 'all') params.set('priceType', selectedPriceType)
+    navigate(`/explore?${params.toString()}`)
+  }
+
+  const handleCategoryClick = (catId: string) => {
+    navigate(`/explore?categoryId=${catId}`)
+  }
+
+  const handleTrendingClick = (tag: string) => {
+    navigate(`/explore?query=${encodeURIComponent(tag)}`)
   }
 
   const handleOpenAdDetail = async (adId: string) => {
@@ -186,13 +205,91 @@ export function HomePage() {
     }
   }
 
+  // Inquire & Chat State
+  const [inquiryAd, setInquiryAd] = useState<AdvertisementDetailDto | null>(null)
+  const [inquiryMessage, setInquiryMessage] = useState('')
+  const [isInquiryStarting, setIsInquiryStarting] = useState(false)
+  const [inquiryError, setInquiryError] = useState('')
+
   const handleInquireAndChat = () => {
     if (!isAuthenticated) {
       navigate('/login')
       return
     }
-    // Navigate to customer chats
-    navigate('/dashboard/chats')
+    if (selectedAd) {
+      setInquiryAd(selectedAd)
+      setInquiryMessage(`Hello ${selectedAd.professionalName}, I am interested in your service "${selectedAd.title}" and would like to discuss working together.`)
+      setInquiryError('')
+    }
+  }
+
+  const handleConfirmStartChat = async () => {
+    if (!inquiryAd) return
+    setIsInquiryStarting(true)
+    setInquiryError('')
+    try {
+      const res = await customerApi.createOrGetConversation({
+        professionalProfileId: inquiryAd.professionalProfileId,
+        advertisementId: inquiryAd.id,
+        recipientUserId: (inquiryAd as any).professionalUserId || inquiryAd.professionalProfileId,
+        initialMessage: inquiryMessage.trim(),
+      })
+      const convId = res.data?.data?.id || (res.data as any)?.id
+      if (convId) {
+        navigate(`/dashboard/chats?conversationId=${convId}`)
+      } else {
+        navigate('/dashboard/chats')
+      }
+    } catch (err: any) {
+      setInquiryError(err?.response?.data?.message || 'Failed to start conversation. Please try again.')
+      setIsInquiryStarting(false)
+    }
+  }
+
+  // Booking Service Request State
+  const [bookingAd, setBookingAd] = useState<AdvertisementDetailDto | null>(null)
+  const [bookingTitle, setBookingTitle] = useState('')
+  const [bookingDescription, setBookingDescription] = useState('')
+  const [bookingBudget, setBookingBudget] = useState<number | string>('')
+  const [isBookingLoading, setIsBookingLoading] = useState(false)
+  const [bookingError, setBookingError] = useState('')
+
+  const handleOpenBooking = () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+    if (selectedAd) {
+      setBookingAd(selectedAd)
+      setBookingTitle(`Project: ${selectedAd.title}`)
+      setBookingDescription(`I would like to hire your service for "${selectedAd.title}".`)
+      setBookingBudget(selectedAd.price || '')
+      setBookingError('')
+    }
+  }
+
+  const handleConfirmBooking = async () => {
+    if (!bookingAd) return
+    if (!bookingTitle.trim() || !bookingDescription.trim()) {
+      setBookingError('Please enter a project title and description.')
+      return
+    }
+    setIsBookingLoading(true)
+    setBookingError('')
+    try {
+      await customerApi.createServiceRequest({
+        professionalProfileId: bookingAd.professionalProfileId,
+        advertisementId: bookingAd.id,
+        title: bookingTitle.trim(),
+        description: bookingDescription.trim(),
+        budget: Number(bookingBudget) || undefined,
+        location: bookingAd.location || 'Remote',
+      })
+      navigate('/dashboard/requests')
+    } catch (err: any) {
+      setBookingError(err?.response?.data?.message || 'Failed to create service booking. Please try again.')
+      setIsBookingLoading(false)
+    }
   }
 
   const handleLogout = async () => {
@@ -228,8 +325,8 @@ export function HomePage() {
             {/* Quick Links */}
             <Stack direction="row" spacing={3} sx={{ display: { xs: 'none', md: 'flex' }, alignItems: 'center' }}>
               <Typography
-                component="a"
-                href="#marketplace"
+                component={Link}
+                to="/explore"
                 sx={{
                   color: 'text.secondary',
                   textDecoration: 'none',
@@ -423,20 +520,6 @@ export function HomePage() {
         }}
       >
         <Container maxWidth="lg">
-          <Chip
-            icon={<VerifiedUserOutlinedIcon style={{ color: '#38bdf8', fontSize: 16 }} />}
-            label="100% OPERATOR-VERIFIED SPECIALISTS & DIRECT CHAT"
-            sx={{
-              bgcolor: 'rgba(56, 189, 248, 0.12)',
-              color: '#38bdf8',
-              border: '1px solid rgba(56, 189, 248, 0.3)',
-              fontWeight: 800,
-              fontSize: '0.74rem',
-              letterSpacing: '0.06em',
-              mb: 3,
-            }}
-          />
-
           <Typography
             variant="h2"
             sx={{
@@ -576,10 +659,7 @@ export function HomePage() {
                 key={tag}
                 label={tag}
                 size="small"
-                onClick={() => {
-                  setSearchTerm(tag)
-                  fetchAds()
-                }}
+                onClick={() => handleTrendingClick(tag)}
                 sx={{
                   bgcolor: 'action.hover',
                   color: 'text.primary',
@@ -691,18 +771,14 @@ export function HomePage() {
             {categories.slice(0, 8).map((cat: CategoryDto) => (
               <Card
                 key={cat.id}
-                onClick={() => {
-                  setSelectedCategory(cat.id === selectedCategory ? '' : cat.id)
-                }}
+                onClick={() => handleCategoryClick(cat.id)}
                 sx={{
                   p: 3,
                   cursor: 'pointer',
                   borderRadius: '16px',
                   border: '1.5px solid',
-                  borderColor: selectedCategory === cat.id ? 'primary.main' : 'divider',
-                  bgcolor: selectedCategory === cat.id
-                    ? theme => (theme.palette.mode === 'dark' ? 'rgba(168, 85, 247, 0.12)' : 'rgba(124, 58, 237, 0.08)')
-                    : 'background.paper',
+                  borderColor: 'divider',
+                  bgcolor: 'background.paper',
                   boxShadow: 'var(--card-shadow)',
                   transition: 'all 0.2s ease',
                   '&:hover': {
@@ -748,7 +824,7 @@ export function HomePage() {
         }}
       >
         <Container maxWidth="lg">
-          {/* Section Header with Sort Selector */}
+          {/* Section Header with Explore All Action */}
           <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2, mb: 4 }}>
             <Box>
               <Typography variant="overline" sx={{ color: 'primary.main', fontWeight: 800, letterSpacing: '0.1em' }}>
@@ -759,10 +835,24 @@ export function HomePage() {
               </Typography>
             </Box>
 
-            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-              <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontWeight: 700 }}>
-                Sort:
-              </Typography>
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
+              <Button
+                component={Link}
+                to="/explore"
+                variant="outlined"
+                color="primary"
+                size="small"
+                sx={{
+                  borderRadius: '10px',
+                  fontWeight: 800,
+                  fontSize: '0.82rem',
+                  px: 2,
+                  py: 0.8,
+                }}
+              >
+                Open Search & All Filters
+              </Button>
+
               <Select
                 size="small"
                 value={sortBy}
@@ -812,14 +902,15 @@ export function HomePage() {
               </Button>
             </Card>
           ) : (
-            <Box
-              sx={{
-                display: 'grid',
-                gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
-                gap: 3,
-              }}
-            >
-              {ads.map((ad: AdvertisementDto) => {
+            <>
+              <Box
+                sx={{
+                  display: 'grid',
+                  gridTemplateColumns: { xs: '1fr', sm: 'repeat(2, 1fr)', lg: 'repeat(3, 1fr)' },
+                  gap: 3,
+                }}
+              >
+                {ads.map((ad: AdvertisementDto) => {
                 const isFavorited = favoriteIds.has(ad.id)
                 const displayPhoto =
                   ad.primaryImageUrl ||
@@ -1008,6 +1099,28 @@ export function HomePage() {
                 )
               })}
             </Box>
+
+            <Box sx={{ textAlign: 'center', mt: 5 }}>
+              <Button
+                component={Link}
+                to="/explore"
+                variant="contained"
+                color="primary"
+                size="large"
+                startIcon={<StorefrontOutlinedIcon />}
+                sx={{
+                  borderRadius: '12px',
+                  fontWeight: 800,
+                  fontSize: '0.95rem',
+                  px: 4,
+                  py: 1.3,
+                  boxShadow: '0 4px 18px rgba(168, 85, 247, 0.4)',
+                }}
+              >
+                Browse All Marketplace Services & Search
+              </Button>
+            </Box>
+            </>
           )}
         </Container>
       </Box>
@@ -1431,14 +1544,17 @@ export function HomePage() {
           sx: {
             borderRadius: '20px',
             bgcolor: 'background.paper',
-            p: 1,
             overflow: 'hidden',
+            maxHeight: '90vh',
+            display: 'flex',
+            flexDirection: 'column',
           },
         }}
       >
         {selectedAd && (
-          <Box sx={{ p: { xs: 2, md: 3 } }}>
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', mb: 2.5 }}>
+          <>
+            {/* Header */}
+            <Box sx={{ p: 2.5, pb: 2, borderBottom: '1px solid', borderColor: 'divider', display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start' }}>
               <Box>
                 <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
                   <Typography variant="h5" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.02em' }}>
@@ -1460,105 +1576,137 @@ export function HomePage() {
               </IconButton>
             </Box>
 
-            {/* Photos Gallery */}
-            {selectedAd.images && selectedAd.images.length > 0 && (
-              <Box sx={{ mb: 3 }}>
-                <Box
-                  sx={{
-                    position: 'relative',
-                    height: 320,
-                    borderRadius: '14px',
-                    overflow: 'hidden',
-                    bgcolor: '#090e17',
-                    cursor: 'pointer',
-                    mb: 1.5,
-                  }}
-                  onClick={() => setZoomPhoto(selectedAdImage)}
-                >
-                  <Box
-                    component="img"
-                    src={selectedAdImage || selectedAd.images[0].imageUrl}
-                    alt={selectedAd.title}
-                    sx={{
-                      width: '100%',
-                      height: '100%',
-                      objectFit: 'cover',
-                    }}
-                  />
+            {/* Scrollable Content Body */}
+            <Box
+              sx={{
+                p: { xs: 2, md: 3 },
+                overflowY: 'auto',
+                flex: 1,
+                '&::-webkit-scrollbar': { width: '6px' },
+                '&::-webkit-scrollbar-thumb': {
+                  bgcolor: 'rgba(168, 85, 247, 0.4)',
+                  borderRadius: '6px',
+                },
+              }}
+            >
+              {/* Photos Gallery */}
+              {selectedAd.images && selectedAd.images.length > 0 && (
+                <Box sx={{ mb: 3 }}>
                   <Box
                     sx={{
-                      position: 'absolute',
-                      top: 12,
-                      right: 12,
-                      px: 2,
-                      py: 0.8,
-                      borderRadius: '8px',
+                      position: 'relative',
+                      height: 320,
+                      borderRadius: '14px',
+                      overflow: 'hidden',
                       bgcolor: '#090e17',
-                      border: '1.5px solid rgba(52, 211, 153, 0.4)',
-                      color: '#34d399',
-                      fontWeight: 850,
-                      fontSize: '1rem',
+                      cursor: 'pointer',
+                      mb: 1.5,
                     }}
+                    onClick={() => setZoomPhoto(selectedAdImage)}
                   >
-                    ${selectedAd.price} {selectedAd.priceType === 1 ? '/hr' : 'Fixed'}
+                    <Box
+                      component="img"
+                      src={selectedAdImage || selectedAd.images[0].imageUrl}
+                      alt={selectedAd.title}
+                      sx={{
+                        width: '100%',
+                        height: '100%',
+                        objectFit: 'cover',
+                      }}
+                    />
+                    <Box
+                      sx={{
+                        position: 'absolute',
+                        top: 12,
+                        right: 12,
+                        px: 2,
+                        py: 0.8,
+                        borderRadius: '8px',
+                        bgcolor: '#090e17',
+                        border: '1.5px solid rgba(52, 211, 153, 0.4)',
+                        color: '#34d399',
+                        fontWeight: 850,
+                        fontSize: '1rem',
+                      }}
+                    >
+                      ${selectedAd.price} {selectedAd.priceType === 1 ? '/hr' : 'Fixed'}
+                    </Box>
                   </Box>
-                </Box>
 
-                {/* Thumbnails */}
-                {selectedAd.images.length > 1 && (
-                  <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 1 }}>
-                    {selectedAd.images.map((img: any) => (
-                      <Box
-                        key={img.id}
-                        component="img"
-                        src={img.imageUrl}
-                        alt="thumbnail"
-                        onClick={() => setSelectedAdImage(img.imageUrl)}
-                        sx={{
-                          width: 64,
-                          height: 64,
-                          borderRadius: '8px',
-                          objectFit: 'cover',
-                          cursor: 'pointer',
-                          border: '2px solid',
-                          borderColor: selectedAdImage === img.imageUrl ? 'primary.main' : 'divider',
-                          transition: 'border-color 0.15s ease',
-                        }}
+                  {/* Thumbnails */}
+                  {selectedAd.images.length > 1 && (
+                    <Box sx={{ display: 'flex', gap: 1, overflowX: 'auto', pb: 1 }}>
+                      {selectedAd.images.map((img: any) => (
+                        <Box
+                          key={img.id}
+                          component="img"
+                          src={img.imageUrl}
+                          alt="thumbnail"
+                          onClick={() => setSelectedAdImage(img.imageUrl)}
+                          sx={{
+                            width: 64,
+                            height: 64,
+                            borderRadius: '8px',
+                            objectFit: 'cover',
+                            cursor: 'pointer',
+                            border: '2px solid',
+                            borderColor: selectedAdImage === img.imageUrl ? 'primary.main' : 'divider',
+                            transition: 'border-color 0.15s ease',
+                          }}
+                        />
+                      ))}
+                    </Box>
+                  )}
+                </Box>
+              )}
+
+              {/* Description */}
+              <Typography sx={{ fontSize: '0.92rem', color: 'text.secondary', lineHeight: 1.7, mb: 3, whiteSpace: 'pre-wrap' }}>
+                {selectedAd.description}
+              </Typography>
+
+              {/* Skills & Meta */}
+              {selectedAd.skillDetails && selectedAd.skillDetails.length > 0 && (
+                <Box sx={{ mb: 3 }}>
+                  <Typography fontWeight={750} sx={{ fontSize: '0.84rem', color: 'text.primary', mb: 1 }}>
+                    Required Technologies & Skills:
+                  </Typography>
+                  <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
+                    {selectedAd.skillDetails.map((s: any) => (
+                      <Chip
+                        key={s.skillId}
+                        label={s.skillName}
+                        size="small"
+                        sx={{ bgcolor: 'action.hover', fontWeight: 650, fontSize: '0.76rem' }}
                       />
                     ))}
                   </Box>
-                )}
-              </Box>
-            )}
-
-            {/* Description */}
-            <Typography sx={{ fontSize: '0.92rem', color: 'text.secondary', lineHeight: 1.7, mb: 3, whiteSpace: 'pre-wrap' }}>
-              {selectedAd.description}
-            </Typography>
-
-            {/* Skills & Meta */}
-            {selectedAd.skillDetails && selectedAd.skillDetails.length > 0 && (
-              <Box sx={{ mb: 3 }}>
-                <Typography fontWeight={750} sx={{ fontSize: '0.84rem', color: 'text.primary', mb: 1 }}>
-                  Required Technologies & Skills:
-                </Typography>
-                <Box sx={{ display: 'flex', gap: 1, flexWrap: 'wrap' }}>
-                  {selectedAd.skillDetails.map((s: any) => (
-                    <Chip
-                      key={s.skillId}
-                      label={s.skillName}
-                      size="small"
-                      sx={{ bgcolor: 'action.hover', fontWeight: 650, fontSize: '0.76rem' }}
-                    />
-                  ))}
                 </Box>
-              </Box>
-            )}
+              )}
 
-            <Divider sx={{ borderColor: 'divider', mb: 3 }} />
+              {/* Public Reviews on this Advertisement & Specialist */}
+              <AdvertisementReviewsList
+                advertisementId={selectedAd.id}
+                professionalProfileId={selectedAd.professionalProfileId}
+              />
+            </Box>
 
-            {/* Specialist Profile Card & Inquire Action */}
-            <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
+            {/* Sticky Action Footer */}
+            <Box
+              sx={{
+                p: 2,
+                px: { xs: 2, md: 3 },
+                borderTop: '1px solid',
+                borderColor: 'divider',
+                bgcolor: 'background.paper',
+                display: 'flex',
+                justifyContent: 'space-between',
+                alignItems: 'center',
+                flexWrap: 'wrap',
+                gap: 2,
+                zIndex: 10,
+              }}
+            >
               <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
                 <Avatar
                   src={selectedAd.professionalAvatarUrl}
@@ -1577,7 +1725,7 @@ export function HomePage() {
                 </Box>
               </Box>
 
-              <Box sx={{ display: 'flex', gap: 1.5 }}>
+              <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
                 <Button
                   variant="outlined"
                   onClick={() => setSelectedAd(null)}
@@ -1586,23 +1734,189 @@ export function HomePage() {
                   Close
                 </Button>
                 <Button
-                  variant="contained"
+                  variant="outlined"
                   color="primary"
                   startIcon={<ChatOutlinedIcon />}
                   onClick={handleInquireAndChat}
                   sx={{
                     borderRadius: '10px',
                     fontWeight: 750,
-                    px: 3,
-                    boxShadow: '0 4px 14px rgba(168, 85, 247, 0.4)',
+                    px: 2.5,
                   }}
                 >
                   Inquire & Chat
                 </Button>
+                <Button
+                  variant="contained"
+                  color="primary"
+                  startIcon={<AssignmentOutlinedIcon />}
+                  onClick={handleOpenBooking}
+                  sx={{
+                    borderRadius: '10px',
+                    fontWeight: 800,
+                    px: 3,
+                    boxShadow: '0 4px 14px rgba(168, 85, 247, 0.45)',
+                  }}
+                >
+                  Book Service
+                </Button>
               </Box>
             </Box>
-          </Box>
+          </>
         )}
+      </Dialog>
+
+      {/* Booking Service Request Modal */}
+      <Dialog
+        open={Boolean(bookingAd)}
+        onClose={() => !isBookingLoading && setBookingAd(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1 }}>
+          Create Service Booking
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2 }}>
+            Book <strong>{bookingAd?.professionalName}</strong> for this project. Once submitted, this booking will appear in <strong>My Service Bookings</strong> and create a dedicated communication thread.
+          </Typography>
+
+          {bookingError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {bookingError}
+            </Alert>
+          )}
+
+          <TextField
+            fullWidth
+            label="Project Title"
+            value={bookingTitle}
+            onChange={e => setBookingTitle(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+            sx={{ mb: 2 }}
+          />
+
+          <TextField
+            fullWidth
+            label="Estimated Budget ($)"
+            type="number"
+            value={bookingBudget}
+            onChange={e => setBookingBudget(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+            sx={{ mb: 2 }}
+          />
+
+          <TextField
+            fullWidth
+            label="Project Scope & Requirements"
+            placeholder="Describe what needs to be delivered, milestones, and any specific requests..."
+            multiline
+            rows={4}
+            value={bookingDescription}
+            onChange={e => setBookingDescription(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setBookingAd(null)}
+            disabled={isBookingLoading}
+            sx={{ color: 'text.secondary' }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AssignmentOutlinedIcon />}
+            onClick={handleConfirmBooking}
+            disabled={isBookingLoading}
+            sx={{
+              borderRadius: '10px',
+              fontWeight: 800,
+              px: 3,
+              boxShadow: '0 4px 14px rgba(168, 85, 247, 0.4)',
+            }}
+          >
+            {isBookingLoading ? <CircularProgress size={16} color="inherit" /> : 'Confirm Booking'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Inquiry & Direct Chat Initiation Modal */}
+      <Dialog
+        open={Boolean(inquiryAd)}
+        onClose={() => !isInquiryStarting && setInquiryAd(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1 }}>
+          Inquire & Message Specialist
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2 }}>
+            Start a direct, verified conversation with <strong>{inquiryAd?.professionalName}</strong> regarding "<strong>{inquiryAd?.title}</strong>".
+          </Typography>
+
+          {inquiryError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {inquiryError}
+            </Alert>
+          )}
+
+          <TextField
+            fullWidth
+            label="Initial Message"
+            placeholder="Introduce your project, requirements, or ask questions..."
+            multiline
+            rows={4}
+            value={inquiryMessage}
+            onChange={e => setInquiryMessage(e.target.value)}
+            disabled={isInquiryStarting}
+            size="small"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setInquiryAd(null)}
+            disabled={isInquiryStarting}
+            sx={{ color: 'text.secondary' }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<ChatOutlinedIcon />}
+            onClick={handleConfirmStartChat}
+            disabled={isInquiryStarting}
+            sx={{
+              borderRadius: '10px',
+              fontWeight: 750,
+              px: 3,
+              boxShadow: '0 4px 14px rgba(168, 85, 247, 0.35)',
+            }}
+          >
+            {isInquiryStarting ? <CircularProgress size={16} color="inherit" /> : 'Start Chat'}
+          </Button>
+        </DialogActions>
       </Dialog>
 
       {/* Lightbox / Zoom Dialog */}

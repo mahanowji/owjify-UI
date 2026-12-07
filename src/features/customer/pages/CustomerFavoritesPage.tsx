@@ -8,29 +8,52 @@ import {
   Chip,
   CircularProgress,
   Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
   Divider,
   IconButton,
+  TextField,
   Typography,
   Tooltip,
+  Alert,
 } from '@mui/material'
 
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import StorefrontOutlinedIcon from '@mui/icons-material/StorefrontOutlined'
 import StarIcon from '@mui/icons-material/Star'
 import ChatOutlinedIcon from '@mui/icons-material/ChatOutlined'
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 import CloseIcon from '@mui/icons-material/Close'
 
 import { Link, useNavigate } from 'react-router-dom'
-import { useCustomerFavorites, useToggleFavorite } from '../hooks/useCustomer'
+import {
+  useCustomerFavorites,
+  useToggleFavorite,
+  useCreateOrGetConversation,
+  useCreateServiceRequest,
+} from '../hooks/useCustomer'
 import type { FavoriteAdvertisementDto } from '../types/customer.types'
 
 export function CustomerFavoritesPage() {
   const navigate = useNavigate()
   const { data: favorites = [], isLoading, refetch } = useCustomerFavorites()
   const toggleFavoriteMutation = useToggleFavorite()
+  const createConversationMutation = useCreateOrGetConversation()
+  const createBookingMutation = useCreateServiceRequest()
 
   const [previewPhoto, setPreviewPhoto] = useState<string | null>(null)
+
+  // Direct Booking Modal from Favorites
+  const [bookingTarget, setBookingTarget] = useState<any | null>(null)
+  const [bookingTitle, setBookingTitle] = useState('')
+  const [bookingDescription, setBookingDescription] = useState('')
+  const [bookingBudget, setBookingBudget] = useState('')
+  const [bookingDate, setBookingDate] = useState('')
+  const [bookingLocation, setBookingLocation] = useState('')
+  const [bookingSuccess, setBookingSuccess] = useState('')
+  const [bookingError, setBookingError] = useState('')
 
   const handleRemoveFavorite = async (adId: string) => {
     try {
@@ -41,8 +64,55 @@ export function CustomerFavoritesPage() {
     }
   }
 
-  const handleStartChat = () => {
-    navigate('/dashboard/chats')
+  const handleStartChat = async (ad: any) => {
+    try {
+      const conv = await createConversationMutation.mutateAsync({
+        professionalProfileId: ad.professionalProfileId,
+        advertisementId: ad.id,
+        initialMessage: `Hello ${ad.professionalName}, I am interested in your service "${ad.title}" from my favorites.`,
+      })
+      navigate(`/dashboard/chats?conversationId=${conv.id}`)
+    } catch {
+      navigate('/dashboard/chats')
+    }
+  }
+
+  const handleOpenBooking = (ad: any) => {
+    setBookingTarget(ad)
+    setBookingTitle(`Booking: ${ad.title}`)
+    setBookingDescription(`I would like to book your service "${ad.title}". Please let me know your earliest availability.`)
+    setBookingBudget(ad.price ? String(ad.price) : '')
+    setBookingDate('')
+    setBookingLocation('')
+    setBookingSuccess('')
+    setBookingError('')
+  }
+
+  const handleSubmitBooking = async () => {
+    if (!bookingTarget) return
+    if (!bookingTitle.trim()) {
+      setBookingError('Please enter a booking title.')
+      return
+    }
+
+    try {
+      await createBookingMutation.mutateAsync({
+        professionalProfileId: bookingTarget.professionalProfileId,
+        advertisementId: bookingTarget.id,
+        title: bookingTitle.trim(),
+        description: bookingDescription.trim(),
+        budget: bookingBudget ? Number(bookingBudget) : undefined,
+        preferredDate: bookingDate ? new Date(bookingDate).toISOString() : undefined,
+        location: bookingLocation.trim() || undefined,
+      })
+      setBookingSuccess('Booking request sent successfully to the specialist!')
+      setTimeout(() => {
+        setBookingTarget(null)
+        navigate('/dashboard/requests')
+      }, 1300)
+    } catch (err: any) {
+      setBookingError(err?.response?.data?.message || 'Failed to submit booking.')
+    }
   }
 
   return (
@@ -50,29 +120,44 @@ export function CustomerFavoritesPage() {
       {/* Top Header */}
       <Box sx={{ mb: 4, display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 2 }}>
         <Box>
-          <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
-            Saved Advertisements & Services
-          </Typography>
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, mb: 0.5 }}>
+            <FavoriteIcon sx={{ color: '#fb7185', fontSize: 32 }} />
+            <Typography variant="h4" fontWeight={850} sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}>
+              My Saved Favorites
+            </Typography>
+          </Box>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-            Your curated collection of bookmarked specialist services and proposals.
+            Your curated collection of bookmarked specialists and services for fast booking and inquiry.
           </Typography>
         </Box>
 
-        <Button
-          component={Link}
-          to="/"
-          variant="contained"
-          color="primary"
-          startIcon={<StorefrontOutlinedIcon />}
-          sx={{
-            borderRadius: '10px',
-            fontWeight: 800,
-            px: 2.5,
-            boxShadow: '0 4px 14px rgba(168, 85, 247, 0.35)',
-          }}
-        >
-          Explore Marketplace
-        </Button>
+        <Box sx={{ display: 'flex', gap: 1.5, flexWrap: 'wrap' }}>
+          <Button
+            component={Link}
+            to="/dashboard/requests"
+            variant="outlined"
+            startIcon={<AssignmentOutlinedIcon />}
+            sx={{ borderRadius: '10px', fontWeight: 750, borderColor: 'divider', color: 'text.primary' }}
+          >
+            My Bookings
+          </Button>
+
+          <Button
+            component={Link}
+            to="/explore"
+            variant="contained"
+            color="primary"
+            startIcon={<StorefrontOutlinedIcon />}
+            sx={{
+              borderRadius: '10px',
+              fontWeight: 800,
+              px: 2.5,
+              boxShadow: '0 4px 14px rgba(168, 85, 247, 0.35)',
+            }}
+          >
+            Explore Marketplace
+          </Button>
+        </Box>
       </Box>
 
       {/* Favorites Grid */}
@@ -80,7 +165,7 @@ export function CustomerFavoritesPage() {
         <Box sx={{ p: 8, textAlign: 'center' }}>
           <CircularProgress size={36} />
           <Typography sx={{ mt: 2, color: 'text.secondary', fontSize: '0.9rem' }}>
-            Loading your saved advertisements...
+            Loading your saved favorites...
           </Typography>
         </Box>
       ) : favorites.length === 0 ? (
@@ -89,21 +174,21 @@ export function CustomerFavoritesPage() {
             p: 6,
             textAlign: 'center',
             borderRadius: '16px',
-            border: '1px solid',
+            border: '1px dashed',
             borderColor: 'divider',
             bgcolor: 'background.paper',
           }}
         >
           <FavoriteIcon sx={{ fontSize: 56, color: '#fb7185', opacity: 0.4, mb: 1.5 }} />
           <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', mb: 1 }}>
-            No saved advertisements yet
+            No saved favorites yet
           </Typography>
           <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', maxWidth: 440, mx: 'auto', mb: 3 }}>
-            When browsing the OWJIFY marketplace, click the heart icon on any specialist advertisement to save it here for quick reference.
+            When browsing the marketplace, click the heart icon on any specialist advertisement to bookmark it here for quick inquiries and direct booking.
           </Typography>
           <Button
             component={Link}
-            to="/"
+            to="/explore"
             variant="contained"
             color="primary"
             sx={{ borderRadius: '10px', fontWeight: 750, px: 3 }}
@@ -126,7 +211,7 @@ export function CustomerFavoritesPage() {
             const displayPhoto =
               ad.primaryImageUrl ||
               (ad.imageUrls && ad.imageUrls.length > 0 ? ad.imageUrls[0] : null) ||
-              '/placeholder-ad.jpg'
+              'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop'
 
             return (
               <Card
@@ -168,9 +253,6 @@ export function CustomerFavoritesPage() {
                       objectFit: 'cover',
                       transition: 'transform 0.3s ease',
                       '&:hover': { transform: 'scale(1.05)' },
-                    }}
-                    onError={(e: any) => {
-                      e.target.src = 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=600&auto=format&fit=crop'
                     }}
                   />
 
@@ -259,13 +341,18 @@ export function CustomerFavoritesPage() {
                       <Avatar
                         src={ad.professionalAvatarUrl}
                         alt={ad.professionalName}
-                        sx={{ width: 28, height: 28, fontSize: '0.75rem', bgcolor: 'primary.main', fontWeight: 800 }}
+                        sx={{ width: 30, height: 30, fontSize: '0.75rem', bgcolor: 'primary.main', fontWeight: 800 }}
                       >
                         {ad.professionalName?.charAt(0) || 'P'}
                       </Avatar>
-                      <Typography fontWeight={750} sx={{ fontSize: '0.8rem', color: 'text.primary' }}>
-                        {ad.professionalName}
-                      </Typography>
+                      <Box>
+                        <Typography fontWeight={750} sx={{ fontSize: '0.8rem', color: 'text.primary' }}>
+                          {ad.professionalName}
+                        </Typography>
+                        <Typography sx={{ fontSize: '0.7rem', color: 'text.secondary' }}>
+                          Verified Specialist
+                        </Typography>
+                      </Box>
                     </Box>
 
                     {ad.professionalRating > 0 && (
@@ -280,21 +367,38 @@ export function CustomerFavoritesPage() {
 
                   <Divider sx={{ borderColor: 'divider', mb: 2 }} />
 
-                  {/* Action buttons */}
-                  <Box sx={{ display: 'flex', gap: 1 }}>
+                  {/* Action buttons: Inquire & Chat, Book Service, Remove */}
+                  <Box sx={{ display: 'flex', gap: 1, alignItems: 'center' }}>
+                    <Button
+                      fullWidth
+                      variant="outlined"
+                      color="primary"
+                      size="small"
+                      startIcon={<ChatOutlinedIcon />}
+                      onClick={() => handleStartChat(ad)}
+                      sx={{ borderRadius: '8px', fontWeight: 750, fontSize: '0.76rem' }}
+                    >
+                      Inquire & Chat
+                    </Button>
+
                     <Button
                       fullWidth
                       variant="contained"
                       color="primary"
                       size="small"
-                      startIcon={<ChatOutlinedIcon />}
-                      onClick={handleStartChat}
-                      sx={{ borderRadius: '8px', fontWeight: 750, fontSize: '0.78rem' }}
+                      startIcon={<AssignmentOutlinedIcon />}
+                      onClick={() => handleOpenBooking(ad)}
+                      sx={{
+                        borderRadius: '8px',
+                        fontWeight: 800,
+                        fontSize: '0.76rem',
+                        boxShadow: '0 2px 8px rgba(168, 85, 247, 0.3)',
+                      }}
                     >
-                      Inquire / Chat
+                      Book
                     </Button>
 
-                    <Tooltip title="Remove from Saved">
+                    <Tooltip title="Remove from Favorites">
                       <IconButton
                         size="small"
                         onClick={() => handleRemoveFavorite(ad.id)}
@@ -316,6 +420,98 @@ export function CustomerFavoritesPage() {
           })}
         </Box>
       )}
+
+      {/* Direct Booking Modal from Favorites */}
+      <Dialog
+        open={Boolean(bookingTarget)}
+        onClose={() => setBookingTarget(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1 }}>
+          Book Specialist Service
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2.5 }}>
+            Booking service with <strong>{bookingTarget?.professionalName}</strong>.
+          </Typography>
+
+          {bookingSuccess && <Alert severity="success" sx={{ mb: 2 }}>{bookingSuccess}</Alert>}
+          {bookingError && <Alert severity="error" sx={{ mb: 2 }}>{bookingError}</Alert>}
+
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+            <TextField
+              fullWidth
+              label="Booking Request Title"
+              value={bookingTitle}
+              onChange={e => setBookingTitle(e.target.value)}
+              size="small"
+              required
+            />
+
+            <Box sx={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 2 }}>
+              <TextField
+                fullWidth
+                label="Budget / Agreed Price ($)"
+                type="number"
+                value={bookingBudget}
+                onChange={e => setBookingBudget(e.target.value)}
+                size="small"
+              />
+              <TextField
+                fullWidth
+                label="Preferred Date"
+                type="date"
+                InputLabelProps={{ shrink: true }}
+                value={bookingDate}
+                onChange={e => setBookingDate(e.target.value)}
+                size="small"
+              />
+            </Box>
+
+            <TextField
+              fullWidth
+              label="Location / Remote Preference"
+              placeholder="e.g. Remote, or New York, NY"
+              value={bookingLocation}
+              onChange={e => setBookingLocation(e.target.value)}
+              size="small"
+            />
+
+            <TextField
+              fullWidth
+              label="Project Scope & Instructions"
+              multiline
+              rows={4}
+              value={bookingDescription}
+              onChange={e => setBookingDescription(e.target.value)}
+              size="small"
+              required
+            />
+          </Box>
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button onClick={() => setBookingTarget(null)} sx={{ color: 'text.secondary' }}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={handleSubmitBooking}
+            disabled={createBookingMutation.isPending}
+            sx={{ borderRadius: '10px', fontWeight: 800, px: 3 }}
+          >
+            {createBookingMutation.isPending ? <CircularProgress size={16} /> : 'Confirm Booking'}
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Lightbox / Zoom Dialog for Photos */}
       <Dialog

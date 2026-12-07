@@ -45,4 +45,15 @@ export const marketplaceApi = {
       advertisementId,
       initialMessage,
     }),
+
+  // Public Reviews on Advertisements and Specialists
+  getAdvertisementReviews: (advertisementId: string, pageNumber = 1, pageSize = 10) =>
+    apiClient.get<ApiResponse<PagedResult<any>>>(`/reviews/advertisement/${advertisementId}`, {
+      params: { pageNumber, pageSize },
+    }),
+
+  getProfessionalReviews: (professionalProfileId: string, pageNumber = 1, pageSize = 10) =>
+    apiClient.get<ApiResponse<PagedResult<any>>>(`/reviews/professional/${professionalProfileId}`, {
+      params: { pageNumber, pageSize },
+    }),
 }

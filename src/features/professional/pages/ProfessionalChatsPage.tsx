@@ -21,6 +21,7 @@ import DoneAllIcon from '@mui/icons-material/DoneAll'
 import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 import RefreshIcon from '@mui/icons-material/Refresh'
 import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
 import { Link } from 'react-router-dom'
 import { useAuth } from '../../auth/context/AuthContext'
@@ -28,6 +29,7 @@ import {
   useProfessionalConversations,
   useProfessionalConversationMessages,
   useProfessionalSendMessage,
+  useProfessionalDeleteMessage,
   useProfessionalMarkRead,
 } from '../hooks/useProfessional'
 
@@ -55,7 +57,16 @@ export function ProfessionalChatsPage() {
   } = useProfessionalConversationMessages(selectedConversationId || undefined)
 
   const sendMessageMutation = useProfessionalSendMessage()
+  const deleteMessageMutation = useProfessionalDeleteMessage()
   const markReadMutation = useProfessionalMarkRead()
+
+  const handleDeleteMessage = async (messageId: string) => {
+    try {
+      await deleteMessageMutation.mutateAsync(messageId)
+    } catch {
+      // Handled
+    }
+  }
 
   const messagesList = messagesData?.items || []
 
@@ -483,12 +494,30 @@ export function ProfessionalChatsPage() {
                             {formatTime(msg.createdAt)}
                           </Typography>
                           {isMyMessage && (
-                            <DoneAllIcon
-                              sx={{
-                                fontSize: 13,
-                                color: msg.isRead ? '#38bdf8' : 'text.secondary',
-                              }}
-                            />
+                            <>
+                              <DoneAllIcon
+                                sx={{
+                                  fontSize: 13,
+                                  color: msg.isRead ? '#38bdf8' : 'text.secondary',
+                                }}
+                              />
+                              <Tooltip title="Delete message">
+                                <IconButton
+                                  size="small"
+                                  onClick={() => handleDeleteMessage(msg.id)}
+                                  disabled={deleteMessageMutation.isPending}
+                                  sx={{
+                                    p: 0.2,
+                                    ml: 0.5,
+                                    color: 'text.secondary',
+                                    opacity: 0.7,
+                                    '&:hover': { color: '#fb7185', opacity: 1 },
+                                  }}
+                                >
+                                  <DeleteOutlineIcon sx={{ fontSize: 14 }} />
+                                </IconButton>
+                              </Tooltip>
+                            </>
                           )}
                         </Box>
                       </Box>

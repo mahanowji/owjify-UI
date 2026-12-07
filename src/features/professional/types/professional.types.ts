@@ -24,6 +24,7 @@ export interface PortfolioItemDto {
 export interface AdvertisementDto {
   id: string
   professionalProfileId: string
+  professionalUserId?: string
   professionalName: string
   professionalAvatarUrl?: string
   professionalRating: number

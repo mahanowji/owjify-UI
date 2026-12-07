@@ -1,5 +1,6 @@
 import { BrowserRouter, Route, Routes } from 'react-router-dom'
 import { HomePage } from '../../features/home/pages/HomePage'
+import { MarketplaceExplorePage } from '../../features/marketplace/pages/MarketplaceExplorePage'
 import { RegisterPage } from '../../features/auth/pages/RegisterPage'
 import { LoginPage } from '../../features/auth/pages/LoginPage'
 import { VerifyEmailPage } from '../../features/auth/pages/VerifyEmailPage'
@@ -51,6 +52,8 @@ export function AppRouter() {
       <Routes>
         {/* Public / Core Portal Routes */}
         <Route path="/" element={<HomePage />} />
+        <Route path="/explore" element={<MarketplaceExplorePage />} />
+        <Route path="/search" element={<MarketplaceExplorePage />} />
         <Route path="/register" element={<RegisterPage />} />
         <Route path="/login" element={<LoginPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />

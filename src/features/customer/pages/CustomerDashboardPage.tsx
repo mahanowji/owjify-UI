@@ -45,58 +45,6 @@ export function CustomerDashboardPage() {
   const totalTickets = ticketsData?.totalCount ?? ticketItems.length
   const openTickets = ticketItems.filter(t => t.status === 'Open' || t.status === 1 || t.status === 'InProgress' || t.status === 2).length
 
-  const getStatusBadge = (status: number | string) => {
-    let label = 'Pending'
-    let color = '#facc15'
-    let border = 'rgba(250, 204, 21, 0.4)'
-
-    if (status === 'Accepted' || status === 1) {
-      label = 'Accepted'
-      color = '#38bdf8'
-      border = 'rgba(56, 189, 248, 0.4)'
-    } else if (status === 'InProgress' || status === 2) {
-      label = 'In Progress'
-      color = '#a855f7'
-      border = 'rgba(168, 85, 247, 0.4)'
-    } else if (status === 'Completed' || status === 3) {
-      label = 'Completed'
-      color = '#34d399'
-      border = 'rgba(52, 211, 153, 0.4)'
-    } else if (status === 'Cancelled' || status === 4) {
-      label = 'Cancelled'
-      color = '#94a3b8'
-      border = 'rgba(148, 163, 184, 0.4)'
-    } else if (status === 'Rejected' || status === 5) {
-      label = 'Declined'
-      color = '#fb7185'
-      border = 'rgba(251, 113, 133, 0.4)'
-    }
-
-    return (
-      <Box
-        sx={{
-          px: 1.2,
-          py: 0.3,
-          borderRadius: '6px',
-          bgcolor: '#090e17',
-          color: color,
-          border: '1.5px solid',
-          borderColor: border,
-          fontWeight: 800,
-          fontSize: '0.72rem',
-          letterSpacing: '0.04em',
-          textTransform: 'uppercase',
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: 0.6,
-        }}
-      >
-        <Box sx={{ width: 5, height: 5, borderRadius: '50%', bgcolor: color }} />
-        {label}
-      </Box>
-    )
-  }
-
   return (
     <Box>
       {/* Welcome Hero Banner */}
@@ -449,8 +397,21 @@ export function CustomerDashboardPage() {
                     </Box>
                   </Box>
 
-                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 2 }}>
-                    {getStatusBadge(req.status)}
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                    <Button
+                      component={Link}
+                      to="/dashboard/requests"
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      sx={{
+                        borderRadius: '8px',
+                        fontSize: '0.74rem',
+                        fontWeight: 700,
+                      }}
+                    >
+                      Review / Manage
+                    </Button>
 
                     <Button
                       component={Link}
