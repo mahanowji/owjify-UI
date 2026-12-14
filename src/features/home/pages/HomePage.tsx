@@ -22,7 +22,6 @@ import {
   Tabs,
   TextField,
   Typography,
-  Rating,
   Alert,
   DialogActions,
   DialogContent,
@@ -32,6 +31,7 @@ import {
 
 import SearchIcon from '@mui/icons-material/Search'
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore'
+import StarIcon from '@mui/icons-material/Star'
 import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder'
 import FavoriteIcon from '@mui/icons-material/Favorite'
 import VerifiedUserOutlinedIcon from '@mui/icons-material/VerifiedUserOutlined'
@@ -46,6 +46,7 @@ import SupportAgentOutlinedIcon from '@mui/icons-material/SupportAgentOutlined'
 import DashboardOutlinedIcon from '@mui/icons-material/DashboardOutlined'
 import LogoutOutlinedIcon from '@mui/icons-material/LogoutOutlined'
 import CategoryOutlinedIcon from '@mui/icons-material/CategoryOutlined'
+import AssignmentOutlinedIcon from '@mui/icons-material/AssignmentOutlined'
 import CheckCircleIcon from '@mui/icons-material/CheckCircle'
 
 import { Link, useNavigate } from 'react-router-dom'
@@ -247,6 +248,52 @@ export function HomePage() {
     }
   }
 
+  // Booking Service Request State
+  const [bookingAd, setBookingAd] = useState<AdvertisementDetailDto | null>(null)
+  const [bookingTitle, setBookingTitle] = useState('')
+  const [bookingDescription, setBookingDescription] = useState('')
+  const [bookingBudget, setBookingBudget] = useState<number | string>('')
+  const [isBookingLoading, setIsBookingLoading] = useState(false)
+  const [bookingError, setBookingError] = useState('')
+
+  const handleOpenBooking = () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+    if (selectedAd) {
+      setBookingAd(selectedAd)
+      setBookingTitle(`Project: ${selectedAd.title}`)
+      setBookingDescription(`I would like to hire your service for "${selectedAd.title}".`)
+      setBookingBudget(selectedAd.price || '')
+      setBookingError('')
+    }
+  }
+
+  const handleConfirmBooking = async () => {
+    if (!bookingAd) return
+    if (!bookingTitle.trim() || !bookingDescription.trim()) {
+      setBookingError('Please enter a project title and description.')
+      return
+    }
+    setIsBookingLoading(true)
+    setBookingError('')
+    try {
+      await customerApi.createServiceRequest({
+        professionalProfileId: bookingAd.professionalProfileId,
+        advertisementId: bookingAd.id,
+        title: bookingTitle.trim(),
+        description: bookingDescription.trim(),
+        budget: Number(bookingBudget) || undefined,
+        location: bookingAd.location || 'Remote',
+      })
+      navigate('/dashboard/requests')
+    } catch (err: any) {
+      setBookingError(err?.response?.data?.message || 'Failed to create service booking. Please try again.')
+      setIsBookingLoading(false)
+    }
+  }
+
   const handleLogout = async () => {
     await logout()
     navigate('/login')
@@ -277,22 +324,18 @@ export function HomePage() {
   }
 
   return (
-    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary', transition: 'background-color 0.2s ease, color 0.2s ease', pt: { xs: '72px', md: '78px' } }}>
-      {/* Fixed Header / Navbar - Never scrolls */}
+    <Box sx={{ minHeight: '100vh', bgcolor: 'background.default', color: 'text.primary', transition: 'background-color 0.2s ease, color 0.2s ease' }}>
+      {/* Sticky Header / Navbar */}
       <Box
         sx={{
-          position: 'fixed',
+          position: 'sticky',
           top: 0,
-          left: 0,
-          right: 0,
-          width: '100%',
-          zIndex: 1200,
-          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(9, 14, 23, 0.95)' : 'rgba(255, 255, 255, 0.95)'),
+          zIndex: 1100,
+          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(9, 14, 23, 0.85)' : 'rgba(255, 255, 255, 0.85)'),
           backdropFilter: 'blur(12px)',
           borderBottom: '1px solid',
           borderColor: 'divider',
           py: 1.8,
-          overflow: 'hidden',
         }}
       >
         <Container maxWidth="lg">
@@ -904,7 +947,6 @@ export function HomePage() {
                   <Card
                     key={ad.id}
                     onClick={() => handleOpenAdDetail(ad.id)}
-                    onDoubleClick={() => navigate(`/ad/${ad.id}`)}
                     sx={{
                       borderRadius: '16px',
                       border: '1px solid',
@@ -1045,7 +1087,7 @@ export function HomePage() {
                             <Typography fontWeight={750} sx={{ fontSize: '0.84rem', color: 'text.primary' }}>
                               {ad.professionalName}
                             </Typography>
-                            {Boolean((ad as any).isProfessionalVerified || (ad as any).verificationStatus === 2 || (ad as any).verificationStatus === 'Verified') && (
+                            {(ad.isProfessionalVerified || (ad as any).verificationStatus === 2 || (ad as any).verificationStatus === 'Verified') && (
                               <Tooltip title="Verified Marketplace Specialist" arrow>
                                 <CheckCircleIcon sx={{ fontSize: 16, color: '#38bdf8' }} />
                               </Tooltip>
@@ -1053,18 +1095,16 @@ export function HomePage() {
                           </Box>
                         </Box>
 
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
-                          <Rating
-                            value={Number(ad.professionalRating || (ad as any).rating || 0)}
-                            precision={0.1}
-                            readOnly
-                            size="small"
-                            sx={{ color: '#fbbf24', fontSize: '0.95rem' }}
-                          />
-                          <Typography fontWeight={800} sx={{ fontSize: '0.82rem', color: 'text.primary' }}>
-                            {(ad.professionalRating || (ad as any).rating) ? Number(ad.professionalRating || (ad as any).rating).toFixed(1) : '0.0'}
-                          </Typography>
-                        </Box>
+                        {ad.professionalRating > 0 ? (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.4 }}>
+                            <StarIcon sx={{ fontSize: 16, color: '#facc15' }} />
+                            <Typography fontWeight={800} sx={{ fontSize: '0.82rem', color: 'text.primary' }}>
+                              {ad.professionalRating.toFixed(1)}
+                            </Typography>
+                          </Box>
+                        ) : (
+                          <Chip label="New Specialist" size="small" sx={{ fontSize: '0.68rem', height: 20 }} />
+                        )}
                       </Box>
 
                       {/* Action Buttons: Direct Chat on Card & View Details */}
@@ -1091,7 +1131,7 @@ export function HomePage() {
                           size="small"
                           onClick={e => {
                             e.stopPropagation()
-                            navigate(`/ad/${ad.id}`)
+                            handleOpenAdDetail(ad.id)
                           }}
                           sx={{
                             borderRadius: '10px',
@@ -1735,7 +1775,7 @@ export function HomePage() {
                     <Typography fontWeight={800} sx={{ fontSize: '0.94rem', color: 'text.primary' }}>
                       {selectedAd.professionalName}
                     </Typography>
-                    {Boolean((selectedAd as any).isProfessionalVerified || (selectedAd as any).verificationStatus === 2 || (selectedAd as any).verificationStatus === 'Verified') && (
+                    {(selectedAd.isProfessionalVerified || (selectedAd as any).verificationStatus === 2 || (selectedAd as any).verificationStatus === 'Verified') && (
                       <Tooltip title="Verified Marketplace Specialist" arrow>
                         <CheckCircleIcon sx={{ fontSize: 16, color: '#38bdf8' }} />
                       </Tooltip>
@@ -1771,11 +1811,8 @@ export function HomePage() {
                 <Button
                   variant="contained"
                   color="primary"
-                  onClick={() => {
-                    const adId = selectedAd.id
-                    setSelectedAd(null)
-                    navigate(`/ad/${adId}`)
-                  }}
+                  startIcon={<AssignmentOutlinedIcon />}
+                  onClick={handleOpenBooking}
                   sx={{
                     borderRadius: '10px',
                     fontWeight: 800,
@@ -1783,12 +1820,99 @@ export function HomePage() {
                     boxShadow: '0 4px 14px rgba(168, 85, 247, 0.45)',
                   }}
                 >
-                  View Full Page & Reviews
+                  Book Service
                 </Button>
               </Box>
             </Box>
           </>
         )}
+      </Dialog>
+
+      {/* Booking Service Request Modal */}
+      <Dialog
+        open={Boolean(bookingAd)}
+        onClose={() => !isBookingLoading && setBookingAd(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            borderRadius: '20px',
+            bgcolor: 'background.paper',
+            p: 1,
+          },
+        }}
+      >
+        <DialogTitle sx={{ fontWeight: 850, fontSize: '1.2rem', pb: 1 }}>
+          Create Service Booking
+        </DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary', mb: 2 }}>
+            Book <strong>{bookingAd?.professionalName}</strong> for this project. Once submitted, this booking will appear in <strong>My Service Bookings</strong> and create a dedicated communication thread.
+          </Typography>
+
+          {bookingError && (
+            <Alert severity="error" sx={{ mb: 2 }}>
+              {bookingError}
+            </Alert>
+          )}
+
+          <TextField
+            fullWidth
+            label="Project Title"
+            value={bookingTitle}
+            onChange={e => setBookingTitle(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+            sx={{ mb: 2 }}
+          />
+
+          <TextField
+            fullWidth
+            label="Estimated Budget ($)"
+            type="number"
+            value={bookingBudget}
+            onChange={e => setBookingBudget(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+            sx={{ mb: 2 }}
+          />
+
+          <TextField
+            fullWidth
+            label="Project Scope & Requirements"
+            placeholder="Describe what needs to be delivered, milestones, and any specific requests..."
+            multiline
+            rows={4}
+            value={bookingDescription}
+            onChange={e => setBookingDescription(e.target.value)}
+            disabled={isBookingLoading}
+            size="small"
+          />
+        </DialogContent>
+        <DialogActions sx={{ px: 3, pb: 2.5 }}>
+          <Button
+            onClick={() => setBookingAd(null)}
+            disabled={isBookingLoading}
+            sx={{ color: 'text.secondary' }}
+          >
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AssignmentOutlinedIcon />}
+            onClick={handleConfirmBooking}
+            disabled={isBookingLoading}
+            sx={{
+              borderRadius: '10px',
+              fontWeight: 800,
+              px: 3,
+              boxShadow: '0 4px 14px rgba(168, 85, 247, 0.4)',
+            }}
+          >
+            {isBookingLoading ? <CircularProgress size={16} color="inherit" /> : 'Confirm Booking'}
+          </Button>
+        </DialogActions>
       </Dialog>
 
       {/* Inquiry & Direct Chat Initiation Modal */}
