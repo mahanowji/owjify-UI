@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
+import { useSearchParams, useNavigate } from 'react-router-dom'
 import {
   Alert,
   Avatar,
@@ -17,6 +18,8 @@ import {
   Pagination,
   Select,
   Snackbar,
+  Tab,
+  Tabs,
   Table,
   TableBody,
   TableCell,
@@ -34,6 +37,13 @@ import SendIcon from '@mui/icons-material/Send'
 import ForumOutlinedIcon from '@mui/icons-material/ForumOutlined'
 import AddIcon from '@mui/icons-material/Add'
 import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
+import ReportProblemOutlinedIcon from '@mui/icons-material/ReportProblemOutlined'
+import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
+import HourglassEmptyOutlinedIcon from '@mui/icons-material/HourglassEmptyOutlined'
+import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
+import QuestionAnswerOutlinedIcon from '@mui/icons-material/QuestionAnswerOutlined'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
+import CampaignOutlinedIcon from '@mui/icons-material/CampaignOutlined'
 
 import { useAuth } from '../../auth/context/AuthContext'
 import {
@@ -42,8 +52,15 @@ import {
   useCustomerCreateTicket,
   useCustomerAddTicketMessage,
   useCustomerDeleteTicketMessage,
+  useCustomerReports,
 } from '../hooks/useCustomer'
-import type { TicketPriorityType, TicketStatusType, SupportTicketDto, SupportTicketMessageDto } from '../types/customer.types'
+import type {
+  TicketPriorityType,
+  TicketStatusType,
+  SupportTicketDto,
+  SupportTicketMessageDto,
+  ReportDto,
+} from '../types/customer.types'
 
 const priorityColorMap: Record<string, { bg: string; color: string; border: string }> = {
   Low: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)' },
@@ -69,6 +86,19 @@ const statusColorMap: Record<string, { bg: string; color: string; border: string
   5: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)' },
 }
 
+const reportStatusColorMap: Record<string, { bg: string; color: string; border: string; label: string }> = {
+  Pending: { bg: 'rgba(250, 204, 21, 0.12)', color: '#facc15', border: 'rgba(250, 204, 21, 0.3)', label: 'Pending Review' },
+  0: { bg: 'rgba(250, 204, 21, 0.12)', color: '#facc15', border: 'rgba(250, 204, 21, 0.3)', label: 'Pending Review' },
+  UnderReview: { bg: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: 'rgba(56, 189, 248, 0.3)', label: 'Under Review' },
+  1: { bg: 'rgba(56, 189, 248, 0.12)', color: '#38bdf8', border: 'rgba(56, 189, 248, 0.3)', label: 'Under Review' },
+  Resolved: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)', label: 'Resolved / Action Taken' },
+  2: { bg: 'rgba(52, 211, 153, 0.12)', color: '#34d399', border: 'rgba(52, 211, 153, 0.3)', label: 'Resolved / Action Taken' },
+  Rejected: { bg: 'rgba(251, 113, 133, 0.12)', color: '#fb7185', border: 'rgba(251, 113, 133, 0.3)', label: 'Rejected / No Violation' },
+  3: { bg: 'rgba(251, 113, 133, 0.12)', color: '#fb7185', border: 'rgba(251, 113, 133, 0.3)', label: 'Rejected / No Violation' },
+  Dismissed: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)', label: 'Dismissed' },
+  4: { bg: 'rgba(148, 163, 184, 0.12)', color: '#94a3b8', border: 'rgba(148, 163, 184, 0.3)', label: 'Dismissed' },
+}
+
 function getPriorityLabel(priority: TicketPriorityType): string {
   if (priority === 1 || priority === 'Low') return 'Low'
   if (priority === 2 || priority === 'Normal') return 'Normal'
@@ -86,11 +116,37 @@ function getStatusLabel(status: TicketStatusType): string {
   return String(status)
 }
 
+function getTargetTypeLabel(type: string | number): string {
+  if (type === 1 || type === 'Advertisement') return 'Advertisement'
+  if (type === 2 || type === 'User') return 'Specialist / User'
+  if (type === 3 || type === 'Message') return 'Direct Message'
+  if (type === 4 || type === 'Review') return 'Review'
+  if (type === 5 || type === 'Booking') return 'Order / Booking'
+  return String(type || 'Ad/User')
+}
+
 export function CustomerSupportPage() {
+  const navigate = useNavigate()
   const { user } = useAuth()
   const currentUserId = user?.userId || (user as any)?.id
 
-  const [page, setPage] = useState(1)
+  const [searchParams, setSearchParams] = useSearchParams()
+  const initialTab = searchParams.get('tab') === 'reports' ? 'reports' : 'tickets'
+  const [activeTab, setActiveTab] = useState<'tickets' | 'reports'>(initialTab)
+
+  useEffect(() => {
+    if (searchParams.get('tab') === 'reports') {
+      setActiveTab('reports')
+    }
+  }, [searchParams])
+
+  const handleTabChange = (_: React.SyntheticEvent, newValue: 'tickets' | 'reports') => {
+    setActiveTab(newValue)
+    setSearchParams(newValue === 'reports' ? { tab: 'reports' } : {})
+  }
+
+  // Tickets state
+  const [ticketPage, setTicketPage] = useState(1)
   const [activeTicketId, setActiveTicketId] = useState<string | null>(null)
   const [replyContent, setReplyContent] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
@@ -101,8 +157,8 @@ export function CustomerSupportPage() {
   const [newDescription, setNewDescription] = useState('')
   const [newPriority, setNewPriority] = useState<TicketPriorityType>(2)
 
-  const { data: ticketsData, isLoading, refetch } = useCustomerTickets({
-    pageNumber: page,
+  const { data: ticketsData, isLoading: isLoadingTickets, refetch: refetchTickets } = useCustomerTickets({
+    pageNumber: ticketPage,
     pageSize: 10,
   })
 
@@ -117,8 +173,21 @@ export function CustomerSupportPage() {
   const deleteMessageMutation = useCustomerDeleteTicketMessage()
 
   const ticketsList = ticketsData?.items || []
-  const totalCount = ticketsData?.totalCount || ticketsList.length
-  const totalPages = ticketsData?.totalPages || Math.ceil(totalCount / 10) || 1
+  const totalTicketsCount = ticketsData?.totalCount || ticketsList.length
+  const totalTicketPages = ticketsData?.totalPages || Math.ceil(totalTicketsCount / 10) || 1
+
+  // Reports state
+  const [reportPage, setReportPage] = useState(1)
+  const [selectedReport, setSelectedReport] = useState<ReportDto | null>(null)
+
+  const { data: reportsData, isLoading: isLoadingReports } = useCustomerReports({
+    pageNumber: reportPage,
+    pageSize: 10,
+  })
+
+  const reportsList = reportsData?.items || []
+  const totalReportsCount = reportsData?.totalCount || reportsList.length
+  const totalReportPages = reportsData?.totalPages || Math.ceil(totalReportsCount / 10) || 1
 
   const handleCreateTicket = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -135,7 +204,7 @@ export function CustomerSupportPage() {
       setNewSubject('')
       setNewDescription('')
       setToastMessage('Support ticket submitted successfully.')
-      refetch()
+      refetchTickets()
     } catch {
       setToastMessage('Failed to create ticket. Please try again.')
     }
@@ -178,7 +247,7 @@ export function CustomerSupportPage() {
       {/* Header */}
       <Box
         sx={{
-          mb: 4,
+          mb: 3,
           display: 'flex',
           justifyContent: 'space-between',
           alignItems: 'center',
@@ -193,11 +262,11 @@ export function CustomerSupportPage() {
               fontWeight={850}
               sx={{ color: 'text.primary', letterSpacing: '-0.03em' }}
             >
-              My Support Inquiries
+              Support & Reports
             </Typography>
 
             <Chip
-              label={`${totalCount} Tickets`}
+              label={`${totalTicketsCount} Tickets • ${totalReportsCount} Reports`}
               size="small"
               sx={{
                 bgcolor: 'rgba(56, 189, 248, 0.12)',
@@ -209,185 +278,731 @@ export function CustomerSupportPage() {
           </Box>
 
           <Typography sx={{ color: 'text.secondary', fontSize: '0.92rem' }}>
-            Open support tickets, review operator replies, and track issue resolution.
+            Open support tickets, track violation reports you submitted, and check official moderator replies.
           </Typography>
         </Box>
 
-        <Button
-          variant="contained"
-          color="primary"
-          startIcon={<AddIcon />}
-          onClick={() => setOpenNewTicket(true)}
-          sx={{
-            fontWeight: 750,
-            borderRadius: '10px',
-            px: 2.5,
-          }}
-        >
-          New Ticket
-        </Button>
+        {activeTab === 'tickets' && (
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<AddIcon />}
+            onClick={() => setOpenNewTicket(true)}
+            sx={{
+              fontWeight: 750,
+              borderRadius: '10px',
+              px: 2.5,
+            }}
+          >
+            New Ticket
+          </Button>
+        )}
       </Box>
 
-      {/* Tickets Table */}
-      <TableContainer
-        sx={{
-          bgcolor: 'background.paper',
-          border: '1px solid',
-          borderColor: 'divider',
-          borderRadius: '16px',
-          boxShadow: 'var(--card-shadow)',
-          overflow: 'hidden',
+      {/* Navigation Tabs */}
+      <Box sx={{ borderBottom: 1, borderColor: 'divider', mb: 3 }}>
+        <Tabs
+          value={activeTab}
+          onChange={handleTabChange}
+          textColor="primary"
+          indicatorColor="primary"
+          sx={{
+            '& .MuiTab-root': {
+              fontWeight: 750,
+              fontSize: '0.94rem',
+              textTransform: 'none',
+              minHeight: 48,
+              mr: 2,
+            },
+          }}
+        >
+          <Tab
+            value="tickets"
+            label={`Support Tickets (${totalTicketsCount})`}
+            icon={<SupportAgentOutlinedIcon sx={{ fontSize: 20 }} />}
+            iconPosition="start"
+          />
+          <Tab
+            value="reports"
+            label={`My Violation Reports (${totalReportsCount})`}
+            icon={<ReportProblemOutlinedIcon sx={{ fontSize: 20 }} />}
+            iconPosition="start"
+          />
+        </Tabs>
+      </Box>
+
+      {/* TAB 1: Support Tickets */}
+      {activeTab === 'tickets' && (
+        <TableContainer
+          sx={{
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '16px',
+            boxShadow: 'var(--card-shadow)',
+            overflow: 'hidden',
+          }}
+        >
+          {isLoadingTickets ? (
+            <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+              <CircularProgress color="primary" />
+            </Box>
+          ) : ticketsList.length === 0 ? (
+            <Box sx={{ py: 8, textAlign: 'center' }}>
+              <SupportAgentOutlinedIcon
+                sx={{ fontSize: 44, color: 'text.secondary', mb: 1.5, opacity: 0.6 }}
+              />
+              <Typography variant="h6" fontWeight={700} sx={{ color: 'text.primary' }}>
+                No Support Tickets
+              </Typography>
+              <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mt: 0.5, mb: 2 }}>
+                Have questions or need assistance? Create a new support ticket.
+              </Typography>
+              <Button
+                variant="contained"
+                color="primary"
+                startIcon={<AddIcon />}
+                onClick={() => setOpenNewTicket(true)}
+                sx={{ borderRadius: '10px', fontWeight: 750 }}
+              >
+                Submit Ticket
+              </Button>
+            </Box>
+          ) : (
+            <Table>
+              <TableHead
+                sx={{
+                  bgcolor: theme =>
+                    theme.palette.mode === 'dark' ? '#0c100d' : '#f0f4ee',
+                }}
+              >
+                <TableRow>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TICKET ID</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>SUBJECT</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PRIORITY</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CREATED AT</TableCell>
+                  <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTION</TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {ticketsList.map((ticket: SupportTicketDto) => {
+                  const prioMeta =
+                    priorityColorMap[String(ticket.priority)] || priorityColorMap.Normal
+
+                  const statMeta =
+                    statusColorMap[String(ticket.status)] || statusColorMap.Open
+
+                  return (
+                    <TableRow
+                      key={ticket.id}
+                      hover
+                      sx={{
+                        '&:last-child td, &:last-child th': { border: 0 },
+                        transition: 'background-color 0.15s ease',
+                      }}
+                    >
+                      <TableCell>
+                        <Typography
+                          sx={{
+                            fontFamily: 'monospace',
+                            fontWeight: 750,
+                            fontSize: '0.86rem',
+                            color: 'primary.main',
+                          }}
+                        >
+                          {ticket.ticketNumber || `#${ticket.id.slice(0, 8)}`}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell sx={{ maxWidth: 320 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'text.primary' }}>
+                          {ticket.subject}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell>
+                        <Chip
+                          label={getPriorityLabel(ticket.priority)}
+                          size="small"
+                          sx={{
+                            bgcolor: prioMeta.bg,
+                            color: prioMeta.color,
+                            border: `1px solid ${prioMeta.border}`,
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                          }}
+                        />
+                      </TableCell>
+
+                      <TableCell>
+                        <Chip
+                          label={getStatusLabel(ticket.status)}
+                          size="small"
+                          sx={{
+                            bgcolor: statMeta.bg,
+                            color: statMeta.color,
+                            border: `1px solid ${statMeta.border}`,
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                          }}
+                        />
+                      </TableCell>
+
+                      <TableCell>
+                        <Typography sx={{ fontSize: '0.84rem', color: 'text.primary' }}>
+                          {new Date(ticket.createdAt).toLocaleDateString()}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell align="right">
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => setActiveTicketId(ticket.id)}
+                          startIcon={<ForumOutlinedIcon />}
+                          sx={{
+                            borderRadius: '8px',
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.8rem',
+                            borderColor: 'divider',
+                            color: 'text.primary',
+                            '&:hover': {
+                              borderColor: '#38bdf8',
+                              bgcolor: 'rgba(56, 189, 248, 0.08)',
+                              color: '#38bdf8',
+                            },
+                          }}
+                        >
+                          Conversation
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          )}
+
+          {totalTicketPages > 1 && (
+            <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'center', borderTop: '1px solid', borderColor: 'divider' }}>
+              <Pagination count={totalTicketPages} page={ticketPage} onChange={(_, v) => setTicketPage(v)} color="primary" />
+            </Box>
+          )}
+        </TableContainer>
+      )}
+
+      {/* TAB 2: Violation Reports & Moderator Replies */}
+      {activeTab === 'reports' && (
+        <TableContainer
+          sx={{
+            bgcolor: 'background.paper',
+            border: '1px solid',
+            borderColor: 'divider',
+            borderRadius: '16px',
+            boxShadow: 'var(--card-shadow)',
+            overflow: 'hidden',
+          }}
+        >
+          {isLoadingReports ? (
+            <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
+              <CircularProgress color="primary" />
+            </Box>
+          ) : reportsList.length === 0 ? (
+            <Box sx={{ py: 8, textAlign: 'center' }}>
+              <ReportProblemOutlinedIcon
+                sx={{ fontSize: 44, color: 'text.secondary', mb: 1.5, opacity: 0.6 }}
+              />
+              <Typography variant="h6" fontWeight={700} sx={{ color: 'text.primary' }}>
+                No Violation Reports Submitted
+              </Typography>
+              <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mt: 0.5, maxWidth: 500, mx: 'auto' }}>
+                When you report an advertisement, inappropriate comment, or policy breach, your submitted reports and the operator's response will appear here.
+              </Typography>
+            </Box>
+          ) : (
+            <Table>
+              <TableHead
+                sx={{
+                  bgcolor: theme =>
+                    theme.palette.mode === 'dark' ? '#0c100d' : '#f0f4ee',
+                }}
+              >
+                <TableRow>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TARGET</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>REASON & DETAILS</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>MODERATOR RESPONSE</TableCell>
+                  <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>DATE</TableCell>
+                  <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTION</TableCell>
+                </TableRow>
+              </TableHead>
+
+              <TableBody>
+                {reportsList.map((report: ReportDto) => {
+                  const statMeta =
+                    reportStatusColorMap[String(report.status)] || reportStatusColorMap.Pending
+
+                  const hasModeratorNotes = Boolean(report.moderatorNotes && report.moderatorNotes.trim().length > 0)
+
+                  return (
+                    <TableRow
+                      key={report.id}
+                      hover
+                      sx={{
+                        '&:last-child td, &:last-child th': { border: 0 },
+                        transition: 'background-color 0.15s ease',
+                      }}
+                    >
+                      <TableCell>
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                          <ReportProblemOutlinedIcon sx={{ fontSize: 18, color: '#fb7185' }} />
+                          <Box>
+                            <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                              <Typography sx={{ fontWeight: 750, fontSize: '0.84rem', color: 'text.primary' }}>
+                                {getTargetTypeLabel(report.targetType)}
+                              </Typography>
+                              {(report.targetType === 'Advertisement' ||
+                                String(report.targetType) === '1' ||
+                                String(report.targetType).toLowerCase() === 'advertisement') && (
+                                <Tooltip title="View Advertisement" arrow>
+                                  <IconButton
+                                    size="small"
+                                    onClick={() => navigate(`/ad/${report.targetId}`)}
+                                    sx={{ p: 0.3, color: '#38bdf8' }}
+                                  >
+                                    <OpenInNewIcon sx={{ fontSize: 14 }} />
+                                  </IconButton>
+                                </Tooltip>
+                              )}
+                            </Box>
+                            <Typography
+                              sx={{
+                                fontFamily: 'monospace',
+                                fontSize: '0.72rem',
+                                color: 'text.secondary',
+                                maxWidth: 160,
+                                overflow: 'hidden',
+                                textOverflow: 'ellipsis',
+                                whiteSpace: 'nowrap',
+                              }}
+                            >
+                              {report.targetTitle ? report.targetTitle : (report.targetId ? `#${report.targetId.slice(0, 8)}` : `#${report.id.slice(0, 8)}`)}
+                            </Typography>
+                          </Box>
+                        </Box>
+                      </TableCell>
+
+                      <TableCell sx={{ maxWidth: 260 }}>
+                        <Typography sx={{ fontWeight: 700, fontSize: '0.86rem', color: 'text.primary' }}>
+                          {report.reason}
+                        </Typography>
+                        {report.details && (
+                          <Typography
+                            sx={{
+                              color: 'text.secondary',
+                              fontSize: '0.78rem',
+                              overflow: 'hidden',
+                              textOverflow: 'ellipsis',
+                              whiteSpace: 'nowrap',
+                              maxWidth: 240,
+                            }}
+                          >
+                            {report.details}
+                          </Typography>
+                        )}
+                      </TableCell>
+
+                      <TableCell>
+                        <Chip
+                          label={statMeta.label}
+                          size="small"
+                          sx={{
+                            bgcolor: statMeta.bg,
+                            color: statMeta.color,
+                            border: `1px solid ${statMeta.border}`,
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                          }}
+                        />
+                      </TableCell>
+
+                      <TableCell sx={{ maxWidth: 280 }}>
+                        {hasModeratorNotes ? (
+                          <Box sx={{ display: 'flex', alignItems: 'flex-start', gap: 1 }}>
+                            <CheckCircleOutlineIcon sx={{ fontSize: 16, color: '#34d399', mt: 0.3, flexShrink: 0 }} />
+                            <Box>
+                              <Typography
+                                sx={{
+                                  fontSize: '0.82rem',
+                                  fontWeight: 700,
+                                  color: 'text.primary',
+                                  overflow: 'hidden',
+                                  textOverflow: 'ellipsis',
+                                  whiteSpace: 'nowrap',
+                                  maxWidth: 220,
+                                }}
+                              >
+                                {report.moderatorNotes}
+                              </Typography>
+                              <Typography sx={{ fontSize: '0.7rem', color: '#38bdf8' }}>
+                                Replied by {report.assignedToUserName || 'Support Moderator'}
+                              </Typography>
+                            </Box>
+                          </Box>
+                        ) : (
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8 }}>
+                            <HourglassEmptyOutlinedIcon sx={{ fontSize: 15, color: '#facc15' }} />
+                            <Typography sx={{ fontSize: '0.78rem', color: 'text.secondary', fontStyle: 'italic' }}>
+                              Awaiting operator review
+                            </Typography>
+                          </Box>
+                        )}
+                      </TableCell>
+
+                      <TableCell>
+                        <Typography sx={{ fontSize: '0.82rem', color: 'text.primary' }}>
+                          {new Date(report.createdAt).toLocaleDateString()}
+                        </Typography>
+                      </TableCell>
+
+                      <TableCell align="right">
+                        <Button
+                          size="small"
+                          variant="outlined"
+                          onClick={() => setSelectedReport(report)}
+                          startIcon={hasModeratorNotes ? <QuestionAnswerOutlinedIcon /> : <VisibilityOutlinedIcon />}
+                          sx={{
+                            borderRadius: '8px',
+                            textTransform: 'none',
+                            fontWeight: 700,
+                            fontSize: '0.8rem',
+                            borderColor: hasModeratorNotes ? 'rgba(52, 211, 153, 0.4)' : 'divider',
+                            color: hasModeratorNotes ? '#34d399' : 'text.primary',
+                            bgcolor: hasModeratorNotes ? 'rgba(52, 211, 153, 0.06)' : 'transparent',
+                            '&:hover': {
+                              borderColor: '#34d399',
+                              bgcolor: 'rgba(52, 211, 153, 0.12)',
+                            },
+                          }}
+                        >
+                          {hasModeratorNotes ? 'View Reply' : 'Details'}
+                        </Button>
+                      </TableCell>
+                    </TableRow>
+                  )
+                })}
+              </TableBody>
+            </Table>
+          )}
+
+          {totalReportPages > 1 && (
+            <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'center', borderTop: '1px solid', borderColor: 'divider' }}>
+              <Pagination count={totalReportPages} page={reportPage} onChange={(_, v) => setReportPage(v)} color="primary" />
+            </Box>
+          )}
+        </TableContainer>
+      )}
+
+      {/* Violation Report Details & Moderator Response Modal */}
+      <Dialog
+        open={!!selectedReport}
+        onClose={() => setSelectedReport(null)}
+        maxWidth="sm"
+        fullWidth
+        PaperProps={{
+          sx: {
+            bgcolor: 'background.paper',
+            borderRadius: '16px',
+            border: '1px solid',
+            borderColor: 'divider',
+            p: 1,
+          },
         }}
       >
-        {isLoading ? (
-          <Box sx={{ py: 8, display: 'flex', justifyContent: 'center' }}>
-            <CircularProgress color="primary" />
+        <DialogTitle
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            pb: 1,
+          }}
+        >
+          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+            <ReportProblemOutlinedIcon sx={{ color: '#fb7185' }} />
+            <Box>
+              <Typography variant="h6" fontWeight={800}>
+                Report Details & Moderation Reply
+              </Typography>
+              <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary', fontFamily: 'monospace' }}>
+                Report ID: {selectedReport?.id}
+              </Typography>
+            </Box>
           </Box>
-        ) : ticketsList.length === 0 ? (
-          <Box sx={{ py: 8, textAlign: 'center' }}>
-            <SupportAgentOutlinedIcon
-              sx={{ fontSize: 44, color: 'text.secondary', mb: 1.5, opacity: 0.6 }}
-            />
-            <Typography variant="h6" fontWeight={700} sx={{ color: 'text.primary' }}>
-              No Support Tickets
-            </Typography>
-            <Typography sx={{ color: 'text.secondary', fontSize: '0.88rem', mt: 0.5, mb: 2 }}>
-              Have questions or need assistance? Create a new support ticket.
-            </Typography>
-            <Button
-              variant="contained"
-              color="primary"
-              startIcon={<AddIcon />}
-              onClick={() => setOpenNewTicket(true)}
-              sx={{ borderRadius: '10px', fontWeight: 750 }}
-            >
-              Submit Ticket
-            </Button>
-          </Box>
-        ) : (
-          <Table>
-            <TableHead
-              sx={{
-                bgcolor: theme =>
-                  theme.palette.mode === 'dark' ? '#0c100d' : '#f0f4ee',
-              }}
-            >
-              <TableRow>
-                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>TICKET ID</TableCell>
-                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>SUBJECT</TableCell>
-                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>PRIORITY</TableCell>
-                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>STATUS</TableCell>
-                <TableCell sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>CREATED AT</TableCell>
-                <TableCell align="right" sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.8rem' }}>ACTION</TableCell>
-              </TableRow>
-            </TableHead>
 
-            <TableBody>
-              {ticketsList.map((ticket: SupportTicketDto) => {
-                const prioMeta =
-                  priorityColorMap[String(ticket.priority)] || priorityColorMap.Normal
+          <IconButton onClick={() => setSelectedReport(null)} size="small" sx={{ color: 'text.secondary' }}>
+            <CloseIcon fontSize="small" />
+          </IconButton>
+        </DialogTitle>
 
-                const statMeta =
-                  statusColorMap[String(ticket.status)] || statusColorMap.Open
+        <Divider sx={{ borderColor: 'divider' }} />
 
-                return (
-                  <TableRow
-                    key={ticket.id}
-                    hover
+        <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 2.5 }}>
+          {selectedReport && (
+            <>
+              {/* Status and target row */}
+              <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: 1 }}>
+                <Box>
+                  <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 700 }}>
+                    REPORTED ENTITY
+                  </Typography>
+                  <Typography sx={{ fontWeight: 750, color: 'text.primary', fontSize: '0.92rem' }}>
+                    {getTargetTypeLabel(selectedReport.targetType)} #{selectedReport.targetId.slice(0, 10)}
+                  </Typography>
+                </Box>
+
+                <Box sx={{ textAlign: 'right' }}>
+                  <Typography sx={{ fontSize: '0.75rem', color: 'text.secondary', fontWeight: 700, mb: 0.3 }}>
+                    REPORT STATUS
+                  </Typography>
+                  {(() => {
+                    const meta = reportStatusColorMap[String(selectedReport.status)] || reportStatusColorMap.Pending
+                    return (
+                      <Chip
+                        label={meta.label}
+                        size="small"
+                        sx={{
+                          bgcolor: meta.bg,
+                          color: meta.color,
+                          border: `1px solid ${meta.border}`,
+                          fontWeight: 750,
+                          fontSize: '0.74rem',
+                        }}
+                      />
+                    )
+                  })()}
+                </Box>
+              </Box>
+
+              {/* Reported Advertisement Preview Box */}
+              {(selectedReport.targetType === 'Advertisement' ||
+                String(selectedReport.targetType) === '1' ||
+                String(selectedReport.targetType).toLowerCase() === 'advertisement') && (
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: '12px',
+                    bgcolor: theme =>
+                      theme.palette.mode === 'dark' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(56, 189, 248, 0.05)',
+                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CampaignOutlinedIcon sx={{ color: '#38bdf8', fontSize: 22 }} />
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: 'text.primary' }}>
+                        Reported Advertisement
+                      </Typography>
+                    </Box>
+
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={() => navigate(`/ad/${selectedReport.targetId}`)}
+                      startIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+                      sx={{
+                        fontWeight: 750,
+                        fontSize: '0.78rem',
+                        textTransform: 'none',
+                        borderRadius: '8px',
+                        py: 0.5,
+                        px: 1.8,
+                      }}
+                    >
+                      View Advertisement
+                    </Button>
+                  </Box>
+
+                  <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+                    {selectedReport.targetImageUrl && (
+                      <Box
+                        component="img"
+                        src={selectedReport.targetImageUrl}
+                        alt={selectedReport.targetTitle || 'Ad Cover'}
+                        sx={{
+                          width: 76,
+                          height: 76,
+                          borderRadius: '8px',
+                          objectFit: 'cover',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          flexShrink: 0,
+                        }}
+                      />
+                    )}
+
+                    <Box sx={{ flex: 1, minWidth: 0 }}>
+                      <Typography sx={{ fontWeight: 750, fontSize: '0.94rem', color: 'text.primary', mb: 0.5 }}>
+                        {selectedReport.targetTitle || `Advertisement #${selectedReport.targetId.slice(0, 8)}`}
+                      </Typography>
+
+                      {selectedReport.targetSnippet && (
+                        <Typography
+                          sx={{
+                            fontSize: '0.82rem',
+                            color: 'text.secondary',
+                            lineHeight: 1.45,
+                            mb: 1,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {selectedReport.targetSnippet}
+                        </Typography>
+                      )}
+
+                      {selectedReport.targetOwnerName && (
+                        <Chip
+                          label={`Specialist: ${selectedReport.targetOwnerName}`}
+                          size="small"
+                          sx={{ fontSize: '0.72rem', fontWeight: 650 }}
+                        />
+                      )}
+                    </Box>
+                  </Box>
+                </Box>
+              )}
+
+              {/* User Complaint Details */}
+              <Box
+                sx={{
+                  p: 2,
+                  borderRadius: '12px',
+                  bgcolor: theme =>
+                    theme.palette.mode === 'dark' ? 'rgba(255, 255, 255, 0.03)' : 'rgba(0, 0, 0, 0.02)',
+                  border: '1px solid',
+                  borderColor: 'divider',
+                }}
+              >
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, color: 'text.secondary', mb: 0.5 }}>
+                  REPORT REASON
+                </Typography>
+                <Typography sx={{ fontWeight: 750, fontSize: '0.95rem', color: 'text.primary', mb: 1 }}>
+                  {selectedReport.reason}
+                </Typography>
+
+                <Typography sx={{ fontSize: '0.75rem', fontWeight: 800, color: 'text.secondary', mb: 0.5 }}>
+                  ADDITIONAL DETAILS PROVIDED
+                </Typography>
+                <Typography sx={{ fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.5, whiteSpace: 'pre-wrap' }}>
+                  {selectedReport.details || 'No additional details were provided.'}
+                </Typography>
+
+                <Typography sx={{ fontSize: '0.72rem', color: 'text.secondary', mt: 1.5 }}>
+                  Submitted on {new Date(selectedReport.createdAt).toLocaleString()}
+                </Typography>
+              </Box>
+
+              {/* Official Moderator Response Card */}
+              <Box>
+                <Typography sx={{ fontSize: '0.78rem', fontWeight: 800, color: 'text.secondary', mb: 1, textTransform: 'uppercase', letterSpacing: '0.04em' }}>
+                  Official Support & Moderator Response
+                </Typography>
+
+                {selectedReport.moderatorNotes && selectedReport.moderatorNotes.trim().length > 0 ? (
+                  <Box
                     sx={{
-                      '&:last-child td, &:last-child th': { border: 0 },
-                      transition: 'background-color 0.15s ease',
+                      p: 2.5,
+                      borderRadius: '12px',
+                      bgcolor: 'rgba(52, 211, 153, 0.08)',
+                      border: '1px solid rgba(52, 211, 153, 0.35)',
                     }}
                   >
-                    <TableCell>
-                      <Typography
-                        sx={{
-                          fontFamily: 'monospace',
-                          fontWeight: 750,
-                          fontSize: '0.86rem',
-                          color: 'primary.main',
-                        }}
-                      >
-                        {ticket.ticketNumber || `#${ticket.id.slice(0, 8)}`}
-                      </Typography>
-                    </TableCell>
+                    <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                      <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                        <CheckCircleOutlineIcon sx={{ color: '#34d399', fontSize: 20 }} />
+                        <Typography sx={{ fontWeight: 800, color: '#34d399', fontSize: '0.92rem' }}>
+                          Response from Moderation Team
+                        </Typography>
+                      </Box>
 
-                    <TableCell sx={{ maxWidth: 320 }}>
-                      <Typography sx={{ fontWeight: 700, fontSize: '0.88rem', color: 'text.primary' }}>
-                        {ticket.subject}
-                      </Typography>
-                    </TableCell>
-
-                    <TableCell>
-                      <Chip
-                        label={getPriorityLabel(ticket.priority)}
-                        size="small"
-                        sx={{
-                          bgcolor: prioMeta.bg,
-                          color: prioMeta.color,
-                          border: `1px solid ${prioMeta.border}`,
-                          fontWeight: 700,
-                          fontSize: '0.74rem',
-                        }}
-                      />
-                    </TableCell>
-
-                    <TableCell>
-                      <Chip
-                        label={getStatusLabel(ticket.status)}
-                        size="small"
-                        sx={{
-                          bgcolor: statMeta.bg,
-                          color: statMeta.color,
-                          border: `1px solid ${statMeta.border}`,
-                          fontWeight: 700,
-                          fontSize: '0.74rem',
-                        }}
-                      />
-                    </TableCell>
-
-                    <TableCell>
-                      <Typography sx={{ fontSize: '0.84rem', color: 'text.primary' }}>
-                        {new Date(ticket.createdAt).toLocaleDateString()}
-                      </Typography>
-                    </TableCell>
-
-                    <TableCell align="right">
-                      <Button
-                        size="small"
-                        variant="outlined"
-                        onClick={() => setActiveTicketId(ticket.id)}
-                        startIcon={<ForumOutlinedIcon />}
-                        sx={{
-                          borderRadius: '8px',
-                          textTransform: 'none',
-                          fontWeight: 700,
-                          fontSize: '0.8rem',
-                          borderColor: 'divider',
-                          color: 'text.primary',
-                          '&:hover': {
-                            borderColor: '#38bdf8',
-                            bgcolor: 'rgba(56, 189, 248, 0.08)',
+                      {selectedReport.assignedToUserName && (
+                        <Chip
+                          label={`Moderator: ${selectedReport.assignedToUserName}`}
+                          size="small"
+                          sx={{
+                            bgcolor: 'rgba(56, 189, 248, 0.12)',
                             color: '#38bdf8',
-                          },
-                        }}
-                      >
-                        Conversation
-                      </Button>
-                    </TableCell>
-                  </TableRow>
-                )
-              })}
-            </TableBody>
-          </Table>
-        )}
+                            fontWeight: 700,
+                            fontSize: '0.74rem',
+                            border: '1px solid rgba(56, 189, 248, 0.3)',
+                          }}
+                        />
+                      )}
+                    </Box>
 
-        {totalPages > 1 && (
-          <Box sx={{ p: 2.5, display: 'flex', justifyContent: 'center', borderTop: '1px solid', borderColor: 'divider' }}>
-            <Pagination count={totalPages} page={page} onChange={(_, v) => setPage(v)} color="primary" />
-          </Box>
-        )}
-      </TableContainer>
+                    <Typography
+                      sx={{
+                        color: 'text.primary',
+                        fontSize: '0.92rem',
+                        lineHeight: 1.6,
+                        whiteSpace: 'pre-wrap',
+                        fontWeight: 500,
+                      }}
+                    >
+                      {selectedReport.moderatorNotes}
+                    </Typography>
+
+                    {selectedReport.resolvedAt && (
+                      <Typography sx={{ color: 'text.secondary', fontSize: '0.74rem', mt: 1.5 }}>
+                        Processed on {new Date(selectedReport.resolvedAt).toLocaleString()}
+                      </Typography>
+                    )}
+                  </Box>
+                ) : (
+                  <Box
+                    sx={{
+                      p: 2.5,
+                      borderRadius: '12px',
+                      bgcolor: 'rgba(250, 204, 21, 0.06)',
+                      border: '1px solid rgba(250, 204, 21, 0.25)',
+                      display: 'flex',
+                      alignItems: 'center',
+                      gap: 2,
+                    }}
+                  >
+                    <HourglassEmptyOutlinedIcon sx={{ color: '#facc15', fontSize: 28, flexShrink: 0 }} />
+                    <Box>
+                      <Typography sx={{ fontWeight: 750, fontSize: '0.9rem', color: 'text.primary' }}>
+                        Under Review by Platform Support
+                      </Typography>
+                      <Typography sx={{ color: 'text.secondary', fontSize: '0.82rem', mt: 0.3 }}>
+                        Your report has been queued for investigation. As soon as a moderator evaluates the evidence and takes action, their official note and decision will appear right here.
+                      </Typography>
+                    </Box>
+                  </Box>
+                )}
+              </Box>
+            </>
+          )}
+        </DialogContent>
+
+        <DialogActions sx={{ p: 2 }}>
+          <Button
+            onClick={() => setSelectedReport(null)}
+            variant="contained"
+            color="primary"
+            sx={{ fontWeight: 750, borderRadius: '8px', px: 3 }}
+          >
+            Close
+          </Button>
+        </DialogActions>
+      </Dialog>
 
       {/* Ticket Conversation Dialog */}
       <Dialog
@@ -457,7 +1072,6 @@ export function CustomerSupportPage() {
             </Box>
           ) : (
             ticketDetail.messages.map((msg: SupportTicketMessageDto) => {
-              // Delete button ONLY on my own messages!
               const isMyMessage = Boolean(
                 (currentUserId && msg.senderId && currentUserId.toLowerCase() === msg.senderId.toLowerCase()) ||
                 (user?.fullName && msg.senderName && user.fullName.trim().toLowerCase() === msg.senderName.trim().toLowerCase())
@@ -506,7 +1120,6 @@ export function CustomerSupportPage() {
                       })}
                     </Typography>
 
-                    {/* Trash can button ONLY on customer's own messages! */}
                     {isMyMessage && (
                       <Tooltip title="Delete Message" arrow>
                         <IconButton

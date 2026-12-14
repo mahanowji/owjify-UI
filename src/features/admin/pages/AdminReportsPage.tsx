@@ -1,4 +1,5 @@
 import React, { useState } from 'react'
+import { useNavigate } from 'react-router-dom'
 import {
   Alert,
   Box,
@@ -24,6 +25,7 @@ import {
   TableRow,
   TextField,
   Typography,
+  Tooltip,
 } from '@mui/material'
 
 import SearchIcon from '@mui/icons-material/Search'
@@ -37,7 +39,10 @@ import RateReviewOutlinedIcon from '@mui/icons-material/RateReviewOutlined'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import RemoveCircleOutlineIcon from '@mui/icons-material/RemoveCircleOutline'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
+import OpenInNewIcon from '@mui/icons-material/OpenInNew'
 
+import { marketplaceApi } from '../../marketplace/api/marketplaceApi'
+import type { AdvertisementDetailDto } from '../../professional/types/professional.types'
 import { useAdminReports, useUpdateReportStatus } from '../hooks/useAdmin'
 import type { ReportDto, ReportStatusType, ReportTargetType } from '../types/admin.types'
 
@@ -80,6 +85,7 @@ function getTargetTypeLabel(targetType: ReportTargetType): { label: string; icon
 }
 
 export function AdminReportsPage() {
+  const navigate = useNavigate()
   const [statusFilter, setStatusFilter] = useState<string>('All')
   const [targetTypeFilter, setTargetTypeFilter] = useState<string>('All')
   const [searchTerm, setSearchTerm] = useState('')
@@ -90,6 +96,8 @@ export function AdminReportsPage() {
   const [openModal, setOpenModal] = useState(false)
   const [moderatorNotes, setModeratorNotes] = useState('')
   const [toastMessage, setToastMessage] = useState<string | null>(null)
+  const [adPreview, setAdPreview] = useState<AdvertisementDetailDto | null>(null)
+  const [loadingAd, setLoadingAd] = useState(false)
 
   const statusParam = statusFilter === 'All' ? undefined : (
     statusFilter === 'Pending' ? 0 :
@@ -128,10 +136,29 @@ export function AdminReportsPage() {
       )
     : reportsList
 
-  const handleOpenReview = (report: ReportDto) => {
+  const handleOpenReview = async (report: ReportDto) => {
     setSelectedReport(report)
     setModeratorNotes(report.moderatorNotes || '')
     setOpenModal(true)
+    setAdPreview(null)
+
+    const isAd =
+      report.targetType === 'Advertisement' ||
+      report.targetType === 1 ||
+      report.targetType === 3 ||
+      String(report.targetType).toLowerCase() === 'advertisement'
+
+    if (isAd && report.targetId) {
+      setLoadingAd(true)
+      try {
+        const res = await marketplaceApi.getAdvertisementById(report.targetId)
+        setAdPreview(res.data?.data || (res.data as any))
+      } catch (err) {
+        console.error('Failed to load ad details', err)
+      } finally {
+        setLoadingAd(false)
+      }
+    }
   }
 
   const handleApplyStatus = async (newStatus: ReportStatusType) => {
@@ -299,14 +326,32 @@ export function AdminReportsPage() {
                             '& .MuiChip-icon': { color: 'inherit' },
                           }}
                         />
+                        {(report.targetType === 'Advertisement' ||
+                          report.targetType === 1 ||
+                          report.targetType === 3 ||
+                          String(report.targetType).toLowerCase() === 'advertisement') && (
+                          <Tooltip title="View Advertisement" arrow>
+                            <IconButton
+                              size="small"
+                              onClick={() => navigate(`/ad/${report.targetId}`)}
+                              sx={{ p: 0.3, color: '#38bdf8' }}
+                            >
+                              <OpenInNewIcon sx={{ fontSize: 14 }} />
+                            </IconButton>
+                          </Tooltip>
+                        )}
                         <Typography
                           sx={{
                             fontFamily: 'monospace',
                             fontSize: '0.74rem',
                             color: 'text.secondary',
+                            maxWidth: 160,
+                            overflow: 'hidden',
+                            textOverflow: 'ellipsis',
+                            whiteSpace: 'nowrap',
                           }}
                         >
-                          #{report.targetId ? report.targetId.slice(0, 8) : 'N/A'}
+                          {report.targetTitle ? report.targetTitle : (report.targetId ? `#${report.targetId.slice(0, 8)}` : 'N/A')}
                         </Typography>
                       </Box>
                     </TableCell>
@@ -514,6 +559,127 @@ export function AdminReportsPage() {
                   </Box>
                 </Box>
               </Box>
+
+              {/* Reported Advertisement Preview Box */}
+              {(selectedReport.targetType === 'Advertisement' ||
+                selectedReport.targetType === 1 ||
+                selectedReport.targetType === 3 ||
+                String(selectedReport.targetType).toLowerCase() === 'advertisement') && (
+                <Box
+                  sx={{
+                    p: 2,
+                    borderRadius: '12px',
+                    bgcolor: theme =>
+                      theme.palette.mode === 'dark' ? 'rgba(56, 189, 248, 0.08)' : 'rgba(56, 189, 248, 0.05)',
+                    border: '1px solid rgba(56, 189, 248, 0.3)',
+                  }}
+                >
+                  <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.5, flexWrap: 'wrap', gap: 1 }}>
+                    <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                      <CampaignOutlinedIcon sx={{ color: '#38bdf8', fontSize: 22 }} />
+                      <Typography sx={{ fontWeight: 800, fontSize: '0.88rem', color: 'text.primary' }}>
+                        Reported Advertisement
+                      </Typography>
+                    </Box>
+
+                    <Button
+                      size="small"
+                      variant="contained"
+                      color="primary"
+                      onClick={() => navigate(`/ad/${selectedReport.targetId}`)}
+                      startIcon={<OpenInNewIcon sx={{ fontSize: 16 }} />}
+                      sx={{
+                        fontWeight: 750,
+                        fontSize: '0.78rem',
+                        textTransform: 'none',
+                        borderRadius: '8px',
+                        py: 0.5,
+                        px: 1.8,
+                      }}
+                    >
+                      View Advertisement
+                    </Button>
+                  </Box>
+
+                  {loadingAd ? (
+                    <Box sx={{ py: 2, display: 'flex', justifyContent: 'center' }}>
+                      <CircularProgress size={24} sx={{ color: '#38bdf8' }} />
+                    </Box>
+                  ) : (
+                    <Box sx={{ display: 'flex', gap: 2, alignItems: 'flex-start' }}>
+                      <Box
+                        component="img"
+                        src={
+                          adPreview?.primaryImageUrl ||
+                          adPreview?.images?.[0]?.imageUrl ||
+                          adPreview?.imageUrls?.[0] ||
+                          selectedReport.targetImageUrl ||
+                          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&auto=format&fit=crop'
+                        }
+                        alt={adPreview?.title || selectedReport.targetTitle || 'Ad Cover'}
+                        onError={(e: any) => {
+                          e.currentTarget.onerror = null
+                          e.currentTarget.src =
+                            'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=400&auto=format&fit=crop'
+                        }}
+                        sx={{
+                          width: 80,
+                          height: 80,
+                          borderRadius: '8px',
+                          objectFit: 'cover',
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          flexShrink: 0,
+                        }}
+                      />
+
+                      <Box sx={{ flex: 1, minWidth: 0 }}>
+                        <Typography sx={{ fontWeight: 750, fontSize: '0.94rem', color: 'text.primary', mb: 0.5 }}>
+                          {adPreview?.title || selectedReport.targetTitle || `Advertisement #${selectedReport.targetId.slice(0, 8)}`}
+                        </Typography>
+
+                        <Typography
+                          sx={{
+                            fontSize: '0.82rem',
+                            color: 'text.secondary',
+                            lineHeight: 1.45,
+                            mb: 1,
+                            display: '-webkit-box',
+                            WebkitLineClamp: 2,
+                            WebkitBoxOrient: 'vertical',
+                            overflow: 'hidden',
+                          }}
+                        >
+                          {adPreview?.description || selectedReport.targetSnippet || 'No description provided.'}
+                        </Typography>
+
+                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5, flexWrap: 'wrap' }}>
+                          {(adPreview?.professionalName || selectedReport.targetOwnerName) && (
+                            <Chip
+                              label={`Specialist: ${adPreview?.professionalName || selectedReport.targetOwnerName}`}
+                              size="small"
+                              sx={{ fontSize: '0.72rem', fontWeight: 650 }}
+                            />
+                          )}
+                          {adPreview?.price !== undefined && (
+                            <Typography sx={{ fontSize: '0.82rem', fontWeight: 750, color: 'primary.main' }}>
+                              {adPreview.price > 0 ? `$${adPreview.price.toLocaleString()}` : 'Negotiable'}
+                            </Typography>
+                          )}
+                          {adPreview?.categoryName && (
+                            <Chip
+                              label={adPreview.categoryName}
+                              size="small"
+                              variant="outlined"
+                              sx={{ fontSize: '0.72rem' }}
+                            />
+                          )}
+                        </Box>
+                      </Box>
+                    </Box>
+                  )}
+                </Box>
+              )}
 
               {/* Reported Reason & Details */}
               <Box>

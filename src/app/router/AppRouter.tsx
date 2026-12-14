@@ -70,6 +70,7 @@ export function AppRouter() {
             <Route path="favorites" element={<CustomerFavoritesPage />} />
             <Route path="requests" element={<Navigate to="/dashboard/favorites" replace />} />
             <Route path="support" element={<CustomerSupportPage />} />
+            <Route path="reports" element={<Navigate to="/dashboard/support?tab=reports" replace />} />
             <Route path="profile" element={<CustomerProfilePage />} />
           </Route>
         </Route>

@@ -118,6 +118,29 @@ export interface FavoriteAdvertisementDto {
   createdAt: string
 }
 
+export type ReportTargetType = 'Advertisement' | 'User' | 'Message' | 'Review' | 'Booking' | 'Other' | string
+export type ReportStatusType = 'Pending' | 'UnderReview' | 'Resolved' | 'Rejected' | 'Dismissed' | string | number
+
+export interface ReportDto {
+  id: string
+  reporterId: string
+  reporterName: string
+  targetType: ReportTargetType
+  targetId: string
+  reason: string
+  details: string
+  status: ReportStatusType
+  moderatorNotes?: string
+  assignedToUserId?: string
+  assignedToUserName?: string
+  createdAt: string
+  resolvedAt?: string
+  targetTitle?: string
+  targetSnippet?: string
+  targetImageUrl?: string
+  targetOwnerName?: string
+}
+
 export type {
   SupportTicketDto,
   SupportTicketMessageDto,

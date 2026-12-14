@@ -43,6 +43,18 @@ import { marketplaceApi } from '../api/marketplaceApi'
 import { useAuth } from '../../auth/context/AuthContext'
 import type { AdvertisementDetailDto } from '../../professional/types/professional.types'
 
+function resolveImageUrl(url?: string | null): string {
+  if (!url || typeof url !== 'string' || !url.trim()) {
+    return 'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop'
+  }
+  const clean = url.trim()
+  if (clean.startsWith('http://') || clean.startsWith('https://') || clean.startsWith('data:')) {
+    return clean
+  }
+  const baseUrl = (import.meta.env.VITE_API_URL as string)?.replace(/\/api\/?$/, '') || ''
+  return baseUrl ? `${baseUrl}${clean.startsWith('/') ? '' : '/'}${clean}` : clean
+}
+
 export function AdvertisementDetailPage() {
   const { id } = useParams<{ id: string }>()
   const navigate = useNavigate()
@@ -82,6 +94,42 @@ export function AdvertisementDetailPage() {
   const [toastMessage, setToastMessage] = useState<string | null>(null)
   const [toastSeverity, setToastSeverity] = useState<'success' | 'error' | 'info'>('success')
 
+  const handleBack = () => {
+    // If navigation history exists in the current tab
+    if (window.history.length > 1 && window.history.state && (window.history.state as any).idx > 0) {
+      navigate(-1)
+      return
+    }
+
+    // If opened in a separate window/tab
+    if (window.opener) {
+      window.close()
+      return
+    }
+
+    // Check referrer
+    if (document.referrer && document.referrer.includes('/operator/reports')) {
+      navigate('/operator/reports')
+      return
+    }
+    if (document.referrer && document.referrer.includes('/admin/reports')) {
+      navigate('/admin/reports')
+      return
+    }
+    if (document.referrer && document.referrer.includes('/dashboard/support')) {
+      navigate('/dashboard/support?tab=reports')
+      return
+    }
+
+    // Fallback
+    navigate(-1)
+    setTimeout(() => {
+      if (window.location.pathname.includes('/ad/')) {
+        navigate('/explore')
+      }
+    }, 120)
+  }
+
   useEffect(() => {
     if (!id) return
 
@@ -89,14 +137,19 @@ export function AdvertisementDetailPage() {
       setIsLoading(true)
       try {
         const res = await marketplaceApi.getAdvertisementById(id)
-        if (res.data?.data) {
-          const adData = res.data.data
+        const adData = res.data?.data || (res.data as any)
+        if (adData && (adData.id || adData.title)) {
           setAd(adData)
-          const primary =
+          const anyAd = adData as any
+          const primaryCandidate =
             adData.primaryImageUrl ||
-            (adData.images && adData.images[0]?.imageUrl) ||
-            ''
-          setActiveImage(primary)
+            (adData.imageUrls && adData.imageUrls.length > 0 ? adData.imageUrls[0] : null) ||
+            (adData.images && adData.images.length > 0 ? (adData.images[0]?.imageUrl || adData.images[0]) : null) ||
+            anyAd.coverImageUrl ||
+            anyAd.imageUrl ||
+            null
+
+          setActiveImage(resolveImageUrl(primaryCandidate))
 
           // Load reviews
           loadReviews(id, adData.professionalProfileId)
@@ -311,6 +364,26 @@ export function AdvertisementDetailPage() {
     ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.timelinessRating) || 5), 0) / (reviews.length * 5)) * 100)
     : (avgRating > 0 ? Math.round((avgRating / 5) * 100) : 100)
 
+  const allImages: string[] = []
+  if (ad) {
+    if (ad.primaryImageUrl) {
+      const u = resolveImageUrl(ad.primaryImageUrl)
+      if (!allImages.includes(u)) allImages.push(u)
+    }
+    if (ad.imageUrls && Array.isArray(ad.imageUrls)) {
+      ad.imageUrls.forEach((url: string) => {
+        const u = resolveImageUrl(url)
+        if (u && !allImages.includes(u)) allImages.push(u)
+      })
+    }
+    if (ad.images && Array.isArray(ad.images)) {
+      ad.images.forEach((img: any) => {
+        const u = resolveImageUrl(typeof img === 'string' ? img : img?.imageUrl)
+        if (u && !allImages.includes(u)) allImages.push(u)
+      })
+    }
+  }
+
   return (
     <Box sx={{ bgcolor: 'background.default', minHeight: '100vh', pb: 10 }}>
       {/* Top Fixed Navigation Bar - Never scrolls */}
@@ -333,7 +406,7 @@ export function AdvertisementDetailPage() {
           <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
             <Button
               startIcon={<ArrowBackIcon />}
-              onClick={() => navigate(-1)}
+              onClick={handleBack}
               sx={{
                 color: 'text.secondary',
                 fontWeight: 700,
@@ -431,6 +504,11 @@ export function AdvertisementDetailPage() {
                     'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop'
                   }
                   alt={ad.title}
+                  onError={(e: any) => {
+                    e.currentTarget.onerror = null
+                    e.currentTarget.src =
+                      'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=1200&auto=format&fit=crop'
+                  }}
                   sx={{
                     width: '100%',
                     height: '100%',
@@ -459,15 +537,20 @@ export function AdvertisementDetailPage() {
               </Box>
 
               {/* Thumbnails */}
-              {ad.images && ad.images.length > 1 && (
+              {allImages.length > 1 && (
                 <Box sx={{ display: 'flex', gap: 1.5, overflowX: 'auto', pb: 1 }}>
-                  {ad.images.map((img: any) => (
+                  {allImages.map((imgUrl: string, idx: number) => (
                     <Box
-                      key={img.id}
+                      key={idx}
                       component="img"
-                      src={img.imageUrl}
-                      alt="Thumbnail"
-                      onClick={() => setActiveImage(img.imageUrl)}
+                      src={imgUrl}
+                      alt={`Thumbnail ${idx + 1}`}
+                      onClick={() => setActiveImage(imgUrl)}
+                      onError={(e: any) => {
+                        e.currentTarget.onerror = null
+                        e.currentTarget.src =
+                          'https://images.unsplash.com/photo-1460925895917-afdab827c52f?w=300&auto=format&fit=crop'
+                      }}
                       sx={{
                         width: 72,
                         height: 72,
@@ -475,7 +558,7 @@ export function AdvertisementDetailPage() {
                         objectFit: 'cover',
                         cursor: 'pointer',
                         border: '2px solid',
-                        borderColor: activeImage === img.imageUrl ? 'primary.main' : 'transparent',
+                        borderColor: activeImage === imgUrl ? 'primary.main' : 'transparent',
                         transition: 'all 0.2s ease',
                         '&:hover': { borderColor: 'primary.main' },
                       }}

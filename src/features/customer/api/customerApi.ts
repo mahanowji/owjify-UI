@@ -14,6 +14,7 @@ import type {
   ServiceRequestDto,
   CreateServiceRequestRequest,
   FavoriteAdvertisementDto,
+  ReportDto,
 } from '../types/customer.types'
 
 export const customerApi = {
@@ -97,6 +98,9 @@ export const customerApi = {
   // Reports & Moderation
   createReport: (request: { targetType: number; targetId: string; reason: string; details: string }) =>
     apiClient.post<ApiResponse<any>>('/reports', request),
+
+  getMyReports: (params?: { pageNumber?: number; pageSize?: number }) =>
+    apiClient.get<ApiResponse<PagedResult<ReportDto>>>('/reports/my', { params }),
 
   // Profile & Settings
   getMyProfile: () =>

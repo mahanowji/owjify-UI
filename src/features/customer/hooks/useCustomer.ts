@@ -219,9 +219,24 @@ export function useCustomerCreateReview() {
 }
 
 export function useCustomerCreateReport() {
+  const queryClient = useQueryClient()
   return useMutation({
     mutationFn: (request: { targetType: number; targetId: string; reason: string; details: string }) =>
       customerApi.createReport(request),
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['customerReports'] })
+    },
+  })
+}
+
+export function useCustomerReports(params?: { pageNumber?: number; pageSize?: number }) {
+  return useQuery({
+    queryKey: ['customerReports', params],
+    queryFn: async () => {
+      const res = await customerApi.getMyReports(params)
+      return res.data?.data || res.data
+    },
+    refetchInterval: 5000, // Periodically check for moderator replies
   })
 }
 

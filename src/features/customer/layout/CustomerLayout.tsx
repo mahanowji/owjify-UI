@@ -55,7 +55,7 @@ const navItems = [
   { label: 'Client Dashboard', path: '/dashboard', icon: <DashboardOutlinedIcon />, end: true },
   { label: 'Messages & Chats', path: '/dashboard/chats', icon: <ChatOutlinedIcon /> },
   { label: 'Favorites & Saved', path: '/dashboard/favorites', icon: <FavoriteBorderOutlinedIcon /> },
-  { label: 'Support Tickets', path: '/dashboard/support', icon: <SupportAgentOutlinedIcon /> },
+  { label: 'Support & Reports', path: '/dashboard/support', icon: <SupportAgentOutlinedIcon /> },
   { label: 'Profile & Security', path: '/dashboard/profile', icon: <AccountCircleOutlinedIcon /> },
 ]
 

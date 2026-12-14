@@ -153,6 +153,10 @@ export interface ReportDto {
   assignedToUserName?: string
   createdAt: string
   resolvedAt?: string
+  targetTitle?: string
+  targetSnippet?: string
+  targetImageUrl?: string
+  targetOwnerName?: string
 }
 
 export interface UpdateReportStatusRequest {
