@@ -70,6 +70,18 @@ export const marketplaceApi = {
   }) =>
     apiClient.post<ApiResponse<any>>('/reviews', request),
 
+  updateReview: (id: string, request: {
+    rating: number
+    comment: string
+    qualityRating?: number
+    communicationRating?: number
+    timelinessRating?: number
+  }) =>
+    apiClient.put<ApiResponse<any>>(`/reviews/${id}`, request),
+
+  deleteReview: (id: string) =>
+    apiClient.delete<ApiResponse<any>>(`/reviews/${id}`),
+
   // Submit report (strictly separate from support tickets)
   submitReport: (request: {
     targetType: number

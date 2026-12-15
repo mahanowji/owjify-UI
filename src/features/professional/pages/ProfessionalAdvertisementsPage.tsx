@@ -114,6 +114,25 @@ function getStatusBadge(status: AdvertisementStatus) {
   )
 }
 
+function parsePriceType(val: any): number {
+  if (typeof val === 'number') return val
+  const s = String(val).toLowerCase()
+  if (s === 'fixed' || s === '1') return 1
+  if (s === 'hourly' || s === '2') return 2
+  if (s === 'startingat' || s === '3') return 3
+  if (s === 'negotiable' || s === '4') return 4
+  return 1
+}
+
+function formatPriceType(priceType: any): string {
+  const s = String(priceType).toLowerCase()
+  if (priceType === 2 || s === 'hourly' || s === '2') return '/hr'
+  if (priceType === 1 || s === 'fixed' || s === '1') return ' (Fixed)'
+  if (priceType === 3 || s === 'startingat' || s === '3') return ' (Starting at)'
+  if (priceType === 4 || s === 'negotiable' || s === '4') return ' (Negotiable)'
+  return ' (Fixed)'
+}
+
 export function ProfessionalAdvertisementsPage() {
   const { data: ads = [], isLoading, refetch } = useProfessionalAdvertisements()
   const { data: categories = [] } = useCategories()
@@ -131,7 +150,7 @@ export function ProfessionalAdvertisementsPage() {
   const [title, setTitle] = useState('')
   const [categoryId, setCategoryId] = useState('')
   const [price, setPrice] = useState<number | string>(50)
-  const [priceType, setPriceType] = useState<number>(2) // Hourly default
+  const [priceType, setPriceType] = useState<number>(1)
   const [location, setLocation] = useState('')
   const [description, setDescription] = useState('')
   const [imageUrls, setImageUrls] = useState<string[]>([])
@@ -142,12 +161,38 @@ export function ProfessionalAdvertisementsPage() {
   const [editTitle, setEditTitle] = useState('')
   const [editCategoryId, setEditCategoryId] = useState('')
   const [editPrice, setEditPrice] = useState<number | string>(50)
-  const [editPriceType, setEditPriceType] = useState<number>(2)
+  const [editPriceType, setEditPriceType] = useState<number>(1)
   const [editLocation, setEditLocation] = useState('')
   const [editDescription, setEditDescription] = useState('')
   const [editImageUrls, setEditImageUrls] = useState<string[]>([])
   const [isUploadingEditImages, setIsUploadingEditImages] = useState(false)
   const [editUploadProgressText, setEditUploadProgressText] = useState('')
+
+  const handleCloseCreate = () => {
+    setOpenCreateModal(false)
+    setTitle('')
+    setCategoryId('')
+    setPrice(50)
+    setPriceType(1)
+    setLocation('')
+    setDescription('')
+    setImageUrls([])
+    setIsUploadingImages(false)
+    setUploadProgressText('')
+  }
+
+  const handleCloseEdit = () => {
+    setEditingAd(null)
+    setEditTitle('')
+    setEditCategoryId('')
+    setEditPrice(50)
+    setEditPriceType(1)
+    setEditLocation('')
+    setEditDescription('')
+    setEditImageUrls([])
+    setIsUploadingEditImages(false)
+    setEditUploadProgressText('')
+  }
 
   const filteredAds = ads.filter((ad: AdvertisementDto) => {
     if (statusFilter === 'All') return true
@@ -258,12 +303,7 @@ export function ProfessionalAdvertisementsPage() {
         imageUrls: imageUrls.length > 0 ? imageUrls : undefined,
       })
 
-      setOpenCreateModal(false)
-      setTitle('')
-      setCategoryId('')
-      setDescription('')
-      setImageUrls([])
-      setLocation('')
+      handleCloseCreate()
       setToastMessage('Advertisement submitted! It is now under review by support.')
       refetch()
     } catch (err: any) {
@@ -279,13 +319,16 @@ export function ProfessionalAdvertisementsPage() {
     }
 
     setEditingAd(ad)
-    setEditTitle(ad.title)
-    setEditCategoryId(ad.categoryId)
-    setEditPrice(ad.price)
-    setEditPriceType(typeof ad.priceType === 'number' ? ad.priceType : 2)
+    setEditTitle(ad.title || '')
+    setEditCategoryId(ad.categoryId || '')
+    setEditPrice(ad.price || 0)
+    setEditPriceType(parsePriceType(ad.priceType))
     setEditLocation(ad.location || '')
-    setEditDescription(ad.description)
-    setEditImageUrls(ad.imageUrls && ad.imageUrls.length > 0 ? [...ad.imageUrls] : ad.primaryImageUrl ? [ad.primaryImageUrl] : [])
+    setEditDescription(ad.description || '')
+    const photos = (ad.imageUrls && Array.isArray(ad.imageUrls) && ad.imageUrls.length > 0)
+      ? [...ad.imageUrls]
+      : (ad.primaryImageUrl ? [ad.primaryImageUrl] : [])
+    setEditImageUrls(photos)
   }
 
   const handleUpdateAdvertisement = async (e: React.FormEvent) => {
@@ -306,11 +349,11 @@ export function ProfessionalAdvertisementsPage() {
           priceType: editPriceType,
           location: editLocation.trim() || undefined,
           description: editDescription.trim(),
-          imageUrls: editImageUrls.length > 0 ? editImageUrls : undefined,
+          imageUrls: editImageUrls,
         },
       })
 
-      setEditingAd(null)
+      handleCloseEdit()
       setToastMessage('Advertisement updated! It has been resubmitted to support operators for verification.')
       refetch()
     } catch (err: any) {
@@ -587,7 +630,7 @@ export function ProfessionalAdvertisementsPage() {
                         <Typography sx={{ fontWeight: 850, fontSize: '1.05rem', color: 'text.primary' }}>
                           ${ad.price}
                           <span style={{ fontSize: '0.74rem', color: 'gray', fontWeight: 500 }}>
-                            {ad.priceType === 'Hourly' || ad.priceType === 2 ? '/hr' : ' (Fixed)'}
+                            {formatPriceType(ad.priceType)}
                           </span>
                         </Typography>
                       </Box>
@@ -658,7 +701,7 @@ export function ProfessionalAdvertisementsPage() {
       {/* Post New Advertisement Modal */}
       <Dialog
         open={openCreateModal}
-        onClose={() => setOpenCreateModal(false)}
+        onClose={handleCloseCreate}
         maxWidth="md"
         fullWidth
         PaperProps={{
@@ -681,7 +724,7 @@ export function ProfessionalAdvertisementsPage() {
             </Typography>
           </Box>
 
-          <IconButton onClick={() => setOpenCreateModal(false)} size="small">
+          <IconButton onClick={handleCloseCreate} size="small">
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -961,7 +1004,7 @@ export function ProfessionalAdvertisementsPage() {
           </DialogContent>
 
           <DialogActions sx={{ p: 2.5, gap: 1 }}>
-            <Button onClick={() => setOpenCreateModal(false)} sx={{ color: 'text.secondary', fontWeight: 700 }}>
+            <Button onClick={handleCloseCreate} sx={{ color: 'text.secondary', fontWeight: 700 }}>
               Cancel
             </Button>
             <Button
@@ -980,7 +1023,7 @@ export function ProfessionalAdvertisementsPage() {
       {/* Edit Advertisement Modal */}
       <Dialog
         open={!!editingAd}
-        onClose={() => setEditingAd(null)}
+        onClose={handleCloseEdit}
         maxWidth="md"
         fullWidth
         PaperProps={{
@@ -1003,7 +1046,7 @@ export function ProfessionalAdvertisementsPage() {
             </Typography>
           </Box>
 
-          <IconButton onClick={() => setEditingAd(null)} size="small">
+          <IconButton onClick={handleCloseEdit} size="small">
             <CloseIcon fontSize="small" />
           </IconButton>
         </DialogTitle>
@@ -1291,7 +1334,7 @@ export function ProfessionalAdvertisementsPage() {
           </DialogContent>
 
           <DialogActions sx={{ p: 2.5, gap: 1 }}>
-            <Button onClick={() => setEditingAd(null)} sx={{ color: 'text.secondary', fontWeight: 700 }}>
+            <Button onClick={handleCloseEdit} sx={{ color: 'text.secondary', fontWeight: 700 }}>
               Cancel
             </Button>
             <Button

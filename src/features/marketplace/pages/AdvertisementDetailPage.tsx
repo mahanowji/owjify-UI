@@ -38,6 +38,8 @@ import ShareOutlinedIcon from '@mui/icons-material/ShareOutlined'
 import CloseIcon from '@mui/icons-material/Close'
 import CheckCircleOutlineIcon from '@mui/icons-material/CheckCircleOutline'
 import SendIcon from '@mui/icons-material/Send'
+import EditOutlinedIcon from '@mui/icons-material/EditOutlined'
+import DeleteOutlineIcon from '@mui/icons-material/DeleteOutline'
 
 import { marketplaceApi } from '../api/marketplaceApi'
 import { useAuth } from '../../auth/context/AuthContext'
@@ -75,8 +77,11 @@ export function AdvertisementDetailPage() {
   const [chatMessage, setChatMessage] = useState('')
   const [isStartingChat, setIsStartingChat] = useState(false)
 
-  // Review Dialog
+  // Review Dialog & Edit / Delete States
   const [openReviewDialog, setOpenReviewDialog] = useState(false)
+  const [editingReviewId, setEditingReviewId] = useState<string | null>(null)
+  const [deleteReviewId, setDeleteReviewId] = useState<string | null>(null)
+  const [isDeletingReview, setIsDeletingReview] = useState(false)
   const [rating, setRating] = useState<number>(5)
   const [qualityRating, setQualityRating] = useState<number>(5)
   const [communicationRating, setCommunicationRating] = useState<number>(5)
@@ -151,8 +156,8 @@ export function AdvertisementDetailPage() {
 
           setActiveImage(resolveImageUrl(primaryCandidate))
 
-          // Load reviews
-          loadReviews(id, adData.professionalProfileId)
+          // Load reviews specifically for this advertisement
+          loadReviews(id)
         }
       } catch (err: any) {
         setToastSeverity('error')
@@ -165,21 +170,13 @@ export function AdvertisementDetailPage() {
     loadData()
   }, [id])
 
-  const loadReviews = async (adId: string, proId?: string) => {
+  const loadReviews = async (adId: string) => {
     setIsReviewsLoading(true)
     try {
-      // First try ad reviews, then pro reviews
-      const res = await marketplaceApi.getAdvertisementReviews(adId, 1, 30)
-      if (res.data?.data?.items) {
-        setReviews(res.data.data.items)
-      } else if (proId) {
-        const proRes = await marketplaceApi.getProfessionalReviews(proId, 1, 30)
-        if (proRes.data?.data?.items) {
-          setReviews(proRes.data.data.items)
-        }
-      }
+      const res = await marketplaceApi.getAdvertisementReviews(adId, 1, 50)
+      const list = res.data?.data?.items || (res.data as any)?.items || (Array.isArray(res.data?.data) ? res.data.data : [])
+      setReviews(list)
     } catch {
-      // Reviews might be empty
       setReviews([])
     } finally {
       setIsReviewsLoading(false)
@@ -242,7 +239,41 @@ export function AdvertisementDetailPage() {
     }
   }
 
-  // Handle direct review submission (NO booking required!)
+  // Handle opening review dialog (create vs edit)
+  const handleOpenWriteReview = () => {
+    if (!isAuthenticated) {
+      navigate('/login')
+      return
+    }
+    if (myReview) {
+      setEditingReviewId(myReview.id)
+      setRating(myReview.rating || 5)
+      setQualityRating(myReview.qualityRating || 5)
+      setCommunicationRating(myReview.communicationRating || 5)
+      setTimelinessRating(myReview.timelinessRating || 5)
+      setComment(myReview.comment || '')
+    } else {
+      setEditingReviewId(null)
+      setRating(5)
+      setQualityRating(5)
+      setCommunicationRating(5)
+      setTimelinessRating(5)
+      setComment('')
+    }
+    setOpenReviewDialog(true)
+  }
+
+  const handleOpenEditReview = (rev: any) => {
+    setEditingReviewId(rev.id)
+    setRating(rev.rating || 5)
+    setQualityRating(rev.qualityRating || 5)
+    setCommunicationRating(rev.communicationRating || 5)
+    setTimelinessRating(rev.timelinessRating || 5)
+    setComment(rev.comment || '')
+    setOpenReviewDialog(true)
+  }
+
+  // Handle direct review submission & update
   const handleSubmitReview = async () => {
     if (!isAuthenticated) {
       navigate('/login')
@@ -257,28 +288,59 @@ export function AdvertisementDetailPage() {
 
     setIsSubmittingReview(true)
     try {
-      await marketplaceApi.submitReview({
-        advertisementId: ad.id,
-        professionalProfileId: ad.professionalProfileId,
-        rating,
-        comment: comment.trim(),
-        qualityRating,
-        communicationRating,
-        timelinessRating,
-      })
+      if (editingReviewId) {
+        await marketplaceApi.updateReview(editingReviewId, {
+          rating,
+          comment: comment.trim(),
+          qualityRating,
+          communicationRating,
+          timelinessRating,
+        })
+        setToastSeverity('success')
+        setToastMessage('Your review has been updated successfully!')
+      } else {
+        await marketplaceApi.submitReview({
+          advertisementId: ad.id,
+          professionalProfileId: ad.professionalProfileId,
+          rating,
+          comment: comment.trim(),
+          qualityRating,
+          communicationRating,
+          timelinessRating,
+        })
+        setToastSeverity('success')
+        setToastMessage('Thank you! Your review has been submitted successfully.')
+      }
 
-      setToastSeverity('success')
-      setToastMessage('Thank you! Your review has been submitted successfully.')
       setOpenReviewDialog(false)
+      setEditingReviewId(null)
       setComment('')
 
       // Reload reviews
-      loadReviews(ad.id, ad.professionalProfileId)
+      loadReviews(ad.id)
     } catch (err: any) {
       setToastSeverity('error')
       setToastMessage(err?.response?.data?.message || 'Failed to submit review.')
     } finally {
       setIsSubmittingReview(false)
+    }
+  }
+
+  // Handle review deletion
+  const handleDeleteReview = async () => {
+    if (!deleteReviewId || !ad) return
+    setIsDeletingReview(true)
+    try {
+      await marketplaceApi.deleteReview(deleteReviewId)
+      setToastSeverity('success')
+      setToastMessage('Your review has been deleted.')
+      setDeleteReviewId(null)
+      loadReviews(ad.id)
+    } catch (err: any) {
+      setToastSeverity('error')
+      setToastMessage(err?.response?.data?.message || 'Failed to delete review.')
+    } finally {
+      setIsDeletingReview(false)
     }
   }
 
@@ -346,19 +408,30 @@ export function AdvertisementDetailPage() {
     false
   )
 
-  const avgRating = reviews.length > 0
-    ? Number((reviews.reduce((sum: number, r: any) => sum + (Number(r.rating) || 0), 0) / reviews.length).toFixed(1))
-    : Number(ad.professionalRating || (ad as any).rating || 0)
+  const currentUserId = user ? ((user as any).userId || (user as any).id) : null
 
-  const totalReviewsCount = reviews.length > 0 ? reviews.length : Number((ad as any).totalReviews || 0)
+  const isAdOwner = Boolean(
+    currentUserId &&
+    (currentUserId === (ad as any)?.userId ||
+     currentUserId === (ad as any)?.professionalUserId ||
+     currentUserId === ad?.professionalProfileId)
+  )
 
-  const qualityPercent = reviews.length > 0
-    ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.qualityRating) || 5), 0) / (reviews.length * 5)) * 100)
-    : (avgRating > 0 ? Math.round((avgRating / 5) * 100) : 100)
+  const myReview = currentUserId ? reviews.find((r: any) => r.customerId === currentUserId) : null
 
-  const communicationPercent = reviews.length > 0
-    ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.communicationRating) || 5), 0) / (reviews.length * 5)) * 100)
-    : (avgRating > 0 ? Math.round((avgRating / 5) * 100) : 100)
+  const totalReviewsCount = reviews.length
+
+  const avgRating = totalReviewsCount > 0
+    ? Number((reviews.reduce((sum: number, r: any) => sum + (Number(r.rating) || 0), 0) / totalReviewsCount).toFixed(1))
+    : 0.0
+
+  const qualityPercent = totalReviewsCount > 0
+    ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.qualityRating) || 5), 0) / (totalReviewsCount * 5)) * 100)
+    : 0
+
+  const communicationPercent = totalReviewsCount > 0
+    ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.communicationRating) || 5), 0) / (totalReviewsCount * 5)) * 100)
+    : 0
 
   const timelinessPercent = reviews.length > 0
     ? Math.round((reviews.reduce((acc: number, r: any) => acc + (Number(r.timelinessRating) || 5), 0) / (reviews.length * 5)) * 100)
@@ -616,7 +689,7 @@ export function AdvertisementDetailPage() {
                   ${ad.price}
                 </Typography>
                 <Typography sx={{ color: 'text.secondary', fontWeight: 700, fontSize: '0.95rem' }}>
-                  {ad.priceType === 1 ? '/ hour' : 'Fixed Project'}
+                  {formatPriceTypeLabel(ad.priceType)}
                 </Typography>
               </Box>
 
@@ -667,74 +740,97 @@ export function AdvertisementDetailPage() {
                   </Typography>
                 </Box>
 
-                <Button
-                  variant="contained"
-                  color="primary"
-                  startIcon={<RateReviewOutlinedIcon />}
-                  onClick={() => setOpenReviewDialog(true)}
+                {!isAdOwner && (
+                  <Button
+                    variant="contained"
+                    color="primary"
+                    startIcon={myReview ? <EditOutlinedIcon /> : <RateReviewOutlinedIcon />}
+                    onClick={handleOpenWriteReview}
+                    sx={{
+                      borderRadius: '10px',
+                      fontWeight: 800,
+                      px: 2.5,
+                    }}
+                  >
+                    {myReview ? 'Edit Your Review' : 'Write a Review'}
+                  </Button>
+                )}
+              </Box>
+
+              {/* Rating Overview Box - only shown when there are real reviews */}
+              {totalReviewsCount > 0 ? (
+                <Box
                   sx={{
-                    borderRadius: '10px',
-                    fontWeight: 800,
-                    px: 2.5,
+                    display: 'grid',
+                    gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' },
+                    gap: 3,
+                    p: 3,
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? '#090e17' : '#f8fafc'),
+                    borderRadius: '16px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    mb: 3.5,
                   }}
                 >
-                  Write a Review
-                </Button>
-              </Box>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
+                    <Typography variant="h2" fontWeight={900} sx={{ color: 'text.primary', lineHeight: 1 }}>
+                      {avgRating.toFixed(1)}
+                    </Typography>
+                    <Rating value={avgRating} precision={0.1} readOnly sx={{ color: '#fbbf24', my: 1 }} />
+                    <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontWeight: 650 }}>
+                      Based on {totalReviewsCount} {totalReviewsCount === 1 ? 'verified review' : 'verified reviews'}
+                    </Typography>
+                  </Box>
 
-              {/* Rating Overview Box */}
-              <Box
-                sx={{
-                  display: 'grid',
-                  gridTemplateColumns: { xs: '1fr', sm: '1fr 2fr' },
-                  gap: 3,
-                  p: 3,
-                  bgcolor: theme => (theme.palette.mode === 'dark' ? '#090e17' : '#f8fafc'),
-                  borderRadius: '16px',
-                  border: '1px solid',
-                  borderColor: 'divider',
-                  mb: 3.5,
-                }}
-              >
-                <Box sx={{ display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center' }}>
-                  <Typography variant="h2" fontWeight={900} sx={{ color: 'text.primary', lineHeight: 1 }}>
-                    {avgRating.toFixed(1)}
-                  </Typography>
-                  <Rating value={avgRating} precision={0.1} readOnly sx={{ color: '#fbbf24', my: 1 }} />
-                  <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontWeight: 650 }}>
-                    Based on {totalReviewsCount} {totalReviewsCount === 1 ? 'review' : 'reviews'}
-                  </Typography>
-                </Box>
-
-                <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, justifyContent: 'center' }}>
-                  {[
-                    { label: 'Quality of Work', val: qualityPercent },
-                    { label: 'Communication & Clarity', val: communicationPercent },
-                    { label: 'Timeliness & Delivery', val: timelinessPercent },
-                  ].map(stat => (
-                    <Box key={stat.label}>
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
-                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.primary' }}>
-                          {stat.label}
-                        </Typography>
-                        <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.secondary' }}>
-                          {stat.val}%
-                        </Typography>
+                  <Box sx={{ display: 'flex', flexDirection: 'column', gap: 1.2, justifyContent: 'center' }}>
+                    {[
+                      { label: 'Quality of Work', val: qualityPercent },
+                      { label: 'Communication & Clarity', val: communicationPercent },
+                      { label: 'Timeliness & Delivery', val: timelinessPercent },
+                    ].map(stat => (
+                      <Box key={stat.label}>
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', mb: 0.4 }}>
+                          <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.primary' }}>
+                            {stat.label}
+                          </Typography>
+                          <Typography sx={{ fontSize: '0.8rem', fontWeight: 700, color: 'text.secondary' }}>
+                            {stat.val}%
+                          </Typography>
+                        </Box>
+                        <LinearProgress
+                          variant="determinate"
+                          value={stat.val}
+                          sx={{
+                            height: 7,
+                            borderRadius: 4,
+                            bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'),
+                            '& .MuiLinearProgress-bar': { bgcolor: 'primary.main', borderRadius: 4 },
+                          }}
+                        />
                       </Box>
-                      <LinearProgress
-                        variant="determinate"
-                        value={stat.val}
-                        sx={{
-                          height: 7,
-                          borderRadius: 4,
-                          bgcolor: theme => (theme.palette.mode === 'dark' ? 'rgba(255,255,255,0.1)' : 'rgba(0,0,0,0.08)'),
-                          '& .MuiLinearProgress-bar': { bgcolor: 'primary.main', borderRadius: 4 },
-                        }}
-                      />
-                    </Box>
-                  ))}
+                    ))}
+                  </Box>
                 </Box>
-              </Box>
+              ) : (
+                <Box
+                  sx={{
+                    p: 3,
+                    bgcolor: theme => (theme.palette.mode === 'dark' ? '#090e17' : '#f8fafc'),
+                    borderRadius: '16px',
+                    border: '1px solid',
+                    borderColor: 'divider',
+                    mb: 3.5,
+                    textAlign: 'center',
+                  }}
+                >
+                  <Typography variant="h6" fontWeight={800} sx={{ color: 'text.primary', mb: 0.5 }}>
+                    No reviews yet
+                  </Typography>
+                  <Typography sx={{ fontSize: '0.86rem', color: 'text.secondary' }}>
+                    This advertisement does not have any customer reviews yet. Ratings will appear here once verified clients leave feedback.
+                  </Typography>
+                </Box>
+              )}
 
               {/* Reviews List */}
               {isReviewsLoading ? (
@@ -750,76 +846,134 @@ export function AdvertisementDetailPage() {
                   <Typography sx={{ color: 'text.secondary', fontSize: '0.86rem', mb: 2 }}>
                     Be the first customer to rate and review this specialist's work!
                   </Typography>
-                  <Button
-                    variant="outlined"
-                    color="primary"
-                    startIcon={<RateReviewOutlinedIcon />}
-                    onClick={() => setOpenReviewDialog(true)}
-                    sx={{ borderRadius: '10px', fontWeight: 750 }}
-                  >
-                    Leave First Review
-                  </Button>
+                  {!isAdOwner && (
+                    <Button
+                      variant="outlined"
+                      color="primary"
+                      startIcon={<RateReviewOutlinedIcon />}
+                      onClick={handleOpenWriteReview}
+                      sx={{ borderRadius: '10px', fontWeight: 750 }}
+                    >
+                      Leave First Review
+                    </Button>
+                  )}
                 </Box>
               ) : (
                 <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2.5 }}>
-                  {reviews.map((rev: any) => (
-                    <Box
-                      key={rev.id}
-                      sx={{
-                        p: 2.5,
-                        borderRadius: '14px',
-                        border: '1px solid',
-                        borderColor: 'divider',
-                        bgcolor: theme => (theme.palette.mode === 'dark' ? '#090e17' : '#ffffff'),
-                      }}
-                    >
-                      <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.2 }}>
-                        <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
-                          <Avatar
-                            src={rev.customerAvatarUrl}
-                            sx={{ width: 36, height: 36, bgcolor: 'primary.main', fontWeight: 800, fontSize: '0.85rem' }}
-                          >
-                            {rev.customerName?.charAt(0) || 'C'}
-                          </Avatar>
-                          <Box>
-                            <Typography fontWeight={750} sx={{ fontSize: '0.9rem', color: 'text.primary' }}>
-                              {rev.customerName || 'Verified Client'}
-                            </Typography>
-                            <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
-                              {new Date(rev.createdAt).toLocaleDateString()}
-                            </Typography>
+                  {reviews.map((rev: any) => {
+                    const isMyRev = Boolean(currentUserId && rev.customerId === currentUserId)
+
+                    return (
+                      <Box
+                        key={rev.id}
+                        sx={{
+                          p: 2.5,
+                          borderRadius: '14px',
+                          border: '1px solid',
+                          borderColor: isMyRev ? 'primary.main' : 'divider',
+                          bgcolor: theme => (theme.palette.mode === 'dark' ? '#090e17' : '#ffffff'),
+                        }}
+                      >
+                        <Box sx={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', mb: 1.2 }}>
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1.5 }}>
+                            <Avatar
+                              src={rev.customerAvatarUrl}
+                              sx={{ width: 36, height: 36, bgcolor: 'primary.main', fontWeight: 800, fontSize: '0.85rem' }}
+                            >
+                              {rev.customerName?.charAt(0) || 'C'}
+                            </Avatar>
+                            <Box>
+                              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                                <Typography fontWeight={750} sx={{ fontSize: '0.9rem', color: 'text.primary' }}>
+                                  {rev.customerName || 'Verified Client'}
+                                </Typography>
+                                {isMyRev && (
+                                  <Chip
+                                    label="Your Review"
+                                    size="small"
+                                    color="primary"
+                                    sx={{ height: 20, fontSize: '0.68rem', fontWeight: 750 }}
+                                  />
+                                )}
+                              </Box>
+                              <Typography sx={{ fontSize: '0.74rem', color: 'text.secondary' }}>
+                                {new Date(rev.createdAt).toLocaleDateString()}
+                                {rev.updatedAt && (
+                                  <span style={{ marginLeft: 6, fontStyle: 'italic', opacity: 0.8 }}>
+                                    (Edited)
+                                  </span>
+                                )}
+                              </Typography>
+                            </Box>
+                          </Box>
+
+                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                            <Rating value={rev.rating || 5} readOnly size="small" sx={{ color: '#fbbf24' }} />
+
+                            {isMyRev && (
+                              <Box sx={{ display: 'flex', gap: 0.5, ml: 1 }}>
+                                <Tooltip title="Edit your review" arrow>
+                                  <IconButton
+                                    size="small"
+                                    onClick={() => handleOpenEditReview(rev)}
+                                    sx={{
+                                      p: 0.6,
+                                      border: '1px solid',
+                                      borderColor: 'divider',
+                                      borderRadius: '8px',
+                                      color: 'primary.main',
+                                    }}
+                                  >
+                                    <EditOutlinedIcon sx={{ fontSize: 16 }} />
+                                  </IconButton>
+                                </Tooltip>
+                                <Tooltip title="Delete your review" arrow>
+                                  <IconButton
+                                    size="small"
+                                    onClick={() => setDeleteReviewId(rev.id)}
+                                    sx={{
+                                      p: 0.6,
+                                      border: '1px solid',
+                                      borderColor: 'divider',
+                                      borderRadius: '8px',
+                                      color: 'error.main',
+                                    }}
+                                  >
+                                    <DeleteOutlineIcon sx={{ fontSize: 16 }} />
+                                  </IconButton>
+                                </Tooltip>
+                              </Box>
+                            )}
                           </Box>
                         </Box>
 
-                        <Rating value={rev.rating || 5} readOnly size="small" sx={{ color: '#fbbf24' }} />
+                        <Typography sx={{ fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.6 }}>
+                          {rev.comment}
+                        </Typography>
+
+                        {/* Specialist Reply if exists */}
+                        {rev.reply && rev.reply.content && (
+                          <Box
+                            sx={{
+                              mt: 2,
+                              p: 2,
+                              borderRadius: '10px',
+                              bgcolor: 'action.hover',
+                              borderLeft: '3px solid',
+                              borderColor: 'primary.main',
+                            }}
+                          >
+                            <Typography fontWeight={750} sx={{ fontSize: '0.8rem', color: 'primary.main', mb: 0.5 }}>
+                              Specialist Response ({rev.reply.professionalName || ad.professionalName}):
+                            </Typography>
+                            <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
+                              {rev.reply.content}
+                            </Typography>
+                          </Box>
+                        )}
                       </Box>
-
-                      <Typography sx={{ fontSize: '0.88rem', color: 'text.primary', lineHeight: 1.6 }}>
-                        {rev.comment}
-                      </Typography>
-
-                      {/* Specialist Reply if exists */}
-                      {rev.reply && (
-                        <Box
-                          sx={{
-                            mt: 2,
-                            p: 2,
-                            borderRadius: '10px',
-                            bgcolor: 'action.hover',
-                            borderLeft: '3px solid',
-                            borderColor: 'primary.main',
-                          }}
-                        >
-                          <Typography fontWeight={750} sx={{ fontSize: '0.8rem', color: 'primary.main', mb: 0.5 }}>
-                            Specialist Response ({rev.reply.professionalName || ad.professionalName}):
-                          </Typography>
-                          <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary' }}>
-                            {rev.reply.content}
-                          </Typography>
-                        </Box>
-                      )}
-                    </Box>
-                  ))}
+                    )
+                  })}
                 </Box>
               )}
             </Card>
@@ -872,15 +1026,23 @@ export function AdvertisementDetailPage() {
                   {ad.categoryName || 'Marketplace Specialist'}
                 </Typography>
 
-                <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, justifyContent: 'center' }}>
-                  <Rating value={avgRating} precision={0.1} readOnly size="small" sx={{ color: '#fbbf24' }} />
-                  <Typography fontWeight={800} sx={{ fontSize: '0.88rem', color: 'text.primary' }}>
-                    {avgRating > 0 ? avgRating.toFixed(1) : '0.0'}
-                  </Typography>
-                  <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
-                    ({totalReviewsCount})
-                  </Typography>
-                </Box>
+                {totalReviewsCount > 0 ? (
+                  <Box sx={{ display: 'flex', alignItems: 'center', gap: 0.8, justifyContent: 'center' }}>
+                    <Rating value={avgRating} precision={0.1} readOnly size="small" sx={{ color: '#fbbf24' }} />
+                    <Typography fontWeight={800} sx={{ fontSize: '0.88rem', color: 'text.primary' }}>
+                      {avgRating.toFixed(1)}
+                    </Typography>
+                    <Typography sx={{ fontSize: '0.8rem', color: 'text.secondary' }}>
+                      ({totalReviewsCount})
+                    </Typography>
+                  </Box>
+                ) : (
+                  <Box sx={{ display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
+                    <Typography sx={{ fontSize: '0.82rem', color: 'text.secondary', fontWeight: 650, fontStyle: 'italic' }}>
+                      No reviews yet
+                    </Typography>
+                  </Box>
+                )}
               </Box>
 
               <Divider sx={{ mb: 3 }} />
@@ -904,20 +1066,22 @@ export function AdvertisementDetailPage() {
                   Connect & Chat
                 </Button>
 
-                <Button
-                  fullWidth
-                  variant="outlined"
-                  color="primary"
-                  startIcon={<RateReviewOutlinedIcon />}
-                  onClick={() => setOpenReviewDialog(true)}
-                  sx={{
-                    borderRadius: '12px',
-                    fontWeight: 750,
-                    py: 1.2,
-                  }}
-                >
-                  Leave a Review
-                </Button>
+                {!isAdOwner && (
+                  <Button
+                    fullWidth
+                    variant="outlined"
+                    color="primary"
+                    startIcon={myReview ? <EditOutlinedIcon /> : <RateReviewOutlinedIcon />}
+                    onClick={handleOpenWriteReview}
+                    sx={{
+                      borderRadius: '12px',
+                      fontWeight: 750,
+                      py: 1.2,
+                    }}
+                  >
+                    {myReview ? 'Edit Your Review' : 'Leave a Review'}
+                  </Button>
+                )}
 
                 <Button
                   fullWidth
@@ -1004,7 +1168,7 @@ export function AdvertisementDetailPage() {
         </DialogActions>
       </Dialog>
 
-      {/* Write Review Dialog (Direct review without booking!) */}
+      {/* Write / Edit Review Dialog (Direct review without booking!) */}
       <Dialog
         open={openReviewDialog}
         onClose={() => setOpenReviewDialog(false)}
@@ -1014,7 +1178,9 @@ export function AdvertisementDetailPage() {
           sx: { borderRadius: '20px', p: 1, bgcolor: 'background.paper' },
         }}
       >
-        <DialogTitle sx={{ fontWeight: 850 }}>Write a Review for {ad.professionalName}</DialogTitle>
+        <DialogTitle sx={{ fontWeight: 850 }}>
+          {editingReviewId ? 'Edit Your Review' : `Write a Review for ${ad.professionalName}`}
+        </DialogTitle>
         <DialogContent sx={{ display: 'flex', flexDirection: 'column', gap: 2.5, pt: 1 }}>
           <Box>
             <Typography sx={{ fontSize: '0.82rem', fontWeight: 700, color: 'text.secondary', mb: 0.5 }}>
@@ -1091,7 +1257,43 @@ export function AdvertisementDetailPage() {
             disabled={isSubmittingReview}
             sx={{ borderRadius: '10px', fontWeight: 800, px: 3 }}
           >
-            {isSubmittingReview ? <CircularProgress size={16} color="inherit" /> : 'Submit Review'}
+            {isSubmittingReview ? (
+              <CircularProgress size={16} color="inherit" />
+            ) : editingReviewId ? (
+              'Update Review'
+            ) : (
+              'Submit Review'
+            )}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      {/* Delete Review Confirmation Dialog */}
+      <Dialog
+        open={Boolean(deleteReviewId)}
+        onClose={() => setDeleteReviewId(null)}
+        maxWidth="xs"
+        fullWidth
+        PaperProps={{ sx: { borderRadius: '16px', p: 1, bgcolor: 'background.paper' } }}
+      >
+        <DialogTitle sx={{ fontWeight: 850 }}>Delete Review?</DialogTitle>
+        <DialogContent>
+          <Typography sx={{ fontSize: '0.88rem', color: 'text.secondary' }}>
+            Are you sure you want to delete your review? This action cannot be undone.
+          </Typography>
+        </DialogContent>
+        <DialogActions sx={{ px: 2.5, pb: 2, gap: 1 }}>
+          <Button onClick={() => setDeleteReviewId(null)} sx={{ color: 'text.secondary', fontWeight: 700 }}>
+            Cancel
+          </Button>
+          <Button
+            variant="contained"
+            color="error"
+            onClick={handleDeleteReview}
+            disabled={isDeletingReview}
+            sx={{ borderRadius: '10px', fontWeight: 800 }}
+          >
+            {isDeletingReview ? <CircularProgress size={16} color="inherit" /> : 'Delete Review'}
           </Button>
         </DialogActions>
       </Dialog>

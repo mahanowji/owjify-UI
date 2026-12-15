@@ -27,6 +27,15 @@ import {
 } from '../hooks/useCustomer'
 import type { ConversationDto, FavoriteAdvertisementDto } from '../types/customer.types'
 
+function formatPriceType(priceType: any): string {
+  const s = String(priceType).toLowerCase()
+  if (priceType === 2 || s === 'hourly' || s === '2') return '/hr'
+  if (priceType === 1 || s === 'fixed' || s === '1') return 'Fixed'
+  if (priceType === 3 || s === 'startingat' || s === '3') return 'Starting at'
+  if (priceType === 4 || s === 'negotiable' || s === '4') return 'Negotiable'
+  return 'Fixed'
+}
+
 export function CustomerDashboardPage() {
   const { user } = useAuth()
   const { data: ticketsData, isLoading: isTicketsLoading } = useCustomerTickets({ pageSize: 5 })
@@ -367,7 +376,7 @@ export function CustomerDashboardPage() {
                           {ad.title}
                         </Typography>
                         <Typography sx={{ fontSize: '0.76rem', color: 'text.secondary' }}>
-                          Specialist: <strong>{ad.professionalName}</strong> • ${ad.price} {ad.priceType === 1 ? '/hr' : 'Fixed'}
+                          Specialist: <strong>{ad.professionalName}</strong> • ${ad.price} {formatPriceType(ad.priceType)}
                         </Typography>
                       </Box>
                     </Box>

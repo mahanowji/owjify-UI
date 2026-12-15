@@ -60,6 +60,15 @@ interface AdvertisementDto {
   imageUrls: string[]
 }
 
+function formatPriceType(priceType: any): string {
+  const s = String(priceType).toLowerCase()
+  if (priceType === 2 || s === 'hourly' || s === '2') return '/hr'
+  if (priceType === 1 || s === 'fixed' || s === '1') return ' (Fixed)'
+  if (priceType === 3 || s === 'startingat' || s === '3') return ' (Starting at)'
+  if (priceType === 4 || s === 'negotiable' || s === '4') return ' (Negotiable)'
+  return ' (Fixed)'
+}
+
 export function OperatorAdvertisementsPage() {
   const queryClient = useQueryClient()
   const [statusFilter, setStatusFilter] = useState<string>('PendingReview')
@@ -398,7 +407,7 @@ export function OperatorAdvertisementsPage() {
                     <Typography sx={{ fontWeight: 850, fontSize: '1.1rem', color: 'primary.main' }}>
                       ${ad.price}
                       <span style={{ fontSize: '0.74rem', color: 'gray', fontWeight: 500 }}>
-                        {ad.priceType === 'Hourly' || ad.priceType === 2 ? '/hr' : ' Fixed'}
+                        {formatPriceType(ad.priceType)}
                       </span>
                     </Typography>
                   </Box>

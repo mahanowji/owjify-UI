@@ -31,36 +31,19 @@ export function AdvertisementReviewsList({
     async function fetchReviews() {
       setIsLoading(true)
       try {
-        // First try advertisement reviews
+        // Fetch reviews strictly scoped to this advertisement
         const res = await marketplaceApi.getAdvertisementReviews(advertisementId)
         const items = res.data?.data?.items || (res.data as any)?.items || []
         const total = res.data?.data?.totalCount ?? (res.data as any)?.totalCount ?? items.length
 
         if (isMounted) {
-          if (items.length > 0 || !professionalProfileId) {
-            setReviews(items)
-            setTotalCount(total)
-          } else {
-            // Fallback to professional profile reviews
-            const proRes = await marketplaceApi.getProfessionalReviews(professionalProfileId)
-            const proItems = proRes.data?.data?.items || (proRes.data as any)?.items || []
-            const proTotal = proRes.data?.data?.totalCount ?? (proRes.data as any)?.totalCount ?? proItems.length
-            setReviews(proItems)
-            setTotalCount(proTotal)
-          }
+          setReviews(items)
+          setTotalCount(total)
         }
       } catch {
-        // Fallback to professional profile reviews if ad reviews route was missing
-        if (professionalProfileId && isMounted) {
-          try {
-            const proRes = await marketplaceApi.getProfessionalReviews(professionalProfileId)
-            const proItems = proRes.data?.data?.items || (proRes.data as any)?.items || []
-            const proTotal = proRes.data?.data?.totalCount ?? (proRes.data as any)?.totalCount ?? proItems.length
-            setReviews(proItems)
-            setTotalCount(proTotal)
-          } catch {
-            if (isMounted) setReviews([])
-          }
+        if (isMounted) {
+          setReviews([])
+          setTotalCount(0)
         }
       } finally {
         if (isMounted) setIsLoading(false)

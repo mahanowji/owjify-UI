@@ -30,6 +30,15 @@ import {
 } from '../hooks/useCustomer'
 import type { FavoriteAdvertisementDto } from '../types/customer.types'
 
+function formatPriceType(priceType: any): string {
+  const s = String(priceType).toLowerCase()
+  if (priceType === 2 || s === 'hourly' || s === '2') return '/hr'
+  if (priceType === 1 || s === 'fixed' || s === '1') return 'Fixed'
+  if (priceType === 3 || s === 'startingat' || s === '3') return 'Starting at'
+  if (priceType === 4 || s === 'negotiable' || s === '4') return 'Negotiable'
+  return 'Fixed'
+}
+
 export function CustomerFavoritesPage() {
   const navigate = useNavigate()
   const { data: favorites = [], isLoading, refetch } = useCustomerFavorites()
@@ -209,7 +218,7 @@ export function CustomerFavoritesPage() {
                       fontSize: '0.86rem',
                     }}
                   >
-                    ${ad.price} {ad.priceType === 1 ? '/hr' : 'Fixed'}
+                    ${ad.price} {formatPriceType(ad.priceType)}
                   </Box>
 
                   {/* Category Chip */}
